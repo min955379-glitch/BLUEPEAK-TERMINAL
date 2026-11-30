@@ -149,7 +149,7 @@ const rules = import('./supabase/functions/secure-bluepeak-admin/user-management
   const colorSource = zeroGreenFiles.map(file => fs.readFileSync(file, 'utf8')).join('\n');
   assert.doesNotMatch(colorSource, /\b(?:green|emerald|lime|teal)\b|--green/i, 'named green-family colors are prohibited');
   const hsv = (r,g,b) => {const max=Math.max(r,g,b),min=Math.min(r,g,b),delta=max-min;let h=0;if(delta){if(max===r)h=((g-b)/delta)%6;else if(max===g)h=(b-r)/delta+2;else h=(r-g)/delta+4;h*=60;if(h<0)h+=360}return {h,s:max===0?0:delta/max,v:max}};
-  const approvedChartGreens = new Set(['089981','26A69A','10B981','059669']);
+  const approvedChartGreens = new Set(['089981','26A69A','10B981','059669','067A66']);
   for (const literal of colorSource.match(/#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?/g)||[]) {
     const hex=literal.slice(1,7),rgb=[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16)/255),{h,s,v}=hsv(...rgb);
     if(h>=75&&h<=170&&s>=.2&&v>=.18)assert.ok(approvedChartGreens.has(hex.toUpperCase()), `unapproved green-hued UI color literal: ${literal}`);

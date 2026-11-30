@@ -31,10 +31,10 @@ function ratioAtLeast(foreground, background, minimum, label) {
   assert.ok(result >= minimum, `${label}: ${result.toFixed(2)}:1 < ${minimum}:1`);
 }
 
-assert.match(css, /--bp-bg-canvas:#070D19/);
-assert.match(css, /--bp-chart-bg:#0B1220/);
+assert.match(css, /--bp-bg-canvas:#1E1E1C/);
+assert.match(css, /--bp-chart-bg:#121210/);
 assert.match(css, /:root\[data-theme="light"\]/);
-assert.match(css, /--bp-bg-canvas:#F1F5F9/);
+assert.match(css, /--bp-bg-canvas:#F5F0E6/);
 assert.match(css, /--bp-chart-bg:#FFFFFF/);
 assert.match(css, /select option\{background:var\(--bp-bg-primary\);color:var\(--bp-text-primary\)\}/);
 assert.match(css, /input::placeholder,textarea::placeholder\{color:var\(--bp-text-muted\)!important;opacity:\.9\}/);
@@ -70,8 +70,8 @@ function orderbookRules(source){return (source.match(/[^{}]+\{[^{}]*\}/g)||[]).f
 for(const rule of [...orderbookRules(index),...orderbookRules(css)])assert.doesNotMatch(rule, /#D6AD55|#DEB65E|#F59E0B|#EAB308|214\s*,\s*173\s*,\s*85|222\s*,\s*182\s*,\s*94|245\s*,\s*158\s*,\s*11|var\(--(?:bp-accent-gold|gold)\)|yellow|amber/i, `yellow/gold order-book styling remains: ${rule}`);
 assert.match(css, /\.orderbook \.depth\.bid\{background:rgba\(16,185,129,\.16\)!important;border-left:2px solid rgba\(16,185,129,\.45\)!important/);
 assert.match(css, /\.orderbook \.depth\.ask\{background:rgba\(248,113,113,\.16\)!important;border-left:2px solid rgba\(248,113,113,\.45\)!important/);
-assert.match(css, /\.orderbook \.mid-price\{background:#111C32;color:#F8FAFC/);
-assert.match(css, /html\[data-theme=\"light\"\] \.orderbook \.mid-price\{background:#F1F5F9;color:#0F172A/);
+assert.match(css, /\.orderbook \.mid-price\{background:#24221f;color:#fafafa/);
+assert.match(css, /html\[data-theme=\"light\"\] \.orderbook \.mid-price\{background:#f6f5f4;color:#1f1d1a/);
 assert.match(css, /\[hidden\],\.bp-select-menu\[hidden\][^}]*display:none!important[^}]*visibility:hidden!important/);
 assert.match(css, /\.bp-select-menu:not\(\.is-open\)[^}]*display:none!important/);
 assert.ok((css.match(/\[hidden\],\.bp-select-menu\[hidden\]/g)||[]).length>=2,'global hidden/closed enforcement is present at both the start and end of the design system stylesheet');
@@ -174,29 +174,32 @@ assert.match(adminDashboard, /data-bp-theme-toggle/);
 assert.match(adminUsers, /data-bp-theme-toggle/);
 assert.match(gateway, /bpTheme=localStorage\.getItem\("bp-theme"\)/);
 
-// Dark-mode text and accents against each principal slate surface.
-for (const surface of ['#070D19', '#0E172A', '#16223B']) {
-  ratioAtLeast('#F8FAFC', surface, 7, `dark primary text on ${surface}`);
-  ratioAtLeast('#CBD5E1', surface, 7, `dark secondary text on ${surface}`);
-  ratioAtLeast('#94A3B8', surface, 4.5, `dark muted text on ${surface}`);
-  ratioAtLeast('#F59E0B', surface, 4.5, `dark gold accent on ${surface}`);
+// Dark-mode text and accents against each principal charcoal surface (spec 3.2).
+for (const surface of ['#1E1E1C', '#262623', '#2E2E2A']) {
+  ratioAtLeast('#F4EFE6', surface, 7, `dark primary text on ${surface}`);
+  ratioAtLeast('#D8CBB3', surface, 7, `dark secondary text on ${surface}`);
+  ratioAtLeast('#A89F91', surface, 4.5, `dark muted text on ${surface}`);
+  ratioAtLeast('#60A5FA', surface, 4.5, `dark accent text on ${surface}`);
 }
-ratioAtLeast('#070D19', '#F59E0B', 7, 'dark primary button label');
+ratioAtLeast('#FFFFFF', '#2563EB', 4.5, 'dark primary button label on accent fill');
+ratioAtLeast('#2F6BFF', '#1E1E1C', 3, 'dark focus ring on canvas');
 
-// Light-mode text and accessible burnished-gold text against principal paper surfaces.
-for (const surface of ['#F1F5F9', '#FFFFFF', '#F8FAFC']) {
-  ratioAtLeast('#0F172A', surface, 7, `light primary text on ${surface}`);
-  ratioAtLeast('#334155', surface, 7, `light secondary text on ${surface}`);
-  ratioAtLeast('#475569', surface, 4.5, `light muted text on ${surface}`);
-  ratioAtLeast('#A6530A', surface, 4.5, `light gold accent on ${surface}`);
+// Light-mode text and accent text against principal paper surfaces.
+for (const surface of ['#F5F0E6', '#FFFFFF', '#FBF8F1']) {
+  ratioAtLeast('#141412', surface, 7, `light primary text on ${surface}`);
+  ratioAtLeast('#45433E', surface, 7, `light secondary text on ${surface}`);
+  ratioAtLeast('#6B6860', surface, 4.5, `light muted text on ${surface}`);
+  ratioAtLeast('#1D4ED8', surface, 4.5, `light accent text on ${surface}`);
 }
-ratioAtLeast('#F8FAFC', '#0F172A', 7, 'light primary button label');
+ratioAtLeast('#067A66', '#FFFFFF', 4.5, 'light up-text on surface');
+ratioAtLeast('#C42030', '#FFFFFF', 4.5, 'light down-text on surface');
+ratioAtLeast('#FFFFFF', '#2563EB', 4.5, 'light primary button label on accent fill');
 
 const appInline = index.slice(index.indexOf('function getChartPalette()'), index.indexOf('\nasync function loadDepth'));
 assert.doesNotMatch(appInline, /(?:fillStyle|strokeStyle|shadowColor)\s*=\s*['\"]var\(/, 'canvas must not receive raw CSS var() text');
 const paletteSource = appInline.slice(0, appInline.indexOf('function drawChart()')).trim();
 const paletteTokens = {
-  '--bp-chart-zigzag': '#38BDF8', '--bp-accent-gold': '#F59E0B', '--bp-chart-ema': '#64A8FF',
+  '--bp-chart-zigzag': '#38BDF8', '--bp-accent-gold': '#60A5FA', '--bp-chart-ema': '#64A8FF',
   '--bp-chart-rsi': '#C4A7FF', '--bp-chart-macd': '#64A8FF', '--bp-chart-signal': '#F0C36D',
   '--bp-chart-annotation': '#38BDF8'
 };
@@ -206,7 +209,7 @@ function resolvePalette(theme) {
   const paletteFactory = new Function('document', 'getComputedStyle', `return (${paletteSource});`);
   return paletteFactory(doc, () => style)();
 }
-for (const [theme, expectedBg] of [['dark', '#0F192D'], ['light', '#FFFFFF']]) {
+for (const [theme, expectedBg] of [['dark', '#121210'], ['light', '#FFFFFF']]) {
   const palette = resolvePalette(theme);
   assert.equal(palette.canvasTop, expectedBg, `${theme} chart background`);
   assert.equal(palette.bullish, '#089981');
@@ -242,7 +245,7 @@ for (const file of sourceFiles) {
     const saturation = max ? delta / max : 0;
     if (hue >= 75 && hue <= 170 && saturation >= 0.2 && max >= 0.18) {
       const hex = literal.slice(1, 7).toUpperCase();
-      assert.ok(['089981','26A69A','10B981','059669'].includes(hex) && ['index.html','bluepeak-design-system.css','bluepeak-terminal.css','market-core.js'].includes(path.basename(file)), `unapproved green-family literal ${literal} in ${path.relative(__dirname, file)}`);
+      assert.ok(['089981','26A69A','10B981','059669','067A66'].includes(hex) && ['index.html','bluepeak-design-system.css','bluepeak-terminal.css','market-core.js'].includes(path.basename(file)), `unapproved green-family literal ${literal} in ${path.relative(__dirname, file)}`);
     }
   }
 }
@@ -274,10 +277,10 @@ assert.match(css, /\.bp-breadth-bar\{[^}]*height:12px[^}]*border-radius:999px[^}
 assert.match(css, /\.bp-breadth-seg\{[^}]*transition:width \.35s ease/);
 assert.match(css, /\.bp-donut\{[^}]*width:80px[^}]*height:80px/);
 assert.match(css, /\.bp-donut-seg\.seg-bull\{stroke:#10B981\}/);
-assert.match(css, /\.bp-donut-seg\.seg-neut\{stroke:#64748B\}/);
+assert.match(css, /\.bp-donut-seg\.seg-neut\{stroke:#817b6e\}/);
 assert.match(css, /\.bp-donut-seg\.seg-bear\{stroke:#F23645\}/);
 assert.match(css, /\.bp-dot\.seg-bull\{background:#10B981\}/);
-assert.match(css, /\.bp-dot\.seg-neut\{background:#64748B\}/);
+assert.match(css, /\.bp-dot\.seg-neut\{background:#817b6e\}/);
 assert.match(css, /\.bp-dot\.seg-bear\{background:#F23645\}/);
 assert.match(accessUI, /bp-breadth-update/);
 assert.match(accessUI, /Scan 45 assets/);

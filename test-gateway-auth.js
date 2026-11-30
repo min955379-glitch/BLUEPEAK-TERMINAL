@@ -79,7 +79,7 @@ function location(res) { return res.headers.location; }
   const designCss = await request('/bluepeak-design-system.css');
   assert.equal(designCss.statusCode, 200, 'shared design tokens must load on signed-out routes');
   assert.match(designCss.headers['content-type'], /^text\/css; charset=utf-8$/);
-  assert.match(designCss.body, /--bp-bg-canvas:#070D19/);
+  assert.match(designCss.body, /--bp-bg-canvas:#1E1E1C/);
   const uiHelpers = await request('/bluepeak-ui.js');
   assert.equal(uiHelpers.statusCode, 200, 'shared UI helpers must load on signed-out routes');
   assert.match(uiHelpers.headers['content-type'], /^application\/javascript; charset=utf-8$/);
