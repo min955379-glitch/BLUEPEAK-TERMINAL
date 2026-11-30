@@ -31,9 +31,8 @@
     if(inflight.has(key)&&!forceRefresh)return filtered(await inflight.get(key));const task=refreshTickers(symbols,fetchImpl);inflight.set(key,task);try{return await task}finally{inflight.delete(key)}
   }
   function momentumScore(candles,ticker={}){
-    const P=getP();
     const data=(candles||[]).filter(c=>Number.isFinite(c.close)),last=data.at(-1);if(data.length<15||!last)return{score:null,rsi:null,rangePosition:null,volumeExpansion:null,components:null};
-    const rsi=P?.rsiSeries(data)?.at(-1),rangeHigh=Number(ticker.highPrice)||Math.max(...data.slice(-24).map(c=>c.high)),rangeLow=Number(ticker.lowPrice)||Math.min(...data.slice(-24).map(c=>c.low)),rangePosition=rangeHigh>rangeLow?Math.max(0,Math.min(1,(last.close-rangeLow)/(rangeHigh-rangeLow))):.5;
+    const P=getP(),rsi=P?.rsiSeries(data)?.at(-1),rangeHigh=Number(ticker.highPrice)||Math.max(...data.slice(-24).map(c=>c.high)),rangeLow=Number(ticker.lowPrice)||Math.min(...data.slice(-24).map(c=>c.low)),rangePosition=rangeHigh>rangeLow?Math.max(0,Math.min(1,(last.close-rangeLow)/(rangeHigh-rangeLow))):.5;
     const vols=data.slice(-21,-1).map(c=>Number(c.vol)||0),avg=vols.length?vols.reduce((a,b)=>a+b,0)/vols.length:0,volumeExpansion=avg?(Number(last.vol)||0)/avg:1;
     const rsiComponent=Number.isFinite(rsi)?Math.max(0,Math.min(100,rsi)):50,volumeComponent=Math.max(0,Math.min(100,volumeExpansion/2*100));
     return{score:Math.round(rsiComponent*.4+rangePosition*100*.4+volumeComponent*.2),rsi,rangePosition:rangePosition*100,volumeExpansion,components:{rsi:rsiComponent,range:rangePosition*100,volume:volumeComponent},formula:'40% RSI(14) + 40% 24h high/low position + 20% capped (2x) 20-bar volume expansion'};
@@ -71,8 +70,7 @@
     return{asset,symbol:asset?.symbol,price:latest,high24h:Number(ticker?.highPrice)||null,low24h:Number(ticker?.lowPrice)||null,volume24h:Number(ticker?.quoteVolume)||null,marketCap:Number(marketCap)||null,historyAgeDays:first?Math.max(0,(Date.now()-first)/DAY):null,historyStart:first,timeframes:matrix,trendContinuation:P?.trendContinuationAnalysis(candlesByTimeframe)||null,levels,patterns:primary.length>=80?P.detect(primary,'1h').current:[],signals:primary.length>=60?P.scanStrategies({candles:primary,dailyCandles:candlesByTimeframe['1d']||[],timeframe:'1h',quoteVolume24h:Number(ticker?.quoteVolume)||0}):[]};
   }
   async function loadMarketCaps(assets,{fetchImpl=fetch}={}){const ids=(assets||[]).map(a=>a.cg).filter(Boolean);if(!ids.length)return new Map();const url=`https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=${encodeURIComponent(ids.join(','))}`;const r=await fetchImpl(url,{headers:{accept:'application/json'}});if(!r.ok)throw new Error(`Market-cap snapshot failed (${r.status})`);const data=await r.json();return new Map((data||[]).map(x=>[x.id,Number(x.market_cap)||null]));}
-  async function scanAssets(assets,{interval='1h',limit=1000,dailyLimit=60,concurrency=9,fetchImpl=fetch,onProgress=()=>{},now=Date.now(),v1Options={}}={}){
-    const P=getP();
+  async function scanAssets(assets,{interval='1h',limit=1000,dailyLimit=60,concurrency=9,fetchImpl=fetch,onProgress=()=>{},now=Date.now(),v1Options={}}={}){    const P=getP();
     if(!P||typeof P.detect!=='function')throw new Error('Pattern engine not loaded');
     const priority=['BTCUSDT','ETHUSDT','XRPUSDT','SOLUSDT','TRXUSDT','BCHUSDT'],rank=new Map(priority.map((symbol,index)=>[symbol,index])),ordered=[...assets].sort((a,b)=>(rank.get(a.symbol)??priority.length)-(rank.get(b.symbol)??priority.length));
     const results=Array(ordered.length);let next=0,done=0;

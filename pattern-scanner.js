@@ -314,8 +314,8 @@
   function detectV1({ hourly, daily, quoteVolume24h, options = {}, btcHourly = null }) {
     const opts = { minListingAgeDays: 30, minQuoteVolume: 5000000, pullbackPercent: 2, rsiDipLookback: 4, stopBufferPercent: 1.5, majorResistancePercent: 1.5, lateCandlePercent: 7, minSamples: MIN_V1_SAMPLE, ...options };
     opts.minListingAgeDays = Math.max(30, Number(opts.minListingAgeDays) || 30);
-    const mq = Number(opts.minQuoteVolume); opts.minQuoteVolume = Number.isFinite(mq) && mq >= 0 ? mq : 5000000;
-    opts.pullbackPercent = Math.max(2, Math.min(5, Number(opts.pullbackPercent) || 2));
+    const rawMinVol = Number(opts.minQuoteVolume);
+    opts.minQuoteVolume = opts.minQuoteVolume === undefined || opts.minQuoteVolume === null || !Number.isFinite(rawMinVol) ? 5000000 : Math.max(0, rawMinVol);    opts.pullbackPercent = Math.max(2, Math.min(5, Number(opts.pullbackPercent) || 2));
     opts.rsiDipLookback = Math.max(3, Math.min(6, Number(opts.rsiDipLookback) || 4));
     opts.stopBufferPercent = Math.max(1, Math.min(2, Number(opts.stopBufferPercent) || 1.5));
     const h = (hourly || []).filter(c => Number.isFinite(c.close)).slice(-1000);
