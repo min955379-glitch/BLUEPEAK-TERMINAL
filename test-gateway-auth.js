@@ -220,5 +220,23 @@ function location(res) { return res.headers.location; }
   assert.match(portal, /request timed out/i, 'admin API must time out with a recoverable message');
   assert.match(portal, /retry\.textContent = 'Retry'/, 'failed user list should offer retry');
 
-  console.log('PASS test-gateway-auth: signed-out/buyer/admin login routing, return-to-login path, customer/admin authorization, AAL2, silent session refresh, expired sessions, logout/cookies, identifier UI, admin user-list auto-load/retry, and button preservation.');
+  // Resilience (spec §2.1): a paused/slow Supabase backend must degrade gracefully —
+  // never FUNCTION_INVOCATION_FAILED. refreshToken clears cookies and signs out;
+  // callFn returns a clean 503 error message.
+  const healthyFetch = global.fetch;
+  global.fetch = async () => { throw new Error('simulated: Supabase unreachable (DNS failure, project paused)'); };
+  const deadApp = await request('/app', { cookie: 'bp_at=valid-access; bp_rt=good-refresh' });
+  assert.equal(deadApp.statusCode, 302, 'unreachable backend must redirect /app gracefully, not crash');
+  assert.equal(location(deadApp), '/');
+  const deadRoot = await request('/', { cookie: 'bp_at=valid-access; bp_rt=good-refresh' });
+  assert.equal(deadRoot.statusCode, 200, 'landing must render when backend is unreachable');
+  assert.match(deadRoot.body, /Welcome back/);
+  const deadLogin = await request('/api/auth', { method: 'POST', body: JSON.stringify({ action: 'user-login', username: 'user', password: 'Passw0rd1234', device_id: 'device' }) });
+  assert.equal(deadLogin.statusCode, 503, 'login API must return a clean 503, not a gateway crash');
+  assert.match(deadLogin.body, /temporarily unavailable/i, 'login API must show a clean error message');
+  global.fetch = healthyFetch;
+  const recovered = await request('/app', { cookie: 'bp_at=valid-access' });
+  assert.equal(recovered.statusCode, 302, 'sessions must recover once the backend is reachable again');
+
+  console.log('PASS test-gateway-auth: signed-out/buyer/admin login routing, return-to-login path, customer/admin authorization, AAL2, silent session refresh, expired sessions, logout/cookies, identifier UI, admin user-list auto-load/retry, button preservation, and paused-backend resilience (spec §2.1).');
 })().catch(err => { console.error(err); process.exitCode = 1; });
