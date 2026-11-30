@@ -329,7 +329,8 @@ for (const [, attrs, body] of scriptTags) {
     assert.equal(body.trim(), '', `a script with src must have no inline content: <script${attrs}>`);
   }
 }
-assert.match(index, /<script type="module" src="bluepeak-access-ui\.js"><\/script>/, 'the module script tag is closed before any inline code');
+assert.match(index, /import\(['"]\/bluepeak-access-ui\.js['"]\)/, 'the Pro scanner UI is lazy-loaded via dynamic import (spec §5)');
+assert.match(index, /['"]\/pattern-scanner\.js['"]/, 'pattern-scanner loads together with the Pro modules (spec §5)');
 const apiScripts = scriptTags.filter(([, attrs, body]) => !/\bsrc\s*=/.test(attrs) && /window\.BluePeakTerminal\s*=/.test(body));
 assert.equal(apiScripts.length, 1, 'window.BluePeakTerminal is defined exactly once, in a standalone inline script');
 assert.equal(apiScripts[0][1], '', 'that inline script carries no attributes, so it actually executes');

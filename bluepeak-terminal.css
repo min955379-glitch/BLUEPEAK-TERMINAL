@@ -66,3 +66,34 @@
 @media(max-width:720px){html,body{width:100%;min-width:0}body{min-width:320px}.app,.layout,.topbar{width:100%;min-width:0}.topbar{overflow:hidden}.brand{flex:1 1 auto;min-width:0}.brandname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.topright{flex:0 0 auto;min-width:0}}
 @media(max-width:360px){.topbar{gap:4px;padding-left:8px;padding-right:8px}.topright{gap:4px}.topright .live span,#last-updated{display:none}.brandname{font-size:10px}.brand-mark{width:25px;height:25px}}
 
+
+/* ---- Simple/Pro view modes, guide banner, watchlist filters (spec §4) ---- */
+.mode-switch{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--bp-border-hairline,#3a4552);border-radius:999px;background:var(--bp-bg-elevated,#101822)}
+.mode-switch button{appearance:none;border:0;background:transparent;color:var(--bp-text-muted,#8fa0b0);font:600 10px/1 var(--mono);letter-spacing:.08em;padding:7px 12px;border-radius:999px;cursor:pointer;min-height:32px;transition:background .15s ease,color .15s ease}
+.mode-switch button:hover{color:var(--bp-text-primary,#f8fafc)}
+.mode-switch button[aria-pressed="true"]{background:var(--bp-accent-gold,#D6AD55);color:#0b0e11}
+html[data-view-mode="simple"] .pro-only{display:none!important}
+html[data-view-mode="simple"] #bp-access{display:none!important}
+.guide-banner{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:10px 0;padding:14px 16px;border:1px solid var(--bp-border-hairline,#3a4552);border-left:3px solid var(--bp-accent-gold,#D6AD55);border-radius:10px;background:var(--bp-bg-primary,#0e172a)}
+.guide-text{color:var(--bp-text-secondary,#cbd5e1);font-size:13px;line-height:1.55;flex:1 1 320px;margin:0}
+.guide-text strong,.guide-text b{color:var(--bp-text-primary,#f8fafc)}
+#guide-dismiss{appearance:none;border:1px solid var(--bp-accent-gold,#D6AD55);background:var(--bp-accent-gold,#D6AD55);color:#0b0e11;font:700 12px/1 var(--sans);padding:10px 18px;border-radius:8px;cursor:pointer;min-height:40px}
+#guide-dismiss:hover{filter:brightness(1.08)}
+.filter-pills{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px}
+.filter-pills button{appearance:none;border:1px solid var(--bp-border-hairline,#3a4552);background:var(--bp-bg-elevated,#101822);color:var(--bp-text-secondary,#cbd5e1);font:600 11px/1 var(--sans);padding:8px 12px;border-radius:999px;cursor:pointer;min-height:34px;transition:background .15s ease,border-color .15s ease}
+.filter-pills button:hover{border-color:var(--bp-accent-gold,#D6AD55);color:var(--bp-text-primary,#f8fafc)}
+.filter-pills button.active{background:var(--bp-accent-gold,#D6AD55);border-color:var(--bp-accent-gold,#D6AD55);color:#0b0e11}
+.mb-plain{margin:6px 0 0;font:600 13px/1.5 var(--sans);color:var(--bp-text-secondary,#cbd5e1);letter-spacing:0}
+
+/* Lite Mode: calmer effects on slow devices (spec §5) */
+html[data-lite] *,html[data-lite] *::before,html[data-lite] *::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+html[data-lite] .pulse{animation:none!important;opacity:.85}
+html[data-lite] .shimmer{animation:none!important;background:var(--bp-bg-elevated,#101822)}
+
+/* Larger tap targets on touch-sized screens (spec §2 potato-phone rules) */
+@media (max-width:720px){
+  .mode-switch button{min-height:44px;padding:10px 14px;font-size:11px}
+  .filter-pills button{min-height:44px;padding:11px 15px}
+  #guide-dismiss{min-height:48px;width:100%}
+  .tf{min-height:44px}
+}
