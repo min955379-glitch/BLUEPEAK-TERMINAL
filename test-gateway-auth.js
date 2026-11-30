@@ -91,6 +91,10 @@ function location(res) { return res.headers.location; }
   assert.equal(res.statusCode, 302); assert.equal(location(res), '/');
   res = await request('/pattern-scanner.js');
   assert.equal(res.statusCode, 302); assert.equal(location(res), '/');
+  res = await request('/bluepeak-terminal.css');
+  assert.equal(res.statusCode, 302, 'the extracted terminal stylesheet is a protected app asset');
+  res = await request('/market-core.js');
+  assert.equal(res.statusCode, 302, 'the extracted terminal core script is a protected app asset');
   res = await request('/admin/dashboard');
   assert.equal(res.statusCode, 302); assert.equal(location(res), '/admin');
   res = await request('/app', { cookie: 'bp_at=%E0%A4%A' });
@@ -104,6 +108,13 @@ function location(res) { return res.headers.location; }
   // Customer session: customer site works; admin login and all admin assets/APIs are denied.
   const buyer = 'bp_at=buyer-token; bp_rt=buyer-refresh';
   assert.equal((await request('/app', { cookie: buyer })).statusCode, 200);
+  const termCss = await request('/bluepeak-terminal.css', { cookie: buyer });
+  assert.equal(termCss.statusCode, 200, 'buyers must receive the extracted terminal stylesheet');
+  assert.match(termCss.headers['content-type'], /^text\/css; charset=utf-8$/);
+  const coreJs = await request('/market-core.js', { cookie: buyer });
+  assert.equal(coreJs.statusCode, 200, 'buyers must receive the extracted terminal core script');
+  assert.match(coreJs.headers['content-type'], /^application\/javascript; charset=utf-8$/);
+  assert.match(coreJs.body, /const assets=\[/, 'the 45-pair watchlist data ships with the core script');
   res = await request('/login', { cookie: buyer });
   assert.equal(res.statusCode, 200); assert.match(res.body, /Username or email/);
   // A buyer cookie must not send /admin away from the admin sign-in page. Keep
@@ -145,6 +156,8 @@ function location(res) { return res.headers.location; }
   res = await request('/app/admin', { cookie: admin });
   assert.equal(res.statusCode, 302); assert.equal(location(res), '/admin/users');
   assert.equal((await request('/pattern-scanner.js', { cookie: admin })).statusCode, 403);
+  assert.equal((await request('/market-core.js', { cookie: admin })).statusCode, 403, 'admins must not receive customer terminal scripts');
+  assert.equal((await request('/bluepeak-terminal.css', { cookie: admin })).statusCode, 403, 'admins must not receive customer terminal styles');
 
   // An administrator without a verified AAL2 claim must re-authenticate for portal pages.
   const adminAal1 = 'bp_at=admin-aal1-token; bp_rt=aal1-refresh';
@@ -184,7 +197,13 @@ function location(res) { return res.headers.location; }
   // the dedicated administrator portal keeps its logout controls and backend route.
   const fs = require('node:fs');
   const ui = fs.readFileSync(require.resolve('./bluepeak-access-ui.js'), 'utf8');
-  const app = fs.readFileSync(require.resolve('./index.html'), 'utf8');
+  // Page-source contract spans the extracted files: index.html (markup shell) +
+  // bluepeak-terminal.css (extracted styles) + market-core.js (extracted script).
+  const app = [
+    fs.readFileSync(require.resolve('./index.html'), 'utf8'),
+    fs.readFileSync(require.resolve('./bluepeak-terminal.css'), 'utf8'),
+    fs.readFileSync(require.resolve('./market-core.js'), 'utf8'),
+  ].join('\n');
   assert.doesNotMatch(ui, /Admin panel|Sign out this device|bp-admin-open|bp-logout|adminList/);
   assert.match(app, /id="customer-logout"/);
   assert.match(app, /fetch\('\/api\/logout'/);

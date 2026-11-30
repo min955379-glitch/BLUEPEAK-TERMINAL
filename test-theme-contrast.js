@@ -5,7 +5,14 @@ const path = require('node:path');
 const css = fs.readFileSync(path.join(__dirname, 'bluepeak-design-system.css'), 'utf8');
 const ui = fs.readFileSync(path.join(__dirname, 'bluepeak-ui.js'), 'utf8');
 const accessUI = fs.readFileSync(path.join(__dirname, 'bluepeak-access-ui.js'), 'utf8');
-const index = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+// The redesign moved inline styles and the main script out of index.html (spec:
+// HTML shell < 35 KB with 0 inline <style>; core JS in external files). The
+// page-source contract below spans all three shipped files.
+const index = [
+  fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8'),
+  fs.readFileSync(path.join(__dirname, 'bluepeak-terminal.css'), 'utf8'),
+  fs.readFileSync(path.join(__dirname, 'market-core.js'), 'utf8'),
+].join('\n');
 const adminDashboard = fs.readFileSync(path.join(__dirname, 'admin-dashboard.html'), 'utf8');
 const adminUsers = fs.readFileSync(path.join(__dirname, 'admin-users.html'), 'utf8');
 const gateway = fs.readFileSync(path.join(__dirname, 'api/gateway.js'), 'utf8');
@@ -235,7 +242,7 @@ for (const file of sourceFiles) {
     const saturation = max ? delta / max : 0;
     if (hue >= 75 && hue <= 170 && saturation >= 0.2 && max >= 0.18) {
       const hex = literal.slice(1, 7).toUpperCase();
-      assert.ok(['089981','26A69A','10B981','059669'].includes(hex) && ['index.html','bluepeak-design-system.css'].includes(path.basename(file)), `unapproved green-family literal ${literal} in ${path.relative(__dirname, file)}`);
+      assert.ok(['089981','26A69A','10B981','059669'].includes(hex) && ['index.html','bluepeak-design-system.css','bluepeak-terminal.css','market-core.js'].includes(path.basename(file)), `unapproved green-family literal ${literal} in ${path.relative(__dirname, file)}`);
     }
   }
 }
