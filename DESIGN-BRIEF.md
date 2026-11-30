@@ -146,8 +146,6 @@ Scanners, backtester, Zig Zag, Reference Levels, signal tracking, analytics.
 
 ## 9. First-screen preview
 
-A static HTML preview of the Simple view (desktop + phone) is at `preview/simple-view.html`. It is **not connected to live data** and is **not part of the site yet** — it exists only so you can OK the look before I build.
+A static HTML preview of the Simple view (desktop + phone) was at `preview/simple-view.html`. It served only as the sign-off artifact for this direction (approved via PR #3) and has since been removed from the repository so it is not part of production or the test surface. The build now follows the attached redesign spec `BLUEPEAK-TERMINAL.md`.
 
-**No changes to the live site have been made.** Nothing is pushed or deployed.
-
-Please open `preview/simple-view.html` and tell me if the direction is OK. If yes, I proceed to Phase 3 (build) on the current branch, then Phase 4 (verify with all six suites), then Phase 5 (ZIP + ask before push/deploy).
+**No changes to the live site have been made.** Nothing is pushed or deployed to `main`.

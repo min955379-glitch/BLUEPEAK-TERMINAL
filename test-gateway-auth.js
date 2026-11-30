@@ -79,7 +79,7 @@ function location(res) { return res.headers.location; }
   const designCss = await request('/bluepeak-design-system.css');
   assert.equal(designCss.statusCode, 200, 'shared design tokens must load on signed-out routes');
   assert.match(designCss.headers['content-type'], /^text\/css; charset=utf-8$/);
-  assert.match(designCss.body, /--bp-bg-canvas:#070D19/);
+  assert.match(designCss.body, /--bp-bg-canvas:#1E1E1C/);
   const uiHelpers = await request('/bluepeak-ui.js');
   assert.equal(uiHelpers.statusCode, 200, 'shared UI helpers must load on signed-out routes');
   assert.match(uiHelpers.headers['content-type'], /^application\/javascript; charset=utf-8$/);
@@ -91,6 +91,10 @@ function location(res) { return res.headers.location; }
   assert.equal(res.statusCode, 302); assert.equal(location(res), '/');
   res = await request('/pattern-scanner.js');
   assert.equal(res.statusCode, 302); assert.equal(location(res), '/');
+  res = await request('/bluepeak-terminal.css');
+  assert.equal(res.statusCode, 302, 'the extracted terminal stylesheet is a protected app asset');
+  res = await request('/market-core.js');
+  assert.equal(res.statusCode, 302, 'the extracted terminal core script is a protected app asset');
   res = await request('/admin/dashboard');
   assert.equal(res.statusCode, 302); assert.equal(location(res), '/admin');
   res = await request('/app', { cookie: 'bp_at=%E0%A4%A' });
@@ -104,6 +108,13 @@ function location(res) { return res.headers.location; }
   // Customer session: customer site works; admin login and all admin assets/APIs are denied.
   const buyer = 'bp_at=buyer-token; bp_rt=buyer-refresh';
   assert.equal((await request('/app', { cookie: buyer })).statusCode, 200);
+  const termCss = await request('/bluepeak-terminal.css', { cookie: buyer });
+  assert.equal(termCss.statusCode, 200, 'buyers must receive the extracted terminal stylesheet');
+  assert.match(termCss.headers['content-type'], /^text\/css; charset=utf-8$/);
+  const coreJs = await request('/market-core.js', { cookie: buyer });
+  assert.equal(coreJs.statusCode, 200, 'buyers must receive the extracted terminal core script');
+  assert.match(coreJs.headers['content-type'], /^application\/javascript; charset=utf-8$/);
+  assert.match(coreJs.body, /const assets=\[/, 'the 45-pair watchlist data ships with the core script');
   res = await request('/login', { cookie: buyer });
   assert.equal(res.statusCode, 200); assert.match(res.body, /Username or email/);
   // A buyer cookie must not send /admin away from the admin sign-in page. Keep
@@ -145,6 +156,8 @@ function location(res) { return res.headers.location; }
   res = await request('/app/admin', { cookie: admin });
   assert.equal(res.statusCode, 302); assert.equal(location(res), '/admin/users');
   assert.equal((await request('/pattern-scanner.js', { cookie: admin })).statusCode, 403);
+  assert.equal((await request('/market-core.js', { cookie: admin })).statusCode, 403, 'admins must not receive customer terminal scripts');
+  assert.equal((await request('/bluepeak-terminal.css', { cookie: admin })).statusCode, 403, 'admins must not receive customer terminal styles');
 
   // An administrator without a verified AAL2 claim must re-authenticate for portal pages.
   const adminAal1 = 'bp_at=admin-aal1-token; bp_rt=aal1-refresh';
@@ -184,7 +197,13 @@ function location(res) { return res.headers.location; }
   // the dedicated administrator portal keeps its logout controls and backend route.
   const fs = require('node:fs');
   const ui = fs.readFileSync(require.resolve('./bluepeak-access-ui.js'), 'utf8');
-  const app = fs.readFileSync(require.resolve('./index.html'), 'utf8');
+  // Page-source contract spans the extracted files: index.html (markup shell) +
+  // bluepeak-terminal.css (extracted styles) + market-core.js (extracted script).
+  const app = [
+    fs.readFileSync(require.resolve('./index.html'), 'utf8'),
+    fs.readFileSync(require.resolve('./bluepeak-terminal.css'), 'utf8'),
+    fs.readFileSync(require.resolve('./market-core.js'), 'utf8'),
+  ].join('\n');
   assert.doesNotMatch(ui, /Admin panel|Sign out this device|bp-admin-open|bp-logout|adminList/);
   assert.match(app, /id="customer-logout"/);
   assert.match(app, /fetch\('\/api\/logout'/);
@@ -220,5 +239,23 @@ function location(res) { return res.headers.location; }
   assert.match(portal, /request timed out/i, 'admin API must time out with a recoverable message');
   assert.match(portal, /retry\.textContent = 'Retry'/, 'failed user list should offer retry');
 
-  console.log('PASS test-gateway-auth: signed-out/buyer/admin login routing, return-to-login path, customer/admin authorization, AAL2, silent session refresh, expired sessions, logout/cookies, identifier UI, admin user-list auto-load/retry, and button preservation.');
+  // Resilience (spec §2.1): a paused/slow Supabase backend must degrade gracefully —
+  // never FUNCTION_INVOCATION_FAILED. refreshToken clears cookies and signs out;
+  // callFn returns a clean 503 error message.
+  const healthyFetch = global.fetch;
+  global.fetch = async () => { throw new Error('simulated: Supabase unreachable (DNS failure, project paused)'); };
+  const deadApp = await request('/app', { cookie: 'bp_at=valid-access; bp_rt=good-refresh' });
+  assert.equal(deadApp.statusCode, 302, 'unreachable backend must redirect /app gracefully, not crash');
+  assert.equal(location(deadApp), '/');
+  const deadRoot = await request('/', { cookie: 'bp_at=valid-access; bp_rt=good-refresh' });
+  assert.equal(deadRoot.statusCode, 200, 'landing must render when backend is unreachable');
+  assert.match(deadRoot.body, /Welcome back/);
+  const deadLogin = await request('/api/auth', { method: 'POST', body: JSON.stringify({ action: 'user-login', username: 'user', password: 'Passw0rd1234', device_id: 'device' }) });
+  assert.equal(deadLogin.statusCode, 503, 'login API must return a clean 503, not a gateway crash');
+  assert.match(deadLogin.body, /temporarily unavailable/i, 'login API must show a clean error message');
+  global.fetch = healthyFetch;
+  const recovered = await request('/app', { cookie: 'bp_at=valid-access' });
+  assert.equal(recovered.statusCode, 302, 'sessions must recover once the backend is reachable again');
+
+  console.log('PASS test-gateway-auth: signed-out/buyer/admin login routing, return-to-login path, customer/admin authorization, AAL2, silent session refresh, expired sessions, logout/cookies, identifier UI, admin user-list auto-load/retry, button preservation, and paused-backend resilience (spec §2.1).');
 })().catch(err => { console.error(err); process.exitCode = 1; });
