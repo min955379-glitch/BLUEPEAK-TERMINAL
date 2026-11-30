@@ -81,7 +81,7 @@ function displayPrice(n){return state.precision==='auto'?precise(n):fmt(n,+state
 function calcRSI(data,period=14){let out=Array(data.length).fill(null);if(data.length<=period)return out;let gain=0,loss=0;for(let i=1;i<=period;i++){let d=data[i].close-data[i-1].close;gain+=Math.max(0,d);loss+=Math.max(0,-d)}let ag=gain/period,al=loss/period;out[period]=al===0?100:100-100/(1+ag/al);for(let i=period+1;i<data.length;i++){let d=data[i].close-data[i-1].close;ag=(ag*(period-1)+Math.max(0,d))/period;al=(al*(period-1)+Math.max(0,-d))/period;out[i]=al===0?100:100-100/(1+ag/al)}return out}
 function calcMACD(data){let fast=[],slow=[],line=[],signal=[],hist=[],a12=2/13,a26=2/27,a9=2/10;for(let i=0;i<data.length;i++){let c=data[i].close;fast[i]=i?c*a12+fast[i-1]*(1-a12):c;slow[i]=i?c*a26+slow[i-1]*(1-a26):c;line[i]=fast[i]-slow[i];signal[i]=i?line[i]*a9+signal[i-1]*(1-a9):line[i];hist[i]=line[i]-signal[i]}return{line,signal,hist}}
 function getChartPalette(){const light=document.documentElement.getAttribute('data-theme')==='light';const css=getComputedStyle(document.documentElement),probe=document.createElement('canvas').getContext('2d');const color=(name,fallback)=>{const candidate=css.getPropertyValue(name).trim();if(!candidate||/var\s*\(/i.test(candidate))return fallback;try{probe.fillStyle='#010203';probe.fillStyle=candidate;return probe.fillStyle==='#010203'&&candidate.toLowerCase()!=='#010203'?fallback:candidate}catch(e){return fallback}};return{light,canvasTop:light?'#FFFFFF':'#121210',canvasBottom:light?'#FBF8F1':'#141412',grid:light?'rgba(20, 20, 18, 0.07)':'rgba(148, 163, 184, 0.13)',crosshair:light?'rgba(20, 20, 18, 0.22)':'rgba(148, 163, 184, 0.38)',axisText:light?'#45433E':'#D8CBB3',axisBorder:light?'rgba(20, 20, 18, 0.22)':'rgba(148, 163, 184, 0.22)',bullish:'#089981',bearish:'#F23645',volumeBull:'rgba(8, 153, 129, 0.35)',volumeBear:'rgba(242, 54, 69, 0.35)',zigzag:color('--bp-chart-zigzag',light?'#0284C7':'#38BDF8'),zigzagGlow:light?'rgba(2,132,199,.24)':'rgba(56,189,248,.42)',accent:color('--bp-accent-gold',light?'#1D4ED8':'#60A5FA'),ema:color('--bp-chart-ema',light?'#355F91':'#64A8FF'),rsi:color('--bp-chart-rsi',light?'#6941A5':'#C4A7FF'),macd:color('--bp-chart-macd',light?'#355F91':'#64A8FF'),signal:color('--bp-chart-signal',light?'#9A5B00':'#F0C36D'),annotation:color('--bp-chart-annotation',light?'#1D4ED8':'#38BDF8'),label:light?'#FFFFFF':'#1E1E1C'};}
-function drawChart(){let c=$('#chart'),ctx=c.getContext('2d'),rect=c.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,document.documentElement.hasAttribute('data-lite')?1:2);if(rect.width<10||rect.height<10)return;c.width=rect.width*dpr;c.height=rect.height*dpr;ctx.scale(dpr,dpr);let W=rect.width,H=rect.height,{data,start}=visibleCandles();if(!data.length)return;let pad={l:48,r:state.drawings.some(d=>d.type==='trade-level')?126:76,t:42,b:25},plotW=W-pad.l-pad.r,high=Math.max(...data.map(x=>x.high)),low=Math.min(...data.map(x=>x.low)),range=high-low||1;high+=range*.06;low-=range*.06;range=high-low;let paneCount=(state.indicators.rsi?1:0)+(state.indicators.macd?1:0),available=H-pad.t-pad.b,paneH=paneCount?Math.max(42,Math.min(64,available*.17)):0,gap=paneCount?7:0,volH=Math.max(30,Math.min(48,available*.12)),candleBottom=H-pad.b-volH-(paneCount*(paneH+gap))-8,candleH=candleBottom-pad.t,volumeTop=candleBottom+8,volumeBottom=volumeTop+volH,step=plotW/data.length,cw=Math.max(1.2,Math.min(24,step*.62)),maxVol=Math.max(...data.map(x=>x.vol||0))||1,y=v=>pad.t+(high-v)/range*candleH,all=state.klines,palette=getChartPalette(),muted=palette.axisText,grid=palette.grid,bullish=palette.bullish,bearish=palette.bearish,accent=palette.accent,emaColor=palette.ema,rsiColor=palette.rsi,macdColor=palette.macd,signalColor=palette.signal,annotationColor=palette.annotation,chartLabel=palette.label;let rsiData=state.indicators.rsi?calcRSI(all):[],macdData=state.indicators.macd?calcMACD(all):null,rsiTop=state.indicators.rsi?volumeBottom+gap:null,macdTop=state.indicators.macd?volumeBottom+gap+(state.indicators.rsi?paneH+gap:0):null;state.chartScale={data,start,pad,plotW,high,low,candleBottom,candleH,volumeBottom,step};ctx.clearRect(0,0,W,H);const canvasFill=ctx.createLinearGradient(0,0,0,H);canvasFill.addColorStop(0,palette.canvasTop);canvasFill.addColorStop(1,palette.canvasBottom);ctx.fillStyle=canvasFill;ctx.fillRect(0,0,W,H);ctx.font='9px ui-monospace,monospace';ctx.textAlign='left';ctx.strokeStyle=grid;ctx.fillStyle=muted;
+function drawChart(){if(typeof document!=='undefined'&&document.hidden)return;let c=$('#chart'),ctx=c.getContext('2d'),rect=c.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,document.documentElement.hasAttribute('data-lite')?1:2);if(rect.width<10||rect.height<10)return;c.width=rect.width*dpr;c.height=rect.height*dpr;ctx.scale(dpr,dpr);let W=rect.width,H=rect.height,{data,start}=visibleCandles();if(!data.length)return;let pad={l:48,r:state.drawings.some(d=>d.type==='trade-level')?126:76,t:42,b:25},plotW=W-pad.l-pad.r,high=Math.max(...data.map(x=>x.high)),low=Math.min(...data.map(x=>x.low)),range=high-low||1;high+=range*.06;low-=range*.06;range=high-low;let paneCount=(state.indicators.rsi?1:0)+(state.indicators.macd?1:0),available=H-pad.t-pad.b,paneH=paneCount?Math.max(42,Math.min(64,available*.17)):0,gap=paneCount?7:0,volH=Math.max(30,Math.min(48,available*.12)),candleBottom=H-pad.b-volH-(paneCount*(paneH+gap))-8,candleH=candleBottom-pad.t,volumeTop=candleBottom+8,volumeBottom=volumeTop+volH,step=plotW/data.length,cw=Math.max(1.2,Math.min(24,step*.62)),maxVol=Math.max(...data.map(x=>x.vol||0))||1,y=v=>pad.t+(high-v)/range*candleH,all=state.klines,palette=getChartPalette(),muted=palette.axisText,grid=palette.grid,bullish=palette.bullish,bearish=palette.bearish,accent=palette.accent,emaColor=palette.ema,rsiColor=palette.rsi,macdColor=palette.macd,signalColor=palette.signal,annotationColor=palette.annotation,chartLabel=palette.label;let rsiData=state.indicators.rsi?calcRSI(all):[],macdData=state.indicators.macd?calcMACD(all):null,rsiTop=state.indicators.rsi?volumeBottom+gap:null,macdTop=state.indicators.macd?volumeBottom+gap+(state.indicators.rsi?paneH+gap:0):null;state.chartScale={data,start,pad,plotW,high,low,candleBottom,candleH,volumeBottom,step};ctx.clearRect(0,0,W,H);const canvasFill=ctx.createLinearGradient(0,0,0,H);canvasFill.addColorStop(0,palette.canvasTop);canvasFill.addColorStop(1,palette.canvasBottom);ctx.fillStyle=canvasFill;ctx.fillRect(0,0,W,H);ctx.font='9px ui-monospace,monospace';ctx.textAlign='left';ctx.strokeStyle=grid;ctx.fillStyle=muted;
 for(let i=0;i<=5;i++){let yy=pad.t+i*candleH/5;ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(W-pad.r,yy);ctx.stroke();let val=high-i*(high-low)/5;ctx.fillText(displayPrice(val),W-pad.r+7,yy+3)}
 ctx.strokeStyle=palette.axisBorder;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(W-pad.r,pad.t);ctx.lineTo(W-pad.r,candleBottom);ctx.stroke();
 // Main price candles and volume bars.
@@ -146,3 +146,71 @@ try{if(!localStorage.getItem('bp_guide_dismissed')){const g=$('#guide-banner');i
 const guideBtn=$('#guide-dismiss');if(guideBtn)guideBtn.onclick=()=>{try{localStorage.setItem('bp_guide_dismissed','1')}catch(e){}const g=$('#guide-banner');if(g)g.hidden=true};
 document.documentElement.removeAttribute('data-lite');
 document.addEventListener('visibilitychange',()=>{if(document.hidden){state.feedGeneration++;if(state.reconnectTimer)clearTimeout(state.reconnectTimer);state.reconnectTimer=null;if(state.socket){state.socket.onclose=null;state.socket.onmessage=null;state.socket.onerror=null;try{state.socket.close()}catch(e){}state.socket=null}state.live=false;const c=$('#connection');if(c)c.textContent='PAUSED';largeTradeStatus('retry','Paused while the tab is in the background.')}else{connectLive()}});
+
+/* ---- Multi-view shell: instant client-side view switching + summary cards (redesign) ---- */
+const bpViewTitles={overview:'Market Overview',chart:'Chart Studio',scanners:'Pattern Scanners',backtester:'Backtester',paper:'Paper Trade',settings:'Settings'};
+const bpViewCrumbs={overview:'Spot overview',chart:'Chart workspace',scanners:'Historical setups',backtester:'Strategy research',paper:'Simulation desk',settings:'Preferences'};
+function bpSetPage(page){
+  const pages=['overview','chart','scanners','backtester','paper','settings'];
+  if(!pages.includes(page))page='overview';
+  const app=document.getElementById('app');if(!app)return;
+  app.dataset.page=page;
+  document.querySelectorAll('.view[data-view]').forEach(v=>{v.classList.toggle('is-active',v.dataset.view===page)});
+  document.querySelectorAll('.nav-item[data-nav],.mobile-top-nav button[data-nav]').forEach(b=>{b.classList.toggle('active',b.dataset.nav===page)});
+  const t=document.getElementById('page-title');if(t)t.textContent=bpViewTitles[page]||bpViewTitles.overview;
+  const sub=document.getElementById('sub-page');if(sub)sub.textContent=bpViewCrumbs[page]||bpViewCrumbs.overview;
+  const drawer=document.getElementById('mobile-drawer');
+  if(drawer&&!drawer.hidden){drawer.hidden=true;const mb=document.getElementById('menu-button');if(mb)mb.setAttribute('aria-expanded','false')}
+  if(page==='scanners'||page==='backtester'){
+    setViewMode('pro');
+    loadProModules().then(()=>{document.dispatchEvent(new CustomEvent('bp:pro-tab',{detail:page==='backtester'?'backtest':'v1'}))});
+  }else{
+    requestAnimationFrame(()=>{try{drawChart()}catch(e){}});
+  }
+  try{localStorage.setItem('bp_page_view',page)}catch(e){}
+}
+function bpSummaryTick(){
+  const app=document.getElementById('app');
+  if(app&&app.dataset.page!=='overview')return;
+  const ov=state.marketOverview;
+  if(ov){
+    const g=ov.topGainer;
+    if(g&&g.ticker){
+      const n=document.getElementById('card-top-gainer-name'),p=document.getElementById('card-top-gainer-pct');
+      const pct=Number(g.priceChangePercent||0);
+      if(n)n.textContent=g.ticker+'/USDT';
+      if(p){p.textContent=(pct>0?'+':'')+pct.toFixed(2)+'% · '+money(Number(g.priceChange||0));p.className=pct>0?'badge-up':pct<0?'badge-down':'badge-flat'}
+    }
+    const v=ov.volumeLeader;
+    if(v&&v.ticker){
+      const n=document.getElementById('card-volume-leader-name'),q=document.getElementById('card-volume-leader-vol');
+      if(n)n.textContent=v.ticker+'/USDT';
+      if(q)q.textContent=shortVolume(v.quoteVolume)+' volume';
+    }
+  }
+}
+function bpMoodLine(s){
+  const line=document.getElementById('card-mood-line');
+  if(!line||!s)return;
+  const total=Number(s.totalAnalyzed||0);
+  const dom=String(s.dominant||'—');
+  const domLabel=dom.charAt(0)+dom.slice(1).toLowerCase();
+  const domCount=dom==='BULLISH'?Number(s.bullishCount||0):dom==='BEARISH'?Number(s.bearishCount||0):Number(s.neutralCount||0);
+  const domPct=total?Math.round(domCount/total*100):0;
+  line.textContent='Dominant: '+domLabel+' '+domPct+'% · Breadth: '+(s.bullishCount||0)+' Bullish / '+(s.neutralCount||0)+' Neutral / '+(s.bearishCount||0)+' Bearish';
+}
+window.addEventListener('bp-breadth-update',e=>{bpMoodLine(e.detail);bpSummaryTick()});
+setInterval(bpSummaryTick,5000);
+document.addEventListener('click',e=>{
+  const nav=e.target.closest&&e.target.closest('[data-nav]');
+  if(nav){e.preventDefault();bpSetPage(nav.dataset.nav);return}
+  const act=e.target.closest&&e.target.closest('[data-activate]');
+  if(act){const t=document.querySelector(act.dataset.activate);if(t&&t.click)t.click();return}
+  const so=e.target.closest&&e.target.closest('[data-signout]');
+  if(so){const t=document.getElementById('customer-logout');if(t&&t.click)t.click();return}
+  const bg=e.target.closest&&e.target.closest('#menu-button');
+  if(bg){const d=document.getElementById('mobile-drawer');if(d){d.hidden=!d.hidden;bg.setAttribute('aria-expanded',String(!d.hidden))}}
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)requestAnimationFrame(()=>{try{drawChart()}catch(e){}})});
+bpSetPage('overview');
+bpSummaryTick();
