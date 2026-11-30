@@ -314,13 +314,13 @@
   function detectV1({ hourly, daily, quoteVolume24h, options = {}, btcHourly = null }) {
     const opts = { minListingAgeDays: 30, minQuoteVolume: 5000000, pullbackPercent: 2, rsiDipLookback: 4, stopBufferPercent: 1.5, majorResistancePercent: 1.5, lateCandlePercent: 7, minSamples: MIN_V1_SAMPLE, ...options };
     opts.minListingAgeDays = Math.max(30, Number(opts.minListingAgeDays) || 30);
-    opts.minQuoteVolume = Math.max(0, Number(opts.minQuoteVolume) || 5000000);
+    const mq = Number(opts.minQuoteVolume); opts.minQuoteVolume = Number.isFinite(mq) && mq >= 0 ? mq : 5000000;
     opts.pullbackPercent = Math.max(2, Math.min(5, Number(opts.pullbackPercent) || 2));
     opts.rsiDipLookback = Math.max(3, Math.min(6, Number(opts.rsiDipLookback) || 4));
     opts.stopBufferPercent = Math.max(1, Math.min(2, Number(opts.stopBufferPercent) || 1.5));
     const h = (hourly || []).filter(c => Number.isFinite(c.close)).slice(-1000);
     const d = (daily || []).filter(c => Number.isFinite(c.close)).slice(-1000);
-    if (h.length < 80 || d.length < 60) return { match: null, overextended: null, occurrences: [], stats: { sample: 0, favorable: 0, percent: null, tooFew: true, minSamples: opts.minSamples, windowCandles: h.length, windowFrom: h[0]?.time, windowTo: h.at(-1)?.time, excludedRecent: 0 }, options: opts, reason: 'Not enough hourly or daily history yet' };
+    if (h.length < 80 || d.length < 60) return { match: null, overextended: null, occurrences: [], stats: { sample: 0, favorable: 0, percent: null, tooFew: true, insufficientHistory: true, dailyCandles: d.length, minSamples: opts.minSamples, windowCandles: h.length, windowFrom: h[0]?.time, windowTo: h.at(-1)?.time, excludedRecent: 0 }, options: opts, reason: 'Not enough hourly or daily history yet' };
     const ctx = { ema21: emaSeries(d, 21), ema50: emaSeries(d, 50), rsi: rsiSeries(d), highPivots: confirmedPivots(d, 'high', 2), lowPivots: confirmedPivots(d, 'low', 2), cache: new Map() };
     const hRsi = rsiSeries(h), hAtr = atrSeries(h), hiPivots = confirmedPivots(h, 'high', 2), loPivots = confirmedPivots(h, 'low', 2);
     const signals = [];
@@ -359,7 +359,7 @@
     const overextended = latestTrend.overextended && tickerLiquid ? { time: latestTrend.time, rsi: latestDayRsi, close: latestTrend.close, label: 'Overextended — daily RSI(14) above 85; excluded from qualifying V1 results.' } : null;
     const latest = signals.at(-1)?.index === h.length - 1 && latestTrend.ok ? signals.at(-1) : null;
     const currentMatch = latest && tickerLiquid ? { ...latest, assetQuoteVolume24h: Number(quoteVolume24h), sample: events.length, favorable, favorablePercent: events.length ? favorable / events.length * 100 : null, tooFew: events.length < opts.minSamples } : null;
-    const result = { match: currentMatch, overextended, occurrences: signals, stats: { sample: events.length, favorable, percent: events.length ? favorable / events.length * 100 : null, tooFew: events.length < opts.minSamples, minSamples: opts.minSamples, horizon: BACKTEST_HORIZON, windowCandles: h.length, windowFrom: h[0].time, windowTo: h.at(-1).time, excludedRecent: signals.length - events.length, rule: '1 ATR favorable barrier before 1 ATR adverse barrier within next 24 completed 1h candles; same-candle double touches are not favorable; each qualifying trigger candle is counted (events may overlap).' }, options: opts, latestDailyTrend: latestTrend, liquidityPass: tickerLiquid, dailyResistance: clusterSwings(d, 'high').filter(x => x.level > h.at(-1).close).sort((a, b) => a.level - b.level)[0] || null };
+    const result = { match: currentMatch, overextended, occurrences: signals, stats: { sample: events.length, favorable, percent: events.length ? favorable / events.length * 100 : null, tooFew: events.length < opts.minSamples, insufficientHistory: false, dailyCandles: d.length, minSamples: opts.minSamples, horizon: BACKTEST_HORIZON, windowCandles: h.length, windowFrom: h[0].time, windowTo: h.at(-1).time, excludedRecent: signals.length - events.length, rule: '1 ATR favorable barrier before 1 ATR adverse barrier within next 24 completed 1h candles; same-candle double touches are not favorable; each qualifying trigger candle is counted (events may overlap).' }, options: opts, latestDailyTrend: latestTrend, liquidityPass: tickerLiquid, dailyResistance: clusterSwings(d, 'high').filter(x => x.level > h.at(-1).close).sort((a, b) => a.level - b.level)[0] || null };
     return result;
   }
 

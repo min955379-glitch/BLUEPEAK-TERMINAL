@@ -98,7 +98,7 @@ assert.match(accessUI, /SCAN_SNAPSHOT_TTL=5\*60\*1000/);
 assert.match(accessUI, /Cached · Refreshing live/);
 assert.match(accessUI, /onProgress:p=>/);
 assert.match(accessUI, /partialResults/);
-assert.match(accessUI, /limit:320,dailyLimit:60,concurrency:9/);
+assert.match(accessUI, /limit:1000,dailyLimit:60,concurrency:9/);
 assert.match(ui, /select\.dispatchEvent\(new Event\('change',\{bubbles:true\}\)\)/);
 assert.doesNotMatch(ui, /bp-select-list\[data-open/);
 assert.match(css, /\.bp-select-control,\.bp-select-trigger\{[^}]*min-height:40px/);
