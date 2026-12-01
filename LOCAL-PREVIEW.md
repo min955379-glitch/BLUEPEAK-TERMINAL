@@ -46,6 +46,22 @@ already loaded, the preview must be restarted to pick the change up):
 `bluepeak-design-system.css` and `bluepeak-ui.js` are `publicFiles` instead:
 they are served before the session check so the sign-in page can render.
 
+### Shared modules
+
+Four modules are shared by the terminal shell and the paper desk workspace, so
+the two surfaces can never drift apart:
+
+| File | Responsibility |
+|---|---|
+| `bluepeak-assets.js` | The 45-asset catalogue |
+| `bluepeak-market-data.js` | The Binance public spot client (REST snapshot + ticker stream) |
+| `bluepeak-paper-engine.js` | The paper simulation: long/short netting, virtual balance, market and limit orders, round-trip history, sessionStorage persistence |
+| `bluepeak-ui.js` | The shared dropdown (including its opt-in search field), theme and toasts |
+
+The desk route is registered like any other protected page:
+`'/app/paper-desk':'paper-desk.html'` in `privateFiles`, with `paper-desk.html`
+added to `includeFiles` in `vercel.json`.
+
 ---
 
 ## Demo credentials
@@ -60,7 +76,8 @@ they are served before the session check so the sign-in page can render.
 | Route | Purpose |
 |---|---|
 | `/login` | Customer sign-in → redirects to `/app` |
-| `/app` | The protected terminal (45-asset market monitor, scanners, backtester, paper trading) |
+| `/app` | The protected terminal (45-asset market monitor, scanners, backtester, paper trading summary) |
+| `/app/paper-desk` | The dedicated full-viewport Paper Trading desk workspace |
 | `/admin` | Administrator sign-in → redirects to `/admin/dashboard` |
 | `/admin/dashboard` | Administrator dashboard |
 | `/admin/users` | User management |
@@ -118,17 +135,33 @@ Run against the preview on port 4321 (Puppeteer needs
 
 ```bash
 cd /tmp/harness
-LD_LIBRARY_PATH=/tmp/chromium-libs/lib node paper-check.mjs   # 53 checks — Paper Trade function
-LD_LIBRARY_PATH=/tmp/chromium-libs/lib node paper-a11y.mjs    # 39 checks — semantics, keyboard, contrast
-LD_LIBRARY_PATH=/tmp/chromium-libs/lib node paper-cta.mjs     # 190 checks — desk CTAs stay in-page
+LD_LIBRARY_PATH=/tmp/chromium-libs/lib node app-check.mjs        # 27 checks — whole app still works
+LD_LIBRARY_PATH=/tmp/chromium-libs/lib node desk-check.mjs       # 72 checks — the paper desk workspace
+LD_LIBRARY_PATH=/tmp/chromium-libs/lib node paper-check.mjs      # 54 checks — Paper Trade summary page
+LD_LIBRARY_PATH=/tmp/chromium-libs/lib node paper-a11y.mjs       # 40 checks — semantics, keyboard, contrast
+LD_LIBRARY_PATH=/tmp/chromium-libs/lib node dropdown-test.mjs    # 19 checks — shared dropdown geometry + keys
+LD_LIBRARY_PATH=/tmp/chromium-libs/lib node dropdown-search.mjs  #  8 checks — shared dropdown search
+LD_LIBRARY_PATH=/tmp/chromium-libs/lib node dialog-regress.mjs  #  6 dialogs — containment and scrolling
+LD_LIBRARY_PATH=/tmp/chromium-libs/lib node control-sweep.mjs    # every control on both paper surfaces
 ```
 
-`paper-cta.mjs` is the guard for the desk popups. For every command-band CTA
-(`#pc-open-paper`, `#pc-open-alerts`, `#pc-open-monitor`) at five viewports it
-asserts that a real mouse click opens the matching `<dialog>` **inside the
-current page**: the URL never changes, no new tab or popup is created, the
-page behind the modal does not scroll, the modal stays inside the viewport,
-its body scrolls internally, focus moves into it, Escape closes it, and the
-page scroll lock is released. It also re-checks that the toolbar triggers
-(`#open-paper`, `#open-alerts`, `#open-monitor`, `#alert-count`) still work.
+`app-check.mjs` is the guard against collateral damage. It signs in, checks
+that the dashboard, live market data, price alerts and monitor controls still
+work, walks every terminal view, reloads to prove the paper session persists,
+opens the shared dropdowns in and out of a dialog, and round-trips from
+`/app` to `/app/paper-desk` and back.
+
+`desk-check.mjs` is the guard for the new workspace. It asserts that
+`/app/paper-desk` is refused without a session, that the terminal's
+"Open paper desk →" is a real link to that route, that the workspace fills
+the viewport, that the shared dropdown opens in the top layer and is
+searchable, that a buy, a sell-to-close and a short each produce the right
+open position, that a limit order rests as WORKING and can be cancelled, that
+the history filters and sorts, that the ledger survives a reload, that the
+terminal's Paper Trade page shows the same session, and that the layout holds
+from desktop down to a 390px phone.
+
+`control-sweep.mjs` clicks every interactive control on both paper surfaces
+at four viewports and fails on any unexpected navigation, popup or page
+error.
 
