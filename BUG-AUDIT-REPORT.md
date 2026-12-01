@@ -39,7 +39,7 @@ The audit above was written against `c4a8116`. Upstream `main` (`dfbc169`) was m
 | **M-12 / L-8 / L-9** (18 → 45 assets) | Login-page copy and stale "18 ASSETS" labels updated. |
 | **C-3** (backtest P&L %) | Percentage denominator corrected. |
 
-## Regressions and incomplete fixes introduced by upstream `dfbc169` — all corrected here
+## Regressions, incomplete fixes, and defects found during preview verification — all corrected here
 
 ### R-1 · CRITICAL — `/api/auth` returned raw session tokens and set no cookies
 
@@ -88,6 +88,21 @@ Upstream added `'/og-preview.png':'og-preview.png'` to `privateFiles`. Private f
 **Correction:** `/og-preview.png` and `/favicon.svg` moved to `publicFiles`, the public MIME table extended with `.png` / `.svg` / `.jpg` / `.ico` types (they previously fell through to `application/octet-stream`, which browsers refuse to render as an image), and `og:image` made absolute in `index.html`.
 
 **Verified:** `GET /og-preview.png` → `200 image/png` (41,719 bytes) and `GET /favicon.svg` → `200 image/svg+xml`, both with no session, while `/app`, `/index.html`, `/market-core.js`, `/bluepeak-terminal.css`, `/admin/dashboard`, `/admin/users` and `/admin-portal.js` still return `401` for an anonymous request.
+
+### R-5 · MEDIUM — the Market Mood legend overflowed its columns and overlapped itself
+
+Found while running the app under the local preview harness. `.bp-breadth-legend` was a fixed three-column grid, but each `.bp-breadth-metric` is a flex row holding a dot, a label, a percentage and an asset count — together about **201 px** of content. The columns are `minmax(0,1fr)` inside `.bp-breadth-main{flex:1 1 320px}`, so on the real dashboard the legend container measured **371 px wide / 455 px scrollWidth**, giving each column only **117 px**. The content therefore spilled out of its column and painted over the neighbouring one; at a 768 px viewport the column collapsed to **52 px** and the overlap was ~149 px per item.
+
+Measured before the fix (Chromium, real rendered DOM):
+
+| Viewport | Legend width | Column width | Content width | Overflow |
+|---|---|---|---|---|
+| 1440 px | 371 px | 117 px | 201 px | **84 px** |
+| 768 px | 169 px | 52 px | 201 px | **149 px** |
+
+**Correction:** the legend now uses `repeat(auto-fit,minmax(168px,1fr))` so it reflows to one column when there is not enough room, each metric is allowed to wrap (`flex-wrap:wrap`) with a `2px` row gap, the label can shrink and ellipsize (`min-width:0;overflow:hidden;text-overflow:ellipsis`), and the metric clips (`overflow:hidden`) so nothing can ever bleed into a neighbouring column.
+
+Measured after the fix: overflow is **0 px** at 1440 px, 768 px and 390 px, in both themes, with no clipping (`scrollWidth === clientWidth`) and no text loss.
 
 ---
 
