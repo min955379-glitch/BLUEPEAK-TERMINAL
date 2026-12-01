@@ -175,16 +175,16 @@ function bpSummaryTick(){
   const ov=state.marketOverview;
   if(ov){
     const g=ov.topGainer;
-    if(g&&g.ticker){
+    if(g&&g.asset&&g.asset.ticker){
       const n=document.getElementById('card-top-gainer-name'),p=document.getElementById('card-top-gainer-pct');
       const pct=Number(g.priceChangePercent||0);
-      if(n)n.textContent=g.ticker+'/USDT';
+      if(n)n.textContent=g.asset.ticker+' / USDT';
       if(p){p.textContent=(pct>0?'+':'')+pct.toFixed(2)+'% · '+money(Number(g.priceChange||0));p.className=pct>0?'badge-up':pct<0?'badge-down':'badge-flat'}
     }
     const v=ov.volumeLeader;
-    if(v&&v.ticker){
+    if(v&&v.asset&&v.asset.ticker){
       const n=document.getElementById('card-volume-leader-name'),q=document.getElementById('card-volume-leader-vol');
-      if(n)n.textContent=v.ticker+'/USDT';
+      if(n)n.textContent=v.asset.ticker+' / USDT';
       if(q)q.textContent=shortVolume(v.quoteVolume)+' volume';
     }
   }

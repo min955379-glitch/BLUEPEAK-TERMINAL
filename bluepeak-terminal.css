@@ -227,3 +227,36 @@
   .card-watchlist { order: 3; }
   .card-chart { order: 4; }
 }
+
+/* Critical Mobile Layout Fixes */
+@media(max-width: 720px) {
+  header.topbar {
+    justify-content: space-between !important;
+    flex-wrap: nowrap !important;
+    padding: 10px 14px !important;
+  }
+  .brand-mini { order: 1 !important; display: flex !important; }
+  .topright { order: 2 !important; margin-left: auto !important; }
+  .burger { order: 3 !important; display: flex !important; margin-left: 10px !important;}
+  .ticker, .page-title { display: none !important; }
+  
+  /* Hide the desktop market overview table on mobile */
+  #market-overview, .market-overview { display: none !important; }
+  
+  /* Stack summary cards vertically */
+  .summary-cards { 
+    display: grid !important; 
+    grid-template-columns: 1fr !important; 
+    padding: 12px 14px 0 !important;
+  }
+  
+  /* Top Nav directly under header */
+  .mobile-top-nav {
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr) !important;
+    padding: 10px 14px !important;
+    top: 56px !important;
+    position: sticky !important;
+    z-index: 100;
+  }
+}
