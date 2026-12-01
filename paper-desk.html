@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0e11">
+<meta name="robots" content="noindex,nofollow">
+<title>BluePeak — Paper Trading Desk</title>
+<meta name="description" content="BluePeak paper trading desk — simulated long and short positions, live public-market pricing and session history. No real orders are ever sent.">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preload" href="/fonts/inter-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/bluepeak-design-system.css">
+<link rel="stylesheet" href="/bluepeak-paper-desk.css">
+<script src="/bluepeak-ui.js" defer></script>
+<script>
+/* Apply the saved theme before first paint so the desk never flashes dark. */
+try {
+  var bpPref = localStorage.getItem('bp-theme') || 'dark';
+  var bpSettings = JSON.parse(localStorage.getItem('bp-settings') || '{}');
+  if (bpSettings.autoTheme) bpPref = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', bpPref === 'light' ? 'light' : 'dark');
+} catch (e) {
+  document.documentElement.setAttribute('data-theme', 'dark');
+}
+</script>
+</head>
+<body class="pd-body">
+
+<header class="pd-head">
+  <div class="pd-brand">
+    <div class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 40 40" role="img"><path d="M7 30.5 17.6 10l6.1 11.5 3.1-5.8L36 30.5H7Z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 30.5h23" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="17.6" cy="10" r="2" fill="#b9dcff"/></svg>
+    </div>
+    <div class="brandname">BLUEPEAK <span>/ TERMINAL</span></div>
+  </div>
+
+  <div class="pd-title">
+    <span class="pd-eyebrow">Paper simulation desk</span>
+    <h1>Paper Trading</h1>
+  </div>
+
+  <div class="pd-market">
+    <div class="pd-asset">
+      <span class="pd-cap">Market</span>
+      <select id="pd-asset" aria-label="Trading asset" data-bp-search="Search 45 assets"></select>
+    </div>
+    <div class="pd-quote">
+      <span class="pd-quote-price" id="pd-price">—</span>
+      <span class="pd-quote-change" id="pd-change">—</span>
+      <span class="pd-quote-name" id="pd-asset-name">—</span>
+    </div>
+  </div>
+
+  <div class="pd-head-right">
+    <span class="pd-chip" id="pd-feed"><i class="pd-dot" aria-hidden="true"></i><span id="pd-feed-label">CONNECTING</span></span>
+    <span class="pd-updated" id="pd-updated">Waiting</span>
+    <button type="button" class="pd-back" id="pd-theme" data-bp-theme-toggle aria-label="Switch to light mode" title="Switch to light mode">☼ Light mode</button>
+    <a class="pd-back" data-bp-btn-style href="/app">← Back to Dashboard</a>
+  </div>
+</header>
+
+<main class="pd-main">
+
+  <section class="pd-panel pd-ticket" aria-labelledby="pd-ticket-title">
+    <div class="pd-panel-head">
+      <div>
+        <h2 id="pd-ticket-title">Order ticket</h2>
+        <p class="pd-sub">Simulated only — no exchange order is ever sent.</p>
+      </div>
+    </div>
+    <div class="pd-panel-body">
+      <div class="pd-field">
+        <span class="pd-cap" id="pd-side-cap">Side</span>
+        <div class="pd-toggle" role="group" aria-labelledby="pd-side-cap">
+          <button type="button" class="pd-side-btn is-active" data-side="BUY" aria-pressed="true">Buy / Long</button>
+          <button type="button" class="pd-side-btn" data-side="SELL" aria-pressed="false">Sell / Short</button>
+        </div>
+      </div>
+
+      <div class="pd-field">
+        <span class="pd-cap" id="pd-type-cap">Order type</span>
+        <div class="pd-toggle" role="group" aria-labelledby="pd-type-cap">
+          <button type="button" class="pd-type-btn is-active" data-type="MARKET" aria-pressed="true">Market</button>
+          <button type="button" class="pd-type-btn" data-type="LIMIT" aria-pressed="false">Limit</button>
+        </div>
+      </div>
+
+      <div class="pd-field" id="pd-limit-field" hidden>
+        <label class="pd-cap" for="pd-limit-price">Limit price (USDT)</label>
+        <input class="pd-input" id="pd-limit-price" type="number" min="0" step="any" inputmode="decimal" placeholder="0.00">
+      </div>
+
+      <div class="pd-field">
+        <label class="pd-cap" for="pd-qty">Quantity</label>
+        <input class="pd-input" id="pd-qty" type="number" min="0" step="any" inputmode="decimal" value="0.01">
+      </div>
+
+      <div class="pd-field">
+        <label class="pd-cap" for="pd-amount">Amount (USDT)</label>
+        <input class="pd-input" id="pd-amount" type="number" min="0" step="any" inputmode="decimal" placeholder="0.00">
+      </div>
+
+      <dl class="pd-metrics">
+        <div class="pd-metric">
+          <dt>Live price</dt>
+          <dd id="pd-ticket-price">—</dd>
+        </div>
+        <div class="pd-metric">
+          <dt>Est. order value</dt>
+          <dd id="pd-est-value">—</dd>
+        </div>
+        <div class="pd-metric">
+          <dt>Virtual balance</dt>
+          <dd id="pd-balance">$0.00</dd>
+        </div>
+        <div class="pd-metric">
+          <dt>Net P/L</dt>
+          <dd class="pd-metric-value" id="pd-equity">$0.00</dd>
+        </div>
+      </dl>
+
+      <div class="pd-actions">
+        <button type="button" class="pd-btn pd-btn-primary" id="pd-submit">Review buy order</button>
+        <button type="button" class="pd-btn" id="pd-reset">Reset simulation</button>
+      </div>
+
+      <p class="pd-status" id="pd-status" role="status" aria-live="polite"></p>
+
+      <div class="pd-confirm" id="pd-confirm" hidden>
+        <div class="pd-confirm-head"><b id="pd-confirm-title">Confirm</b><span id="pd-confirm-symbol"></span></div>
+        <dl class="pd-confirm-list" id="pd-confirm-list"></dl>
+        <div class="pd-confirm-actions">
+          <button type="button" class="pd-btn" id="pd-confirm-cancel">Cancel</button>
+          <button type="button" class="pd-btn pd-btn-primary" id="pd-confirm-ok">Confirm order</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pd-panel pd-positions" aria-labelledby="pd-positions-title">
+    <div class="pd-panel-head">
+      <div>
+        <h2 id="pd-positions-title">Open positions</h2>
+        <p class="pd-sub"><span id="pd-open-count">0</span> open · marked against the live public price.</p>
+      </div>
+    </div>
+    <div class="pd-table-wrap">
+      <table class="pd-table">
+        <caption class="sr-only">Open paper trading positions with entry price, live price, quantity, unrealized and realized profit and loss</caption>
+        <thead><tr><th scope="col">Asset</th><th scope="col">Side</th><th scope="col">Entry</th><th scope="col">Live</th><th scope="col">Qty</th><th scope="col">Unrealized</th><th scope="col">Realized</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
+        <tbody id="pd-positions-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="pd-panel pd-history" aria-labelledby="pd-history-title">
+    <div class="pd-panel-head">
+      <div>
+        <h2 id="pd-history-title">Trade history</h2>
+        <p class="pd-sub">Every simulated fill in this browser session.</p>
+      </div>
+      <div class="pd-filters">
+        <select id="pd-filter-symbol" aria-label="Filter history by asset"></select>
+        <select id="pd-filter-side" aria-label="Filter history by side">
+          <option value="ALL">All sides</option>
+          <option value="LONG">Long</option>
+          <option value="SHORT">Short</option>
+        </select>
+        <select id="pd-filter-status" aria-label="Filter history by status">
+          <option value="ALL">All statuses</option>
+          <option value="OPEN">Open</option>
+          <option value="CLOSED">Closed</option>
+          <option value="WORKING">Working</option>
+        </select>
+        <select id="pd-sort" aria-label="Sort history">
+          <option value="time-desc">Newest first</option>
+          <option value="time-asc">Oldest first</option>
+          <option value="pnl-desc">Best P/L</option>
+          <option value="pnl-asc">Worst P/L</option>
+          <option value="qty-desc">Largest size</option>
+          <option value="qty-asc">Smallest size</option>
+        </select>
+      </div>
+    </div>
+    <div class="pd-table-wrap">
+      <table class="pd-table">
+        <caption class="sr-only">Paper trade history with asset, side, entry and exit price, quantity, profit and loss, timestamp and status</caption>
+        <thead><tr><th scope="col">Time</th><th scope="col">Asset</th><th scope="col">Side</th><th scope="col">Entry</th><th scope="col">Exit</th><th scope="col">Qty</th><th scope="col">P/L</th><th scope="col">Status</th></tr></thead>
+        <tbody id="pd-history-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<p class="pd-note">Paper trading is simulated entirely in this browser session. Prices come from the public Binance spot feed; P/L excludes fees and slippage. Nothing here is financial advice, and no real order is ever placed.</p>
+
+<script src="/bluepeak-assets.js" defer></script>
+<script src="/bluepeak-market-data.js" defer></script>
+<script src="/bluepeak-paper-engine.js" defer></script>
+<script src="/bluepeak-paper-desk.js" defer></script>
+</body>
+</html>

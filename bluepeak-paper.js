@@ -1,15 +1,20 @@
-/* BluePeak — Paper Trade desk (guided command bands).
-   Renders the live paper-simulation summary, ledger and trade log for the
-   Paper Trade view only. Every other view keeps its existing behaviour.
-   Depends on the market state published by market-core.js. */
+/* BluePeak — Paper Trade desk summary.
+ *
+ * Renders the live paper-simulation summary, session ledger and trade log for
+ * the Paper Trade command page in the terminal. Every number comes from the
+ * shared paper engine (bluepeak-paper-engine.js), which is the same engine the
+ * dedicated /app/paper-desk workspace uses, so both surfaces always agree.
+ */
 (function () {
   const $ = (selector, root = document) => root.querySelector(selector);
   const REFRESH_MS = 2500;
   let scope = 'all';
   let timer = 0;
 
+  const engine = () => window.BluePeakPaper;
+
   function meta(symbol) {
-    const found = assets.find((item) => item.symbol === symbol);
+    const found = (window.BluePeakAssets || []).find((item) => item.symbol === symbol);
     return found || { symbol, ticker: symbol, name: symbol };
   }
 
@@ -23,46 +28,21 @@
     return Math.abs(amount) < 1e-6 ? 0 : amount;
   }
 
-  /* Per-symbol simulation ledger derived from the session trade log. */
+  /* Per-symbol session ledger straight from the shared engine. */
   function ledger() {
-    const rows = new Map();
-    for (const trade of state.paperTrades || []) {
-      if (!trade || !trade.symbol) continue;
-      let row = rows.get(trade.symbol);
-      if (!row) {
-        row = { symbol: trade.symbol, qty: 0, cost: 0, realized: 0 };
-        rows.set(trade.symbol, row);
-      }
-      const qty = Number(trade.qty) || 0;
-      const price = Number(trade.price) || 0;
-      if (trade.side === 'BUY') {
-        row.qty += qty;
-        row.cost += qty * price;
-      } else {
-        const sold = Math.min(qty, row.qty);
-        const average = row.qty > 1e-10 ? row.cost / row.qty : 0;
-        row.realized += sold * (price - average);
-        row.cost -= average * sold;
-        row.qty -= sold;
-        if (row.qty < 1e-10) {
-          row.qty = 0;
-          row.cost = 0;
-        }
-      }
-    }
-    return [...rows.values()];
+    return engine().legacyLedger();
   }
 
   function inScope(row) {
-    if (scope === 'open') return row.qty > 1e-10;
-    if (scope === 'closed') return row.qty <= 1e-10;
+    if (scope === 'open') return row.open;
+    if (scope === 'closed') return !row.open;
     return true;
   }
 
   function renderSummary(rows) {
-    const open = rows.filter((row) => row.qty > 1e-10);
-    const closed = rows.filter((row) => row.qty <= 1e-10);
-    const summary = computePaper();
+    const open = rows.filter((row) => row.open);
+    const closed = rows.filter((row) => !row.open);
+    const summary = engine().compute();
     const realized = summary.realized;
     const unrealized = summary.unrealized;
     const net = realized + unrealized;
@@ -91,7 +71,8 @@
     note('pc-kpi-unrealized-note', open.length ? 'Across ' + open.length + ' open position' + (open.length === 1 ? '' : 's') : 'No open positions');
     note('pc-kpi-open-note', open.length ? open.map((row) => meta(row.symbol).ticker).join(' · ') : 'No simulated holdings');
     note('pc-kpi-trades-note', 'This browser session');
-    set('pc-kpi-trades', String((state.paperTrades || []).length));
+    const fills = engine().ledger().filter((trade) => trade.status === 'FILLED');
+    set('pc-kpi-trades', String(fills.length));
   }
 
   function renderLedger(rows) {
@@ -109,18 +90,17 @@
     }
     body.innerHTML = visible.map((row) => {
       const asset = meta(row.symbol);
-      const isOpen = row.qty > 1e-10;
-      const average = isOpen ? row.cost / row.qty : 0;
-      const mark = Number(state.ticks[row.symbol]?.lastPrice) || average;
-      const pnl = normalized(isOpen ? row.qty * (mark - average) : row.realized);
+      const avg = row.open ? row.avg : 0;
+      const pnl = normalized(row.unrealized);
       const tone = pnl > 0 ? 'up' : pnl < 0 ? 'down' : '';
+      const side = (row.side === 'SHORT' || row.qty < 0) ? 'short' : 'long';
       return '<tr>' +
-        '<td data-label="Asset">' + asset.ticker + '/USDT</td>' +
-        '<td data-label="Quantity">' + (isOpen ? precise(row.qty) : '—') + '</td>' +
-        '<td data-label="Avg entry">' + (isOpen ? money(average) : '—') + '</td>' +
-        '<td data-label="Live mark · P&amp;L"><span class="pc-mark">' + money(mark) + '</span>' +
+        '<td data-label="Asset">' + asset.ticker + '/USDT<small class="pc-tag">' + side.toUpperCase() + '</small></td>' +
+        '<td data-label="Quantity">' + precise(Math.abs(row.qty)) + '</td>' +
+        '<td data-label="Avg entry">' + (row.open ? money(avg) : '—') + '</td>' +
+        '<td data-label="Live mark · P&L"><span class="pc-mark">' + (row.mark === null || row.mark === undefined ? '—' : money(row.mark)) + '</span>' +
         '<em class="pc-pnl ' + tone + '">' + signed(pnl) + '</em>' +
-        (isOpen ? '' : '<small class="pc-tag">realized</small>') + '</td>' +
+        (row.open ? '' : '<small class="pc-tag">realized</small>') + '</td>' +
         '</tr>';
     }).join('');
   }
@@ -129,8 +109,8 @@
     const body = $('#pc-log');
     if (!body) return;
     const allowed = new Set(rows.filter(inScope).map((row) => row.symbol));
-    const trades = (state.paperTrades || [])
-      .filter((trade) => trade && allowed.has(trade.symbol))
+    const trades = engine().ledger()
+      .filter((trade) => trade.status === 'FILLED' && allowed.has(trade.symbol))
       .slice()
       .reverse()
       .slice(0, 30);
@@ -151,7 +131,7 @@
   }
 
   function renderChips(rows) {
-    const open = rows.filter((row) => row.qty > 1e-10);
+    const open = rows.filter((row) => row.open);
     const text = (id, value) => {
       const node = $('#' + id);
       if (node) node.textContent = value;
@@ -223,7 +203,6 @@
       }
     });
     document.addEventListener('bp:paper-change', render);
-    document.addEventListener('bp:alerts-change', render);
     document.addEventListener('bp:ticks', render);
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) stop();

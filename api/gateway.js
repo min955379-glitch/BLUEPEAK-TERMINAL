@@ -15,6 +15,9 @@ const publicFiles={
 const privateFiles={
  '/app':'index.html','/index.html':'index.html',
  '/bluepeak-terminal.css':'bluepeak-terminal.css','/market-core.js':'market-core.js','/bluepeak-paper.js':'bluepeak-paper.js',
+ '/bluepeak-assets.js':'bluepeak-assets.js','/bluepeak-paper-engine.js':'bluepeak-paper-engine.js','/bluepeak-market-data.js':'bluepeak-market-data.js',
+ '/bluepeak-paper-desk.js':'bluepeak-paper-desk.js','/bluepeak-paper-desk.css':'bluepeak-paper-desk.css',
+ '/app/paper-desk':'paper-desk.html',
  '/pattern-scanner.js':'pattern-scanner.js','/scan-watched-assets.js':'scan-watched-assets.js','/bluepeak-access-ui.js':'bluepeak-access-ui.js',
  '/favicon.svg':'favicon.svg','/fonts/inter-latin-variable.woff2':'fonts/inter-latin-variable.woff2','/fonts/ibm-plex-sans-400.woff2':'fonts/ibm-plex-sans-400.woff2','/fonts/ibm-plex-sans-500.woff2':'fonts/ibm-plex-sans-500.woff2','/fonts/ibm-plex-sans-600.woff2':'fonts/ibm-plex-sans-600.woff2','/fonts/ibm-plex-mono-400.woff2':'fonts/ibm-plex-mono-400.woff2','/fonts/ibm-plex-mono-500.woff2':'fonts/ibm-plex-mono-500.woff2','/fonts/jetbrains-mono-latin-variable.woff2':'fonts/jetbrains-mono-latin-variable.woff2',
  '/admin/dashboard':'admin-dashboard.html','/admin/users':'admin-users.html','/admin-portal.js':'admin-portal.js'
@@ -44,7 +47,7 @@ module.exports=async function handler(req,res){res.setHeader('X-Content-Type-Opt
  const protectedPath=privateFiles[pathname];if(!protectedPath){if(pathname.startsWith('/api/'))return json(res,404,{error:'Not found'});return json(res,404,{error:'Not found'})}
  const adminRoute=['/admin/dashboard','/admin/users','/admin-portal.js'].includes(pathname);const auth=await refreshToken(req,res,jar);if(!auth){if(req.headers.accept?.includes('text/html')){res.statusCode=302;res.setHeader('Location',adminRoute?'/admin':'/');return res.end()}return json(res,401,{error:adminRoute?'Administrator sign-in required':'Sign in required'})}
  if(adminRoute&&(auth.profile.role!=='admin'||auth.profile.aal2!==true)){if(req.headers.accept?.includes('text/html')){res.statusCode=302;res.setHeader('Location',auth.profile.role==='buyer'?'/app':'/admin');return res.end()}return json(res,403,{error:'Administrator MFA verification required'})}
- if(!adminRoute&&auth.profile.role==='admin'){if(pathname==='/app'||pathname==='/index.html'){res.statusCode=302;res.setHeader('Location',auth.profile.aal2===true?'/admin/dashboard':'/admin');return res.end()}return json(res,403,{error:'This resource is not part of the administrator portal'})}
+ if(!adminRoute&&auth.profile.role==='admin'){if(pathname==='/app'||pathname==='/index.html'||pathname==='/app/paper-desk'){res.statusCode=302;res.setHeader('Location',auth.profile.aal2===true?'/admin/dashboard':'/admin');return res.end()}return json(res,403,{error:'This resource is not part of the administrator portal'})}
  if(!adminRoute&&auth.profile.role!=='buyer')return deny(res)
  const filename=path.join(ROOT,protectedPath);if(!filename.startsWith(ROOT+path.sep))return json(res,404,{error:'Not found'});try{const data=fs.readFileSync(filename);const ext=path.extname(filename);res.statusCode=200;res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'application/javascript; charset=utf-8','.svg':'image/svg+xml','.woff2':'font/woff2'})[ext]||'application/octet-stream');res.setHeader('Cache-Control','private, no-store');return res.end(data)}catch{return json(res,404,{error:'Not found'})}
 };
