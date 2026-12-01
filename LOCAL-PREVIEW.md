@@ -108,3 +108,27 @@ Those need the live project.
 * The dashboard's Binance market data is fetched by the **browser**, not the
   server, so it resolves normally from a real client. Automated browser
   checks should stub it (see `/tmp/harness/lib.mjs`).
+
+---
+
+## Browser regression suites
+
+Run against the preview on port 4321 (Puppeteer needs
+`LD_LIBRARY_PATH=/tmp/chromium-libs/lib`):
+
+```bash
+cd /tmp/harness
+LD_LIBRARY_PATH=/tmp/chromium-libs/lib node paper-check.mjs   # 53 checks — Paper Trade function
+LD_LIBRARY_PATH=/tmp/chromium-libs/lib node paper-a11y.mjs    # 39 checks — semantics, keyboard, contrast
+LD_LIBRARY_PATH=/tmp/chromium-libs/lib node paper-cta.mjs     # 190 checks — desk CTAs stay in-page
+```
+
+`paper-cta.mjs` is the guard for the desk popups. For every command-band CTA
+(`#pc-open-paper`, `#pc-open-alerts`, `#pc-open-monitor`) at five viewports it
+asserts that a real mouse click opens the matching `<dialog>` **inside the
+current page**: the URL never changes, no new tab or popup is created, the
+page behind the modal does not scroll, the modal stays inside the viewport,
+its body scrolls internally, focus moves into it, Escape closes it, and the
+page scroll lock is released. It also re-checks that the toolbar triggers
+(`#open-paper`, `#open-alerts`, `#open-monitor`, `#alert-count`) still work.
+

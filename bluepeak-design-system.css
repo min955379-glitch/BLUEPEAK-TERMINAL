@@ -342,7 +342,23 @@ h1,h2,h3,h4{font-family:'IBM Plex Sans',Inter,ui-sans-serif,system-ui,sans-serif
 .bp-select-backdrop {
   z-index: 2147483646 !important;
 }
-/* Ensure dialogs don't clip the portal if it accidentally mounts inside */
-.app-dialog, .dialog-body, .bp-dialog-content {
+/* The shared select menu is a top-layer popover mounted on <body>, so app
+   dialogs never need to overflow visibly. Letting them clip keeps a tall
+   desk (paper trading, monitor, large trades) inside the viewport: the
+   dialog body scrolls instead of bleeding into the page behind it. */
+.bp-dialog-content {
   overflow: visible !important;
+}
+.app-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.app-dialog[open] > .dialog-head {
+  flex: 0 0 auto;
+}
+.app-dialog[open] > .dialog-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
