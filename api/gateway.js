@@ -9,13 +9,13 @@ const ACCESS_FN=`${SUPA}/functions/v1/bluepeak-access`;
 const ROOT=path.resolve(process.cwd());
 const publicFiles={
  '/bluepeak-design-system.css':'bluepeak-design-system.css','/bluepeak-ui.js':'bluepeak-ui.js',
- '/fonts/inter-latin-variable.woff2':'fonts/inter-latin-variable.woff2','/fonts/jetbrains-mono-latin-variable.woff2':'fonts/jetbrains-mono-latin-variable.woff2',
+ '/fonts/inter-latin-variable.woff2':'fonts/inter-latin-variable.woff2','/fonts/ibm-plex-sans-400.woff2':'fonts/ibm-plex-sans-400.woff2','/fonts/ibm-plex-sans-500.woff2':'fonts/ibm-plex-sans-500.woff2','/fonts/ibm-plex-sans-600.woff2':'fonts/ibm-plex-sans-600.woff2','/fonts/ibm-plex-mono-400.woff2':'fonts/ibm-plex-mono-400.woff2','/fonts/ibm-plex-mono-500.woff2':'fonts/ibm-plex-mono-500.woff2','/fonts/jetbrains-mono-latin-variable.woff2':'fonts/jetbrains-mono-latin-variable.woff2',
 };
 const privateFiles={
  '/app':'index.html','/index.html':'index.html',
  '/bluepeak-terminal.css':'bluepeak-terminal.css','/market-core.js':'market-core.js',
  '/pattern-scanner.js':'pattern-scanner.js','/scan-watched-assets.js':'scan-watched-assets.js','/bluepeak-access-ui.js':'bluepeak-access-ui.js',
- '/favicon.svg':'favicon.svg','/fonts/inter-latin-variable.woff2':'fonts/inter-latin-variable.woff2','/fonts/jetbrains-mono-latin-variable.woff2':'fonts/jetbrains-mono-latin-variable.woff2',
+ '/favicon.svg':'favicon.svg','/fonts/inter-latin-variable.woff2':'fonts/inter-latin-variable.woff2','/fonts/ibm-plex-sans-400.woff2':'fonts/ibm-plex-sans-400.woff2','/fonts/ibm-plex-sans-500.woff2':'fonts/ibm-plex-sans-500.woff2','/fonts/ibm-plex-sans-600.woff2':'fonts/ibm-plex-sans-600.woff2','/fonts/ibm-plex-mono-400.woff2':'fonts/ibm-plex-mono-400.woff2','/fonts/ibm-plex-mono-500.woff2':'fonts/ibm-plex-mono-500.woff2','/fonts/jetbrains-mono-latin-variable.woff2':'fonts/jetbrains-mono-latin-variable.woff2',
  '/admin/dashboard':'admin-dashboard.html','/admin/users':'admin-users.html','/admin-portal.js':'admin-portal.js'
 };
 function cookies(req){const out={};for(const part of (req.headers.cookie||'').split(';')){const i=part.indexOf('=');if(i>0){const key=part.slice(0,i).trim(),value=part.slice(i+1).trim();try{out[key]=decodeURIComponent(value)}catch{out[key]=''}}}return out}
