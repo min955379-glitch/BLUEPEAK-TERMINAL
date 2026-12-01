@@ -181,3 +181,49 @@
 @media(max-width:768px){
   .layout,.summary-cards{max-width:100vw;overflow-x:hidden}
 }
+
+
+/* Fix Chart Growing Bug */
+.chartarea, #chart {
+  height: 360px !important;
+  max-height: 360px !important;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+#chart canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+/* Grid layout overrides for Desktop and Mobile */
+@media (min-width: 1025px) {
+  .view-overview .workspace-split {
+    display: grid !important;
+    grid-template-columns: 350px 1fr !important;
+    gap: 12px;
+  }
+  .view-overview .summary-row {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr 1fr !important;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+}
+@media (max-width: 720px) {
+  .view-overview .summary-row, .view-overview .workspace-split {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px;
+  }
+  /* Ensure the order on mobile: Mood -> Gainer -> Watchlist -> Chart */
+  .view-overview {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  .card-mood { order: 1; }
+  .card-gainer { order: 2; }
+  .card-volume { display: none !important; } /* Hide volume on mobile to match image */
+  .card-watchlist { order: 3; }
+  .card-chart { order: 4; }
+}
