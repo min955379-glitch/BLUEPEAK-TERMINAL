@@ -110,28 +110,76 @@
 <p class="view-copy">Test your rules against historical market data and review trade-by-trade results. Backtests run on completed candles only — nothing is executed and no orders are placed.</p>
 </div>
 </section>
-<section class="view" data-view="paper" id="view-paper" aria-label="Paper trade">
-<div class="view-intro">
+<section class="view pc-page" data-view="paper" id="view-paper" aria-label="Paper trade">
+<div class="pc-masthead">
+<div class="pc-masthead-copy">
+<div class="eyebrow">PAPER SIMULATION DESK</div>
 <h2 class="view-heading">Paper Trade</h2>
-<p class="view-copy">Simulation desk for practice entries at current public-market prices, with local price alerts and the client-side market monitor.</p>
+<p class="view-copy">A guided desk: trade on paper, arm local price alerts, and run the client-side monitor — each in its own dedicated panel.</p>
 </div>
-<div class="view-cards">
-<div class="paper-card">
-<h3 class="card-heading">Paper trading desk</h3>
-<p>Practice entries at current public-market prices. Nothing is sent to an exchange and no money is involved.</p>
-<button type="button" class="primary-action" data-activate="#open-paper">Open paper desk</button>
-</div>
-<div class="paper-card">
-<h3 class="card-heading">Price alerts</h3>
-<p>One-shot alerts when the live price crosses your level. Evaluated locally from prices already received in this browser.</p>
-<button type="button" class="primary-action" data-activate="#open-alerts">Open price alerts</button>
-</div>
-<div class="paper-card">
-<h3 class="card-heading">Monitor controls</h3>
-<p>Client-side market monitor with plain-English summaries and notable-event tracking. Runs while this tab is open.</p>
-<button type="button" class="primary-action" data-activate="#open-monitor">Open monitor</button>
+<div class="pc-masthead-tools">
+<span class="pc-chip" id="pc-feed-chip"><span class="pc-dot" aria-hidden="true"></span><span id="pc-feed-label">CONNECTING TO PUBLIC FEED</span></span>
 </div>
 </div>
+<div class="pc-kpis">
+<div class="pc-kpi"><span>Net P&amp;L</span><b id="pc-kpi-net">$0.00</b><small id="pc-kpi-net-note">Realized + unrealized</small></div>
+<div class="pc-kpi"><span>Realized P&amp;L</span><b id="pc-kpi-realized">$0.00</b><small id="pc-kpi-realized-note">No closed trades yet</small></div>
+<div class="pc-kpi"><span>Unrealized P&amp;L</span><b id="pc-kpi-unrealized">$0.00</b><small id="pc-kpi-unrealized-note">No open positions</small></div>
+<div class="pc-kpi"><span>Open positions</span><b id="pc-kpi-open">0</b><small id="pc-kpi-open-note">No simulated holdings</small></div>
+<div class="pc-kpi"><span>Trades logged</span><b id="pc-kpi-trades">0</b><small id="pc-kpi-trades-note">This browser session</small></div>
+</div>
+<div class="pc-bands">
+<article class="pc-band">
+<div class="pc-step" aria-hidden="true">01</div>
+<div class="pc-band-copy">
+<h3>Paper trading desk</h3>
+<p>Place practice buys and sells at the live public-market price, with running realized and unrealized P&amp;L. Nothing is sent to an exchange.</p>
+</div>
+<div class="pc-band-meta"><span class="pc-chip pc-chip-quiet" id="pc-band-positions">0 OPEN POSITIONS</span><span class="pc-chip pc-chip-quiet">SESSION ONLY</span></div>
+<button type="button" class="pc-btn pc-btn-primary" data-activate="#open-paper">Open paper desk <span class="pc-arrow" aria-hidden="true">&rarr;</span></button>
+</article>
+<article class="pc-band">
+<div class="pc-step" aria-hidden="true">02</div>
+<div class="pc-band-copy">
+<h3>Price alerts</h3>
+<p>One-shot thresholds that fire when the live price crosses your level, evaluated locally from prices already received in this browser.</p>
+</div>
+<div class="pc-band-meta"><span class="pc-chip" id="pc-band-alerts"><span class="pc-dot" aria-hidden="true"></span><span id="pc-band-alerts-text">NO ALERTS ARMED</span></span><span class="pc-chip pc-chip-quiet" id="pc-band-signals">NO SIGNALS</span></div>
+<button type="button" class="pc-btn" data-activate="#open-alerts">Open price alerts <span class="pc-arrow" aria-hidden="true">&rarr;</span></button>
+</article>
+<article class="pc-band">
+<div class="pc-step" aria-hidden="true">03</div>
+<div class="pc-band-copy">
+<h3>Monitor controls</h3>
+<p>Plain-English market summaries and notable-event tracking, running client-side while this tab stays open.</p>
+</div>
+<div class="pc-band-meta"><span class="pc-chip" id="pc-band-monitor"><span class="pc-dot" aria-hidden="true"></span><span id="pc-band-monitor-text">PAUSED</span></span><span class="pc-chip pc-chip-quiet" id="pc-band-cadence">EVERY 5 MIN</span></div>
+<button type="button" class="pc-btn" data-activate="#open-monitor">Open monitor <span class="pc-arrow" aria-hidden="true">&rarr;</span></button>
+</article>
+</div>
+<section class="pc-panel">
+<div class="pc-panel-head">
+<div><h3>Session ledger</h3><p class="pc-sub">Simulated entries only — no exchange orders are ever sent.</p></div>
+<div class="pc-field">
+<span class="pc-field-cap">Desk scope</span>
+<select id="paper-scope" aria-label="Desk scope"><option value="all" selected>All activity</option><option value="open">Open positions only</option><option value="closed">Closed only</option></select>
+</div>
+</div>
+<table class="pc-table">
+<caption class="sr-only">Simulated positions and realized results for this browser session</caption>
+<thead><tr><th scope="col">Asset</th><th scope="col">Quantity</th><th scope="col">Avg entry</th><th scope="col">Live mark &middot; P&amp;L</th></tr></thead>
+<tbody id="pc-ledger"></tbody>
+</table>
+<div class="pc-panel-head pc-panel-head-sub">
+<div><h3>Trade log</h3><p class="pc-sub">Most recent entries in this browser session.</p></div>
+</div>
+<table class="pc-table">
+<caption class="sr-only">Paper trade log for this browser session</caption>
+<thead><tr><th scope="col">Side</th><th scope="col">Asset &middot; qty</th><th scope="col">Fill</th><th scope="col">Time</th></tr></thead>
+<tbody id="pc-log"></tbody>
+</table>
+</section>
+<p class="pc-note">Paper trades are hypothetical records stored only for this browser session. Prices and P&amp;L are illustrative, exclude fees and slippage, and are not financial advice.</p>
 </section>
 <section class="view" data-view="settings" id="view-settings" aria-label="Settings">
 <div class="view-intro">
@@ -180,7 +228,7 @@
 <div class="alert-toast" id="alert-toast" hidden role="status" aria-live="assertive"><span id="alert-toast-message"></span><button id="alert-toast-close" aria-label="Dismiss price alert">×</button></div>
 </div>
 </div>
-<script src="/market-core.js"></script><script src="scan-watched-assets.js"></script><script>$('#coin-details-dialog').addEventListener('click',e=>{if(e.target===$('#coin-details-dialog'))$('#coin-details-dialog').close()});$('[data-close-coin-details]').onclick=()=>$('#coin-details-dialog').close();
+<script src="/market-core.js"></script><script src="/bluepeak-paper.js"></script><script src="scan-watched-assets.js"></script><script>$('#coin-details-dialog').addEventListener('click',e=>{if(e.target===$('#coin-details-dialog'))$('#coin-details-dialog').close()});$('[data-close-coin-details]').onclick=()=>$('#coin-details-dialog').close();
 window.addEventListener('DOMContentLoaded',()=>{hydrateMarketOverviewCache();refreshMarketOverview();setInterval(refreshMarketOverview,300000)});
 window.BluePeakTerminal={loadAssetTimeframe,plotTradeLevels,plotPatternMarker,refreshMarketOverview,refreshMarketBreadth,getMarketBreadth:()=>state.marketSentiment||null};
 </script>

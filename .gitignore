@@ -4,3 +4,4 @@ node_modules/
 .env.*
 *.zip
 BLUEPEAK-TERMINAL-USER-MANAGEMENT-UPDATE.zip
+mockups/

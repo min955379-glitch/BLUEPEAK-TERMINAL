@@ -31,6 +31,21 @@ diagnose, so they are called out explicitly.
 | **`cwd` must be the repository root** | `api/gateway.js` resolves static assets with `ROOT = path.resolve(process.cwd())`. Started from anywhere else, every stylesheet and script 404s and the app renders as unstyled HTML. |
 | **`SUPABASE_URL` must point back at the harness** | Otherwise the gateway calls the real Supabase project. The sandbox has no egress to it, so every login returns `503 Authentication service is temporarily unavailable` and the login form appears to reject valid credentials. |
 
+### Adding a new script or stylesheet
+
+The gateway serves an **allowlist**, not a directory listing. A new file has to
+be registered in three places or it 404s (and, if the gateway module is
+already loaded, the preview must be restarted to pick the change up):
+
+| File | What to add |
+|---|---|
+| `api/gateway.js` | `privateFiles` entry, e.g. `'/bluepeak-paper.js':'bluepeak-paper.js'` |
+| `gateway.js` | The identical entry — the two files are kept byte-identical |
+| `vercel.json` | The file name in `functions["api/gateway.js"].includeFiles` |
+
+`bluepeak-design-system.css` and `bluepeak-ui.js` are `publicFiles` instead:
+they are served before the session check so the sign-in page can render.
+
 ---
 
 ## Demo credentials
