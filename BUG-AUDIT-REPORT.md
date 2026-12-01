@@ -1,6 +1,7 @@
 # BluePeak Terminal — Extreme-Detail Bug Audit
 
 **Target:** `https://bluepeak-terminal.vercel.app/app` (production) + `min955379-glitch/BLUEPEAK-TERMINAL` @ `c4a8116` (branch `arena/5f43f317-bluepeak-terminal`)
+**Audit scope:** the findings below were raised against commit `c4a8116`. The branch has since merged upstream `dfbc169`; see [§ Post-merge status](#-post-merge-status) for what that changed and for the two upstream regressions that were found and corrected before redeploying.
 **Date:** 2026-12-01
 **Method:** (1) live-deployment inspection, (2) full static source review of every served file, (3) real-browser instrumentation with the production `api/gateway.js` running against a mocked Supabase + mocked Binance/WebSocket feed (Chromium 158 headless, CDP `Runtime`/`Debugger`/`PerformanceObserver` instrumentation), (4) Supabase Edge Function + SQL migration review, (5) the repo's own six regression suites (all pass — meaning **none** of the bugs below are covered by them).
 
@@ -13,13 +14,80 @@
 | Severity | Count | Highlights |
 |---|---|---|
 | **CRITICAL** | 4 | Client IP + Vercel geo headers never forwarded → every login location record is `NULL`/wrong and the risk engine is inert; per-IP rate limit becomes a *global* lockout; backtester "Net P&L %" understated 45×; admin-enroll MFA bypass window |
-| **HIGH** | 14 | 400 ms main-thread freezes under live feed; broken accessible names on 13 dropdowns; `og-preview.png` 404; missing CSP/HSTS; `e.target.matches` crash kills all shortcuts; missing gateway role gate on `/api/protected`; `list-audit` mis-routed; unreachable admin actions; no brute-force lockout; silent alert-validation failure; 10 Edge Function calls per page load; etc. |
-| **MEDIUM** | 27 | Backtest O(n²), 61 s scan, broken time-exit accounting, stale `08 ASSETS`, filtered-count mislabel, filter pills without `aria-pressed`, duplicated gateway file, orphaned rules module, six contrast failures, etc. |
+| **HIGH** | 15 | 400 ms main-thread freezes under live feed; broken accessible names on 13 dropdowns; `og-preview.png` 404; missing CSP/HSTS; `e.target.matches` crash kills all shortcuts; missing gateway role gate on `/api/protected`; `list-audit` mis-routed; unreachable admin actions; no brute-force lockout; silent alert-validation failure; 10 Edge Function calls per page load; etc. |
+| **MEDIUM** | 28 | Backtest O(n²), 61 s scan, broken time-exit accounting, stale `08 ASSETS`, filtered-count mislabel, filter pills without `aria-pressed`, duplicated gateway file, orphaned rules module, six contrast failures, etc. |
 | **LOW / hygiene** | 22 | Stray files, doc drift, dead code, formatting inconsistencies, etc. |
 
-**Total: 67 distinct issues.**
+**Total: 69 distinct issues.**
 
 Every finding below was reproduced against the **real** production `api/gateway.js` running in a real Chromium browser, or verified directly in the repository source. Nothing in this list is a theoretical concern: where a claim is source-derived rather than browser-proven, it is labelled as such.
+
+---
+
+# 🔁 Post-merge status
+
+The audit above was written against `c4a8116`. Upstream `main` (`dfbc169`) was merged into this branch afterwards, and it both **fixed** a number of the findings and **introduced new regressions / left some fixes half-done**. All of them are corrected on this branch and verified in a real browser; upstream `dfbc169` must not be deployed as-is.
+
+## Fixed by upstream `dfbc169`
+
+| Finding | Upstream change |
+|---|---|
+| **C-1** (client IP + geo headers) | `callFn` now derives `x-bp-client-ip` from `x-forwarded-for` / `x-real-ip` and forwards `x-vercel-ip-country[-region]` / `x-vercel-ip-city`. |
+| **H-3 / M-14** (`og-preview.png`) | `og-preview.png` added to the gateway's static route map. *(Partially — completed here, see R-4.)* |
+| **H-4** (security headers) | `Content-Security-Policy` and `Strict-Transport-Security` added to the gateway response. |
+| **H-2 / M-18** (custom select) | Accessible-name derivation and the `/`-key shortcut were both reworked. |
+| **M-12 / L-8 / L-9** (18 → 45 assets) | Login-page copy and stale "18 ASSETS" labels updated. |
+| **C-3** (backtest P&L %) | Percentage denominator corrected. |
+
+## Regressions and incomplete fixes introduced by upstream `dfbc169` — all corrected here
+
+### R-1 · CRITICAL — `/api/auth` returned raw session tokens and set no cookies
+
+`api/gateway.js` shipped the login error branch as a **comma expression**:
+
+```js
+if (result.status < 200 || result.status >= 300, req) { return json(res, result.status, result.data) }
+```
+
+The comma operator evaluates `req` as the condition's value, so the branch is taken on **every** request (`req` is always truthy). The result: a successful login returned the raw `access_token` and `refresh_token` **in the JSON body** and never reached the `Set-Cookie` code, so the session was not HttpOnly-protected at all.
+
+**Correction:** the comma is removed and the condition restored to a plain range test.
+
+```js
+if (result.status < 200 || result.status >= 300) { return json(res, result.status, result.data) }
+```
+
+**Verified** against the real gateway in Chromium: `POST /api/auth` now returns `{"ok":true,"role":"buyer"}` (body keys `["ok","role"]` only, no token), and the browser cookie jar receives `bp_at` and `bp_rt` with `HttpOnly; Secure; SameSite=Lax; Path=/`. The same holds for `admin-login` (`role:"admin"`).
+
+### R-2 · HIGH — the custom-select label fallback crashed on every `<select>`
+
+Upstream replaced the accessible-name derivation with:
+
+```js
+const label = select.getAttribute('aria-label') || (select.labels?.[0]
+  ? Array.from(select.labels[0].childNodes).filter(n => n.nodeType === 3).map(n => n.textContent).join(' ').trim()
+  : 'Select an option');
+```
+
+`Array.from(undefined)` throws `TypeError: undefined is not iterable` whenever the label element exposes no `childNodes` list, which killed `initializeSelects` — and therefore every custom select on the page.
+
+**Correction:** a `selectLabelText()` helper reads direct text nodes when a `childNodes` list is available, falls back to `textContent` otherwise, and finally to `'Select an option'`; the result is never empty. `test-theme-contrast.js` passes again.
+
+### R-3 · MEDIUM — upstream's geo fix did not reach `/api/auth`
+
+Upstream threaded `req` into `callFn` for `/api/admin` and `/api/protected`, but left the `/api/auth` and `/api/logout` calls as `callFn(endpoint, body.action, body, null)` — with no `req`. The client IP and country headers were therefore still missing on exactly the login path that C-1 is about.
+
+**Correction:** `req` is now passed for `/api/auth` and `/api/logout` as well.
+
+**Verified** end-to-end: with `x-forwarded-for: 203.0.113.77, 70.41.3.18`, `x-vercel-ip-country: PK`, `x-vercel-ip-country-region: KPK` and `x-vercel-ip-city: Abbottabad` set on the request, the auth Edge Function receives `x-bp-client-ip: 203.0.113.77` (first hop only), `x-vercel-ip-country: PK`, `x-vercel-ip-country-region: KPK` and `x-vercel-ip-city: Abbottabad`.
+
+### R-4 · MEDIUM — upstream's OG-image route was added to the *private* map, so crawlers still could not fetch it
+
+Upstream added `'/og-preview.png':'og-preview.png'` to `privateFiles`. Private files require a valid session, so an anonymous social/chat crawler — which is exactly who fetches `og:image` — received `401`, and `og:image` was still the relative path `/og-preview.png` (M-14).
+
+**Correction:** `/og-preview.png` and `/favicon.svg` moved to `publicFiles`, the public MIME table extended with `.png` / `.svg` / `.jpg` / `.ico` types (they previously fell through to `application/octet-stream`, which browsers refuse to render as an image), and `og:image` made absolute in `index.html`.
+
+**Verified:** `GET /og-preview.png` → `200 image/png` (41,719 bytes) and `GET /favicon.svg` → `200 image/svg+xml`, both with no session, while `/app`, `/index.html`, `/market-core.js`, `/bluepeak-terminal.css`, `/admin/dashboard`, `/admin/users` and `/admin-portal.js` still return `401` for an anonymous request.
 
 ---
 
@@ -720,7 +788,8 @@ if(symbol===state.selected){ const el=$('#selected-price'); … void el.offsetWi
 | L-11 | The `18-asset breadth` regression check in `test-theme-contrast.js:263` covers only the in-app label, not the gateway's login page — the gap that let M-12 ship. | `test-theme-contrast.js` |
 | L-12 | `secure-bluepeak-auth` CORS allows `x-bp-client-ip`; `bluepeak-access` allows `x-client-info` instead — the two edge functions declare different allowed headers. | edge functions |
 | L-13 | Edge Function CORS origin is hard-coded to `https://bluepeak-terminal.vercel.app` → `vercel dev` on `localhost` and Vercel **preview** deployments get CORS-blocked for direct Edge Function calls. | edge functions |
-| L-14 | The custom-select "mobile sheet" trigger is `window.matchMedia('(max-width: 768px)').matches \|\| window.innerWidth<=768 \|\| ('ontouchstart' in window) \|\| (navigator.maxTouchPoints>0)` — the last two clauses are **OR-ed**, so any touch-capable device (Surface, touch laptops, some Android tablets in landscape) gets the mobile bottom-sheet UI even at 1920 px wide. | `bluepeak-ui.js` `positionSelectPortal` || L-15 | `20261112160047_purge_legacy_soft_deleted_buyers.sql` deletes rows directly from `auth.users`; Supabase's documented approach is `auth.admin.deleteUser()`. | migration |
+| L-14 | The custom-select "mobile sheet" trigger is `window.matchMedia('(max-width: 768px)').matches \|\| window.innerWidth<=768 \|\| ('ontouchstart' in window) \|\| (navigator.maxTouchPoints>0)` — the last two clauses are **OR-ed**, so any touch-capable device (Surface, touch laptops, some Android tablets in landscape) gets the mobile bottom-sheet UI even at 1920 px wide. | `bluepeak-ui.js` `positionSelectPortal` |
+| L-15 | `20261112160047_purge_legacy_soft_deleted_buyers.sql` deletes rows directly from `auth.users`; Supabase's documented approach is `auth.admin.deleteUser()`. | migration |
 | L-16 | `secure-bluepeak-admin` `delete-user` deletes `bp_active_sessions` rows then relies on cascade for the rest — `bp_login_events` rows are intentionally retained and `bp_admin_audit.target_user_id` becomes NULL with the snapshot preserved in `details`. Consistent as designed. | admin edge fn |
 | L-17 | `#paper-realized` renders `$0` while the initial HTML placeholder is `$0.00` — inconsistent money formatting. | `market-core.js` / `index.html` |
 | L-18 | `renderDepth()` generates **random** demo order-book sizes (`Math.random()*1.5`) when the live feed is unavailable, without labelling the rows as simulated. | `market-core.js` |
