@@ -283,3 +283,38 @@
     height: auto !important;
   }
 }
+
+/* Desktop Layout Specific Adjustments */
+@media (min-width: 1025px) {
+  /* Limit watchlist height and add scrollbar */
+  .watch .coin-list {
+    max-height: 480px !important; 
+    overflow-y: auto !important;
+  }
+  
+  /* Restructure the summary cards */
+  .view-overview .summary-row {
+    display: grid !important;
+    grid-template-columns: 2fr 1fr !important; /* Make first card take 2/3, stack the others */
+    grid-template-rows: auto auto !important;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  
+  .card-mood {
+    grid-column: 1 !important;
+    grid-row: 1 / span 2 !important; /* Stretch down */
+    height: 100% !important;
+  }
+  
+  .card-gainer {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+  }
+  
+  .card-volume {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    display: flex !important; /* Ensure it's not hidden on desktop if it was hidden by previous mobile rules */
+  }
+}
