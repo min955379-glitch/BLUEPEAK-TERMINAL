@@ -133,225 +133,195 @@
 .view-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;padding:12px 16px 20px}
 .paper-card{min-width:0;display:flex;flex-direction:column;gap:10px;padding:18px 20px;background:var(--card,var(--bp-bg-primary));border:1px solid var(--border,var(--bp-border-hairline));border-radius:14px}
 .paper-card p{margin:0;color:var(--bp-text-secondary);font-size:13px;line-height:1.55;flex:1 1 auto}
-.layout{display:grid;gap:14px;padding:14px 16px 24px;min-width:0;width:100%}
-#app[data-page="overview"] .layout{grid-template-columns:350px minmax(0,1fr);grid-template-rows:auto}
-#app[data-page="overview"] .watch{grid-column:1;grid-row:2;max-height:560px;}
-#app[data-page="overview"] .center{grid-column:2;grid-row:1;min-height:560px}
-#app[data-page="overview"] .large-trades-panel,#app[data-page="overview"] .orderbook,#app[data-page="overview"] .stats{display:none}
-#app[data-page="chart"] .layout{grid-template-columns:minmax(0,1fr) 320px;grid-template-rows:minmax(520px,1fr) auto auto}
-#app[data-page="chart"] .center{grid-column:1;grid-row:1/3;min-height:560px}
-#app[data-page="chart"] .orderbook{grid-column:2;grid-row:1}
-#app[data-page="chart"] .stats{grid-column:2;grid-row:2;grid-template-columns:1fr}
-#app[data-page="chart"] .large-trades-panel{grid-column:1/3;grid-row:3}
-#app[data-page="chart"] .watch{display:none}
-#app[data-page="scanners"] .layout,#app[data-page="backtester"] .layout,
-#app[data-page="overview"] .bp-access,#app[data-page="chart"] .bp-access,
-.bp-access{margin:0 16px 28px}
+
+/* ===================== v4 LAYOUT LAYER (authoritative) =====================
+   One spacing scale: 4 / 8 / 12 / 16 / 24. One card style. Only the active page
+   is shown. Charts live in boxes with a fixed height, so they can never grow. */
+#app{overflow-x:clip}
+#app .views{padding:16px 16px 32px;min-width:0}
+#app .view{display:none;min-width:0}
+#app .view.is-active{display:flex;flex-direction:column;gap:16px}
+#app .view>*{min-width:0}
+#app .view-intro{margin:0;padding:18px 20px}
+#app .view-heading{margin:0;font-size:20px;line-height:1.25}
+#app .market-overview{display:none}
+#app .toolbtn,#app .tool-icon{min-height:40px;white-space:nowrap}
+#app .page-card,#app .paper-summary>div{min-width:0;background:var(--card,var(--bp-bg-primary));border:1px solid var(--border,var(--bp-border-hairline));border-radius:14px}
+#app .page-card{display:flex;flex-direction:column;gap:12px;padding:20px}
+#app .card-title{margin:0;font-size:15px;font-weight:600;color:var(--bp-text-primary)}
+
+/* ---- Overview: three equal cards ---- */
+#app .summary-cards{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch;padding:0;margin:0}
+#app .stat-card{display:flex;flex-direction:column;min-width:0;height:auto;min-height:0;padding:20px}
+#app .stat-card .stat-card-note{margin-top:auto;padding-top:10px}
+#app .stat-card .metric-val{font-size:26px;line-height:1.2;letter-spacing:-.01em}
+#app .stat-card .stat-card-head{flex-wrap:nowrap}
+#app .stat-card .stat-card-head>span{white-space:nowrap}
+#market-breadth{gap:0}
+#market-breadth .bp-breadth-head{flex-wrap:wrap;gap:4px 12px}
+#market-breadth .mb-plain{margin:10px 0 0;font-size:15px;font-weight:600}
+#market-breadth #card-mood-line,#market-breadth .bp-breadth-meta span:nth-child(2){display:none}
+#market-breadth .bp-breadth-body{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:center;margin-top:14px;flex-wrap:nowrap}
+#market-breadth .bp-donut-wrap,#market-breadth .bp-donut{width:96px;height:96px}
+#market-breadth .bp-breadth-main{min-width:0;gap:10px}
+#market-breadth .bp-breadth-legend{display:grid;grid-template-columns:1fr;gap:6px}
+#market-breadth .bp-breadth-metric{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:8px;min-width:0;padding:6px 10px;white-space:nowrap}
+#market-breadth .bp-breadth-metric b{margin-left:0;text-align:right}
+#market-breadth .bp-breadth-metric small{min-width:64px;text-align:right}
+#market-breadth .bp-breadth-meta{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:12px;font-size:11px;color:var(--bp-text-muted)}
+
+/* ---- Watchlist + chart split (Overview) ---- */
+#app .ov-split{display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);gap:16px;height:580px;min-width:0}
+#app .ov-watch,#app .ov-chart,#app .cs-watch,#app .cs-chart{min-width:0;min-height:0}
+#app .ov-watch>.panel,#app .ov-chart>.panel,#app .cs-watch>.panel,#app .cs-chart>.panel{height:100%;margin:0}
+
+/* ---- Panels (watchlist, chart, order book, stats) ---- */
+#app .panel{border-radius:14px;overflow:hidden;min-width:0}
+#app .panel.watch{display:flex;flex-direction:column;min-height:0;max-height:none}
+#app .panel.watch .coin-list{flex:1 1 0;min-height:0;max-height:none;overflow-y:auto}
+#app .panel.watch .footnote{flex:none}
+#app .coinrow,#app .table-head{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(64px,.8fr);align-items:center;gap:8px;padding:0 12px;height:56px}
+#app .table-head{height:32px}
+#app .panel.center{display:flex;flex-direction:column;min-height:0}
+#app .panel.center>*{flex:none}
+#app .panel.center>.chartarea{flex:1 1 0;min-height:0}
+#app .chartarea{position:relative;overflow:hidden;contain:layout paint;height:auto;min-height:0;max-height:none;padding:0 8px;touch-action:pan-y}
+#app .chartarea canvas#chart{position:absolute;inset:0;width:100%;height:100%;display:block;max-width:none;max-height:none}
+#app .chart-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;overflow:visible;white-space:normal}
+#app .chart-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 12px}
+#app .asset-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#app .asset-right{display:flex;align-items:center;gap:14px}
+#app .chart-safe-zone{display:none}
+#app .open-full-chart{display:none}
+#app .center.is-compact .open-full-chart{display:inline-flex;align-items:center}
+#app .center.is-compact .chart-tools,#app .center.is-compact .chart-switch{display:none}
+
+/* ---- Chart Studio ---- */
+#app .cs-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;grid-template-rows:440px minmax(300px,auto) auto;grid-template-areas:"chart watch" "chart book" "stats stats";gap:16px}
+#app .cs-watch{grid-area:watch}
+#app .cs-chart{grid-area:chart;min-height:600px}
+#app .cs-side{display:contents}
+#app .cs-side .orderbook{grid-area:book;display:flex;flex-direction:column;min-height:0}
+#app .cs-side .orderbook .book-rows{flex:1 1 0;min-height:0;overflow-y:auto}
+#app .cs-side .stats{grid-area:stats;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0}
+#app .cs-trades .large-trades-panel{margin:0}
+
+/* ---- Paper Trade ---- */
+#app .paper-page-content{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;align-items:stretch}
+#app .paper-page-content>.paper-summary{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0}
+#app .paper-summary>div{padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+#app .paper-summary b{font-size:20px}
+#app .paper-order{grid-column:span 5}
+#app .paper-open{grid-column:span 7}
+#app .paper-history{grid-column:1/-1}
+#app .paper-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
+#app .paper-actions{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#app .paper-actions button{min-height:44px}
+#app .paper-positions{max-height:280px;overflow-y:auto}
+#app .paper-log{max-height:320px;overflow-y:auto}
+#app .paper-log-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#app .paper-banner{margin:0}
+
+/* ---- Settings ---- */
+#app .settings-page-content{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px;align-items:start}
+#app .page-card .setting-row{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px;padding:10px 0;border-top:1px solid var(--border,var(--bp-border-hairline))}
+#app .page-card .card-title+.setting-row{border-top:0}
+#app .setting-row>span{display:flex;flex-direction:column;gap:2px;min-width:0}
+#app .setting-row small{color:var(--bp-text-muted)}
+#app .setting-row select{min-width:140px;min-height:40px}
+
+/* ---- Scanners / Backtester ---- */
+#app .view .bp-access{margin:0;grid-column:auto;grid-row:auto;order:0}
+
+/* ---- Footer ---- */
+.footer{margin-top:8px;display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between}
+
+/* ---- Tablet: 721 to 1024 (icon rail) ---- */
 @media(min-width:721px) and (max-width:1024px){
   #app{grid-template-columns:76px minmax(0,1fr)}
   .sidebar{padding:14px 8px;align-items:stretch}
   .brand-side{justify-content:center;padding:4px 0 12px}
-  .brand-side .brandname{display:none}
+  .brand-side .brandname,.brand-side .bp-env{display:none}
   .nav-item{justify-content:center;padding:9px 6px}
-  .nav-label{display:none}
-  #app[data-page="overview"] .layout{grid-template-columns:270px minmax(0,1fr)}
-  #app[data-page="chart"] .layout{grid-template-columns:minmax(0,1fr) 270px}
+  .nav-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 }
+/* ---- Narrow desktop and tablet: stack big blocks ---- */
+@media(max-width:1099px){
+  #app .summary-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #app #market-breadth{grid-column:1/-1}
+  #app .ov-split{display:flex;flex-direction:column;height:auto}
+  #app .ov-watch>.panel{height:auto}
+  #app .panel.watch .coin-list{flex:none;height:auto;max-height:392px}
+  #app .ov-chart>.panel,#app .cs-chart>.panel{height:auto}
+  #app .panel.center>.chartarea{flex:none;height:clamp(280px,48vw,420px)}
+  #app .cs-grid{display:flex;flex-direction:column}
+  #app .cs-chart{min-height:0}
+  #app .cs-watch{order:3}
+  #app .cs-side .orderbook{order:2;display:flex}
+  #app .cs-side .stats{order:1}
+  #app .cs-grid>.cs-side{display:contents}
+  #app .cs-side .orderbook .book-rows{max-height:220px;flex:none}
+  #app .cs-side .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #app .paper-order,#app .paper-open{grid-column:1/-1}
+}
+/* ---- Phone ---- */
 @media(max-width:720px){
   #app{grid-template-columns:minmax(0,1fr)}
   .sidebar{display:none}
   .brand-mini{display:flex}
   .burger{display:inline-flex}
-  .mobile-top-nav{display:flex}
-  .page-title{display:none}
+  .page-title,.ticker{display:none}
+  .topbar{justify-content:space-between;flex-wrap:nowrap;padding:10px 14px}
+  .topright{margin-left:auto}
   .topright .updated,.topright .clock,#theme.iconbtn,#customer-logout{display:none}
-  body{overflow-x:hidden;padding-bottom:0}
-  .summary-cards{grid-template-columns:1fr;padding:10px 12px 0}
-  .layout{padding:12px 12px 24px;display:flex;flex-direction:column;gap:12px}
-  #app[data-page="overview"] .watch{order:1;min-height:0;max-height:52vh;display:flex;flex-direction:column}
-  #app[data-page="overview"] .center{order:2;min-height:0}
-  #app[data-page="chart"] .center{order:1;min-height:0}
-  #app[data-page="chart"] .orderbook{order:2}
-  #app[data-page="chart"] .stats{order:3;grid-template-columns:1fr 1fr}
-  #app[data-page="chart"] .large-trades-panel{order:4}
-  .view-intro{margin:10px 12px 0;padding:14px 16px}
-  .view-cards{padding:10px 12px 20px;grid-template-columns:1fr}
+  .mobile-top-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px 14px;top:56px}
+  .mobile-top-nav button{min-width:0;min-height:44px}
   .drawer{position:fixed;top:60px;right:10px}
+  #app .views{padding:12px 12px 24px}
+  #app .view.is-active{gap:12px}
+  #app .view-intro{padding:14px 16px}
+  #app .summary-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  #app .stat-card{padding:16px}
+  #app .stat-card .metric-val{font-size:20px}
+  #app .stat-card .stat-card-head{flex-direction:column;align-items:flex-start;gap:6px}
+  #app .stat-card .stat-card-note{display:none}
+  #market-breadth .bp-breadth-body{grid-template-columns:72px minmax(0,1fr);gap:12px}
+  #market-breadth .bp-donut-wrap,#market-breadth .bp-donut{width:72px;height:72px}
+  #market-breadth .bp-breadth-metric small{display:none}
+  #app .toolbtn,#app .tool-icon{min-height:44px}
+  #app .panel.center>.chartarea{height:clamp(260px,70vw,340px)}
+  #app .panel.watch .coin-list{max-height:336px}
+  #app .cs-side .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #app .paper-page-content>.paper-summary{grid-template-columns:1fr;gap:12px}
+  #app .paper-form{grid-template-columns:1fr}
+  #app .page-card{padding:16px}
+  #app .settings-page-content{grid-template-columns:1fr}
+  #app .asset-right{width:100%;justify-content:space-between}
 }
-@media(max-width:768px){
-  .layout,.summary-cards{max-width:100vw;overflow-x:hidden}
+/* ---- v4 fixes: stretch children, equal cards ---- */
+#app .panel.watch,#app .panel.center,#app .panel.orderbook{align-items:stretch;justify-items:stretch}
+#app .panel.watch>*,#app .panel.center>*{width:100%;box-sizing:border-box}
+#app .panel-head{height:48px;flex:none}
+#app .asset-head{height:auto;min-height:64px;padding:10px 16px}
+#app .chart-toolbar{height:auto;min-height:48px;overflow:visible}
+#app .chart-tools{max-width:none;overflow:visible}
+#app .tf{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:48px;height:36px;min-height:36px;padding:0 12px}
+#app .summary-cards>*{margin:0}
+#app .guide-banner .guide-text{flex:0 0 auto;min-width:0}
+#app .chartarea{width:100%}
+@media(max-width:720px){#app .tf{height:40px;min-height:40px}}
+#app .panel{padding:0}
+#app .toolbtn,#app .tool-icon{min-height:36px}
+#app .guide-banner{margin:12px 16px 0}
+@media(max-width:720px){
+  #app .toolbtn,#app .tool-icon{min-height:44px}
+  .guide-banner{display:flex;flex-direction:column;gap:8px;margin:8px 12px 0;padding:10px 12px;font-size:13px;line-height:1.45}
+  .guide-banner button{min-height:40px;padding:0 16px;align-self:flex-start}
+  #app .paper-page-content>.paper-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  #app .paper-summary>div{padding:10px;text-align:left}
+  #app .paper-summary span{font-size:11px}
+  #app .paper-summary b{font-size:15px}
+  #market-breadth .bp-donut-center b{font-size:9px;letter-spacing:0}
+  #market-breadth .bp-donut-center span{font-size:11px}
 }
-
-
-/* Fix Chart Growing Bug */
-.chartarea, #chart {
-  height: 360px !important;
-  max-height: 360px !important;
-  overflow: hidden;
-  touch-action: pan-y;
-}
-#chart canvas {
-  display: block;
-  max-width: 100%;
-  max-height: 100%;
-}
-
-/* Grid layout overrides for Desktop and Mobile */
-@media (min-width: 1025px) {
-  .view-overview .workspace-split {
-    display: grid !important;
-    grid-template-columns: 350px 1fr !important;
-    gap: 12px;
-  }
-  .view-overview .summary-row {
-    display: grid !important;
-    grid-template-columns: 1fr 1fr 1fr !important;
-    gap: 12px;
-    margin-bottom: 12px;
-  }
-}
-@media (max-width: 720px) {
-  .view-overview .summary-row, .view-overview .workspace-split {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 12px;
-  }
-  /* Ensure the order on mobile: Mood -> Gainer -> Watchlist -> Chart */
-  .view-overview {
-    display: flex !important;
-    flex-direction: column !important;
-  }
-  .card-mood { order: 1; }
-  .card-gainer { order: 2; }
-  .card-volume { display: none !important; } /* Hide volume on mobile to match image */
-  .card-watchlist { order: 3; }
-  .card-chart { order: 4; }
-}
-
-/* Critical Mobile Layout Fixes */
-@media(max-width: 720px) {
-  header.topbar {
-    justify-content: space-between !important;
-    flex-wrap: nowrap !important;
-    padding: 10px 14px !important;
-  }
-  .brand-mini { order: 1 !important; display: flex !important; }
-  .topright { order: 2 !important; margin-left: auto !important; }
-  .burger { order: 3 !important; display: flex !important; margin-left: 10px !important;}
-  .ticker, .page-title { display: none !important; }
-  
-  /* Hide the desktop market overview table on mobile */
-  #market-overview, .market-overview { display: none !important; }
-  
-  /* Stack summary cards vertically */
-  .summary-cards { 
-    display: grid !important; 
-    grid-template-columns: 1fr !important; 
-    padding: 12px 14px 0 !important;
-  }
-  
-  /* Top Nav directly under header */
-  .mobile-top-nav {
-    display: grid !important;
-    grid-template-columns: repeat(4, 1fr) !important;
-    padding: 10px 14px !important;
-    top: 56px !important;
-    position: sticky !important;
-    z-index: 100;
-  }
-}
-
-/* Watchlist list mobile height fix */
-@media(max-width: 720px) {
-  .watch .coin-list { 
-    max-height: none !important; 
-    flex: 1 1 auto !important; 
-  }
-  .bp-breadth-legend {
-    grid-template-columns: 1fr !important;
-    gap: 8px !important;
-  }
-  .bp-breadth-metric {
-    justify-content: space-between !important;
-  }
-  /* Ensure the main grid layout applies stacking cleanly */
-  #market-breadth {
-    min-height: auto !important;
-    height: auto !important;
-  }
-  .stat-card {
-    height: auto !important;
-  }
-}
-
-
-/* ---- Specific Desktop Layout Refinements ---- */
-@media (min-width: 1025px) {
-  /* 1. Limit the height of the Market Watch section and add a scrollbar */
-  .watch .coin-list {
-    max-height: 400px !important;
-    overflow-y: auto !important;
-  }
-  
-  /* Market watch panel container height limit */
-  .panel.watch {
-    max-height: 540px !important;
-  }
-
-  /* 2. Increase the width of the Market Mood section and stack the other 2 squares on each other */
-  .view-overview .summary-cards {
-    display: grid !important;
-    /* Market Mood takes 2 fractions, the stacked cards take 1 fraction */
-    grid-template-columns: 2fr 1fr !important; 
-    grid-template-rows: 1fr 1fr !important;
-    gap: 14px !important;
-    align-items: stretch !important;
-  }
-
-  /* Market Mood (First square) - Double the width, spans both rows */
-  .card-mood, #market-breadth {
-    grid-column: 1 / 2 !important;
-    grid-row: 1 / 3 !important;
-    height: 100% !important;
-    display: flex !important;
-    flex-direction: column !important;
-  }
-
-  /* Fix the wrapping inside Market Mood */
-  .bp-breadth-legend {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    gap: 10px !important;
-  }
-  .bp-breadth-legend {
-    grid-template-columns: none !important;
-  }
-  .bp-breadth-metric {
-    flex: 1 1 calc(33.333% - 10px) !important;
-  }
-
-  /* Top Gainer (Second square) - Stacked on top right, half height */
-  .card-gainer, #top-gainer-card {
-    grid-column: 2 / 3 !important;
-    grid-row: 1 / 2 !important;
-    height: 100% !important;
-  }
-
-  /* Volume Leader (Third square) - Stacked on bottom right, half height */
-  .card-volume, #volume-leader-card {
-    grid-column: 2 / 3 !important;
-    grid-row: 2 / 3 !important;
-    height: 100% !important;
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: center !important;
-  }
-}
-
-@media (min-width: 768px) and (max-width: 1024px) {
-    .nav-label {
-        position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0,0,0,0) !important; white-space: nowrap !important; border: 0 !important;
-    }
-}
-
-@media (max-width: 720px) { .bp-breadth-legend { display: flex !important; flex-wrap: wrap !important; gap: 8px !important; } .bp-breadth-metric { flex: 1 1 100% !important; justify-content: space-between !important; } }
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}

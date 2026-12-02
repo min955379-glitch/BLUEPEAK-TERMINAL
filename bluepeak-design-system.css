@@ -346,5 +346,3 @@ h1,h2,h3,h4{font-family:'IBM Plex Sans',Inter,ui-sans-serif,system-ui,sans-serif
 .app-dialog, .dialog-body, .bp-dialog-content {
   overflow: visible !important;
 }
-
-.view{display:none!important} .view.is-active{display:block!important}

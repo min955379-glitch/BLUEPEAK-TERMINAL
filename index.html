@@ -48,6 +48,7 @@
 
 <main class="app-main" id="app-main">
 <div class="views">
+
 <section class="view is-active" data-view="overview" id="view-overview" aria-label="Market overview summary">
 <section class="market-overview pro-only" id="market-overview" aria-label="Market overview"><div class="market-overview-head"><b>MARKET OVERVIEW</b><span id="market-regime" aria-live="polite">Using cached / live 24h market snapshot…</span><small id="market-overview-stamp">Instant 24h breadth · refining with completed candles</small></div><div class="market-overview-grid" id="market-overview-grid"><div class="overview-cell">45-asset breadth <b>—</b></div><div class="overview-cell">Top gainer <b>—</b></div><div class="overview-cell">Top loser <b>—</b></div><div class="overview-cell">Volume leader <b>—</b></div><div class="overview-cell">Momentum leader <b>—</b></div></div></section>
 <div class="summary-cards">
@@ -79,42 +80,40 @@
 </div>
 </div>
 </section>
-
 <div class="stat-card" id="top-gainer-card" aria-label="Top gainer">
 <div class="stat-card-head"><span class="card-kicker">Top Gainer</span><span class="badge-up" id="card-top-gainer-pct">—</span></div>
 <div class="stat-card-body"><b class="metric-val" id="card-top-gainer-name">—</b></div>
 <p class="stat-card-note">Highest 24-hour price change among the 45 tracked assets.</p>
 </div>
-<div class="stat-card card-chart" id="overview-chart-card"><div class="stat-card-head"><span class="card-kicker">Bitcoin (BTC)</span><span class="badge-up">+2.48%</span></div><div class="stat-card-body"><b class="metric-val">$67,842.10</b></div><button class="card-link" onclick="window.bpSetPage('chart')">Open full chart</button></div><div class="stat-card card-volume" id="volume-leader-card" aria-label="Volume leader">
+<div class="stat-card card-volume" id="volume-leader-card" aria-label="Volume leader">
 <div class="stat-card-head"><span class="card-kicker">Volume Leader</span><span class="badge-flat" id="card-volume-leader-vol">—</span></div>
 <div class="stat-card-body"><b class="metric-val" id="card-volume-leader-name">—</b></div>
-<p class="stat-card-note">Highest 24-hour quote volume among the 45 tracked assets.</p>
+<p class="stat-card-note">Highest 24-hour quote volume among the 45 tracked assets.</p></div>
+</div>
+<div class="ov-split">
+<div class="ov-watch" id="ov-watch-slot">
+<section class="panel watch"><div class="panel-head"><div class="watch-head"><span class="panel-title">Market watch</span><span class="eyebrow" id="coin-count">45 ASSETS</span></div></div><div class="filter-pills" role="group" aria-label="Watchlist filter"><button type="button" data-filter="all" class="active" aria-pressed="true">All 45</button><button type="button" data-filter="rising">Rising</button><button type="button" data-filter="falling">Falling</button><button type="button" data-filter="volume">High Volume</button></div><div class="search"><span>⌕</span><input id="search" placeholder="Search markets" aria-label="Search markets"><kbd class="search-shortcut" aria-hidden="true">/</kbd></div><div class="table-head"><span>Asset</span><span>Last price</span><span>24h</span></div><div class="coin-list" id="coin-list"></div><div class="footnote">Prices and market statistics are public data for information only. Not an offer to trade.</div></section>
+</div>
+<div class="ov-chart" id="ov-chart-slot">
+<section class="panel center"><div class="asset-head"><div class="asset-main"><div class="coin-icon" id="selected-icon">₿</div><div><div class="asset-title" id="selected-title">Bitcoin <span style="color:#9aa6b2;font-weight:500">/ USDT</span></div><div class="asset-sub" id="selected-sub">BTCUSDT · Spot market</div></div></div><div class="asset-right"><button type="button" class="toolbtn open-full-chart" data-nav="chart">Open full chart</button><div class="asset-price" id="selected-price" data-price-symbol="BTCUSDT">—</div><div class="asset-delta" id="selected-delta">—</div></div></div><div class="chart-toolbar"><span class="tool-label">TIMEFRAME</span><button class="tf" data-tf="1m">1m</button><button class="tf" data-tf="5m">5m</button><button class="tf" data-tf="15m">15m</button><button class="tf active" data-tf="1h">1h</button><button class="tf" data-tf="4h">4h</button><button class="tf" data-tf="1d">1D</button><span class="spacer"></span><div class="chart-switch">◉ &nbsp;Candles &nbsp;·&nbsp; Live view</div></div><div class="chart-tools pro-only" aria-label="Chart tools"><div class="tool-group"><button class="toolbtn" id="draw-hline" aria-pressed="false" title="Place horizontal line">↔ Price line</button><button class="toolbtn" id="draw-trend" aria-pressed="false" title="Place a two-point trendline">／ Trend</button><button class="toolbtn" id="undo-drawing" title="Remove the most recent drawing">Undo</button><button class="toolbtn" id="clear-drawings" title="Remove all drawings">Clear</button></div><span class="tools-divider"></span><label class="indicator-toggle"><input type="checkbox" id="sma-toggle"><span>SMA 50</span></label><label class="indicator-toggle"><input type="checkbox" id="sma200-toggle"><span>SMA 200</span></label><label class="indicator-toggle"><input type="checkbox" id="ema-toggle"><span>EMA 21</span></label><label class="indicator-toggle"><input type="checkbox" id="ema50-toggle"><span>EMA 50</span></label><label class="indicator-toggle"><input type="checkbox" id="levels-toggle"><span>Levels</span></label><label class="indicator-toggle" title="Confirmed swing pivots and the live developing leg"><input type="checkbox" id="zigzag-toggle" checked><span>Zig Zag</span></label><select id="zigzag-sensitivity" aria-label="Zig Zag sensitivity"><option value="tight">Tight</option><option value="standard" selected>Standard</option><option value="wide">Wide</option></select><label class="indicator-toggle"><input type="checkbox" id="rsi-toggle"><span>RSI 14</span></label><label class="indicator-toggle"><input type="checkbox" id="macd-toggle"><span>MACD</span></label><span class="tools-divider"></span><label class="compare-label" for="compare-select">Compare</label><select id="compare-select" aria-label="Compare another asset"><option value="">Off</option></select><button class="toolbtn large-trades-button" id="open-large-trades" title="View already-executed public large trades">Large trades</button><button class="toolbtn" id="open-alerts" title="Configure client-side price alerts">Alerts <span id="alert-count">0</span></button><button class="toolbtn" id="open-monitor" title="Open the market monitoring bot"><i class="monitor-button-dot" id="monitor-button-dot" aria-hidden="true"></i>Monitor</button><button class="toolbtn" id="open-paper" title="Open the paper-trading simulator">Paper</button><span id="tool-status" class="tool-status" aria-live="polite"></span><span class="spacer"></span><button class="toolbtn" id="reset-zoom" hidden title="Reset zoom and pan">Reset view</button><button class="tool-icon" id="export-chart" aria-label="Export chart as PNG" title="Export PNG">⇩</button><button class="tool-icon" id="settings-button" aria-label="Chart settings" title="Chart settings">⚙</button><button class="tool-icon" id="shortcuts-button" aria-label="Keyboard shortcuts" title="Keyboard shortcuts">?</button></div><div class="chart-safe-zone" aria-hidden="true"></div><div class="chartarea"><div id="chart-skeleton" class="chart-skeleton" aria-hidden="true"><i class="shimmer skeleton-chart-line"></i><i class="shimmer skeleton-chart-block"></i><i class="shimmer skeleton-chart-block short"></i><i class="shimmer skeleton-volume"></i></div><div id="chart-tooltip" class="chart-tooltip" role="status" aria-live="polite"></div><button class="fullscreen-chart-button" id="fullscreen-chart" aria-label="Expand chart to fullscreen" title="Expand chart to fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M4 4l6 6M15 4h5v5m0-5-6 6M4 15v5h5m-5 0 6-6m10 1v5h-5m5 0-6-6"/></svg></button><div class="chart-legend"><span><i class="legend-dot"></i><span id="ohlc">O — H — L — C —</span></span><span class="overlay-legend" id="overlay-legend"></span></div><canvas id="chart" role="img" tabindex="0" aria-label="Interactive candlestick chart with volume bars. Use Ctrl or Command plus scroll to zoom; use two fingers to pan and pinch on touch screens. Use left and right arrow keys to inspect candle values." title="Plain scroll moves the page. Ctrl/Cmd + scroll zooms the chart."></canvas></div><div class="chart-safe-zone" aria-hidden="true"></div><div class="chart-bottom"><span id="chart-source">PUBLIC SPOT DATA · BINANCE</span><span id="chart-time">UTC</span></div></section>
 </div>
 </div>
 </section>
+
 <section class="view" data-view="chart" id="view-chart-studio" aria-label="Chart studio">
 <div class="view-intro">
 <h2 class="view-heading">Chart Studio</h2>
-<p class="view-copy">Full chart workspace — timeframe pills, drawing tools, Zig Zag and indicator overlays, order book depth, executed-trade tape, and 24h statistics. The chart stays live while you switch views.</p>
+<p class="view-copy">The full chart with drawing tools, indicators, order book and 24-hour statistics. Pick any coin from the Market watch list.</p>
 </div>
-</section>
-<section class="view" data-view="scanners" id="view-scanners" aria-label="Pattern scanners">
-<div class="view-intro">
-<h2 class="view-heading">Pattern Scanners</h2>
-<p class="view-copy">Find historical setups across the 45-asset watchlist. Scan candlestick patterns and trend continuations, or run 6 strategies across 15 assets and 8 timeframes with momentum, volume, RSI and backtest context.</p>
+<div class="cs-grid">
+<div class="cs-watch" id="cs-watch-slot"></div>
+<div class="cs-chart" id="cs-chart-slot"></div>
+<div class="cs-side">
+<section class="panel orderbook pro-only"><div class="panel-head"><span class="panel-title">Order book</span><div class="ob-head"><span class="eyebrow">DEPTH VIEW</span></div></div><div class="book-labels"><span>Price (USDT)</span><span>Size</span><span>Total</span></div><div class="book-rows" id="asks"></div><div class="mid-price"><span id="book-price">—</span><small id="book-change">—</small></div><div class="book-rows" id="bids"></div><div class="spread"><span>Spread</span><strong id="spread">—</strong></div><div class="book-caption">Aggregated public order book depth. Display only — no orders can be placed here.</div></section>
+<section class="panel stats"><div class="stat"><div class="stat-label" title="Highest price in the last 24 hours">24h high</div><div class="stat-value" id="high">—</div><div class="stat-note">Rolling 24-hour range</div></div><div class="stat"><div class="stat-label" title="Lowest price in the last 24 hours">24h low</div><div class="stat-value" id="low">—</div><div class="stat-note">Rolling 24-hour range</div></div><div class="stat"><div class="stat-label" title="Total traded value in the last 24 hours (USDT)">24h volume</div><div class="stat-value" id="volume">—</div><div class="stat-note" id="volume-asset">Quote volume (USDT)</div></div><div class="stat pro-only"><div class="stat-label">Market cap</div><div class="stat-value" id="mcap">—</div><div class="stat-note">Estimated market data</div></div><div class="stat"><div class="stat-label">Data source</div><div class="stat-value" style="font:12px var(--sans);letter-spacing:0">Binance public API</div><div class="stat-note">Read-only · Updates automatically</div></div></section>
 </div>
-</section>
-<section class="view" data-view="backtester" id="view-backtester" aria-label="Backtester">
-<div class="view-intro">
-<h2 class="view-heading">Backtester</h2>
-<p class="view-copy">Test your rules against historical market data and review trade-by-trade results. Backtests run on completed candles only — nothing is executed and no orders are placed.</p>
 </div>
-</section>
-<section class="view" data-view="paper" id="view-paper" aria-label="Paper trade"><div class="view-intro"><h2 class="view-heading">Paper Trade</h2><p class="view-copy">Simulation desk for practice entries at current public-market prices, with local price alerts and the client-side market monitor.</p></div><div class="paper-page-content"></div><div class="paper-form"><label>Asset<select id="paper-asset" aria-label="Paper trade asset"></select></label><label>Quantity<input id="paper-qty" type="number" min="0" step="any" value="0.01" inputmode="decimal"></label><div class="paper-mark"><span>Current mark</span><b id="paper-mark-price">—</b></div><div class="paper-actions"><button class="paper-buy" id="paper-buy">Paper buy</button><button class="paper-sell" id="paper-sell">Paper sell</button></div></div><div class="paper-summary"><div><span>Realized P&amp;L</span><b id="paper-realized">$0.00</b></div><div><span>Unrealized P&amp;L</span><b id="paper-unrealized">$0.00</b></div><div><span>Net P&amp;L</span><b id="paper-net">$0.00</b></div></div><div class="section-caption">OPEN SIMULATED POSITIONS</div><div id="paper-positions" class="paper-positions"></div><div class="paper-log-head"><div class="section-caption">PAPER TRADE LOG</div><button class="toolbtn" id="clear-paper">Reset simulation</button></div><div id="paper-log" class="paper-log"></div><p class="privacy-note">Paper trades are hypothetical records stored only for this browser session. Prices and P&amp;L are illustrative, exclude fees and slippage, and are not financial advice.</p></div></div></section>
-<section class="view" data-view="settings" id="view-settings" aria-label="Settings"><div class="view-intro"><h2 class="view-heading">Settings</h2><p class="view-copy">Appearance, chart preferences, and keyboard shortcuts. Preferences stay in this browser.</p></div><div class="settings-page-content" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; padding: 16px;"></div></div></section>
-</div>
-<div class="layout" id="workspace">
-
+<div class="cs-trades">
 <section class="panel large-trades-panel pro-only" aria-label="Large executed public trades">
  <div class="panel-head large-trades-panel-head">
   <div class="large-trades-panel-title"><div class="large-trades-panel-titleline"><span class="panel-title">Large trades</span><span class="eyebrow">EXECUTED · PUBLIC</span><span class="large-trades-panel-disclaimer">Already happened · not a prediction or signal</span></div><div class="large-trade-panel-status" id="large-trade-panel-status" role="status" aria-live="polite"><i></i><span>Connecting to combined market feed…</span></div></div>
@@ -123,10 +122,74 @@
  <div class="large-trades-strip" id="large-trades-strip" role="list" tabindex="0" aria-label="Latest qualifying large trades"><div class="large-trade-strip-empty">Waiting for already-executed public trades at or above $250K.</div></div>
  <span id="large-trade-announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></span>
 </section>
-<section class="panel watch"><div class="panel-head"><div class="watch-head"><span class="panel-title">Market watch</span><span class="eyebrow" id="coin-count">45 ASSETS</span></div></div><div class="filter-pills" role="group" aria-label="Watchlist filter"><button type="button" data-filter="all" class="active" aria-pressed="true">All 45</button><button type="button" data-filter="rising">Rising</button><button type="button" data-filter="falling">Falling</button><button type="button" data-filter="volume">High Volume</button></div><div class="search"><span>⌕</span><input id="search" placeholder="Search markets" aria-label="Search markets"><kbd class="search-shortcut" aria-hidden="true">/</kbd></div><div class="table-head"><span>Asset</span><span>Last price</span><span>24h</span></div><div class="coin-list" id="coin-list"></div><div class="footnote">Prices and market statistics are public data for information only. Not an offer to trade.</div></section>
-<section class="panel center"><div class="asset-head"><div class="asset-main"><div class="coin-icon" id="selected-icon">₿</div><div><div class="asset-title" id="selected-title">Bitcoin <span style="color:#9aa6b2;font-weight:500">/ USDT</span></div><div class="asset-sub" id="selected-sub">BTCUSDT · Spot market</div></div></div><div class="asset-right"><div class="asset-price" id="selected-price" data-price-symbol="BTCUSDT">—</div><div class="asset-delta" id="selected-delta">—</div></div></div><div class="chart-toolbar"><span class="tool-label">TIMEFRAME</span><button class="tf" data-tf="1m">1m</button><button class="tf" data-tf="5m">5m</button><button class="tf" data-tf="15m">15m</button><button class="tf active" data-tf="1h">1h</button><button class="tf" data-tf="4h">4h</button><button class="tf" data-tf="1d">1D</button><span class="spacer"></span><div class="chart-switch">◉ &nbsp;Candles &nbsp;·&nbsp; Live view</div></div><div class="chart-tools pro-only" aria-label="Chart tools"><div class="tool-group"><button class="toolbtn" id="draw-hline" aria-pressed="false" title="Place horizontal line">↔ Price line</button><button class="toolbtn" id="draw-trend" aria-pressed="false" title="Place a two-point trendline">／ Trend</button><button class="toolbtn" id="undo-drawing" title="Remove the most recent drawing">Undo</button><button class="toolbtn" id="clear-drawings" title="Remove all drawings">Clear</button></div><span class="tools-divider"></span><label class="indicator-toggle"><input type="checkbox" id="sma-toggle"><span>SMA 50</span></label><label class="indicator-toggle"><input type="checkbox" id="sma200-toggle"><span>SMA 200</span></label><label class="indicator-toggle"><input type="checkbox" id="ema-toggle"><span>EMA 21</span></label><label class="indicator-toggle"><input type="checkbox" id="ema50-toggle"><span>EMA 50</span></label><label class="indicator-toggle"><input type="checkbox" id="levels-toggle"><span>Levels</span></label><label class="indicator-toggle" title="Confirmed swing pivots and the live developing leg"><input type="checkbox" id="zigzag-toggle" checked><span>Zig Zag</span></label><select id="zigzag-sensitivity" aria-label="Zig Zag sensitivity"><option value="tight">Tight</option><option value="standard" selected>Standard</option><option value="wide">Wide</option></select><label class="indicator-toggle"><input type="checkbox" id="rsi-toggle"><span>RSI 14</span></label><label class="indicator-toggle"><input type="checkbox" id="macd-toggle"><span>MACD</span></label><span class="tools-divider"></span><label class="compare-label" for="compare-select">Compare</label><select id="compare-select" aria-label="Compare another asset"><option value="">Off</option></select><button class="toolbtn large-trades-button" id="open-large-trades" title="View already-executed public large trades">Large trades</button><button class="toolbtn" id="open-alerts" title="Configure client-side price alerts">Alerts <span id="alert-count">0</span></button><button class="toolbtn" id="open-monitor" title="Open the market monitoring bot"><i class="monitor-button-dot" id="monitor-button-dot" aria-hidden="true"></i>Monitor</button><button class="toolbtn" id="open-paper" title="Open the paper-trading simulator">Paper</button><span id="tool-status" class="tool-status" aria-live="polite"></span><span class="spacer"></span><button class="toolbtn" id="reset-zoom" hidden title="Reset zoom and pan">Reset view</button><button class="tool-icon" id="export-chart" aria-label="Export chart as PNG" title="Export PNG">⇩</button><button class="tool-icon" id="settings-button" aria-label="Chart settings" title="Chart settings">⚙</button><button class="tool-icon" id="shortcuts-button" aria-label="Keyboard shortcuts" title="Keyboard shortcuts">?</button></div><div class="chart-safe-zone" aria-hidden="true"></div><div class="chartarea"><div id="chart-skeleton" class="chart-skeleton" aria-hidden="true"><i class="shimmer skeleton-chart-line"></i><i class="shimmer skeleton-chart-block"></i><i class="shimmer skeleton-chart-block short"></i><i class="shimmer skeleton-volume"></i></div><div id="chart-tooltip" class="chart-tooltip" role="status" aria-live="polite"></div><button class="fullscreen-chart-button" id="fullscreen-chart" aria-label="Expand chart to fullscreen" title="Expand chart to fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M4 4l6 6M15 4h5v5m0-5-6 6M4 15v5h5m-5 0 6-6m10 1v5h-5m5 0-6-6"/></svg></button><div class="chart-legend"><span><i class="legend-dot"></i><span id="ohlc">O — H — L — C —</span></span><span class="overlay-legend" id="overlay-legend"></span></div><canvas id="chart" role="img" tabindex="0" aria-label="Interactive candlestick chart with volume bars. Use Ctrl or Command plus scroll to zoom; use two fingers to pan and pinch on touch screens. Use left and right arrow keys to inspect candle values." title="Plain scroll moves the page. Ctrl/Cmd + scroll zooms the chart."></canvas></div><div class="chart-safe-zone" aria-hidden="true"></div><div class="chart-bottom"><span id="chart-source">PUBLIC SPOT DATA · BINANCE</span><span id="chart-time">UTC</span></div></section>
-<section class="panel orderbook pro-only"><div class="panel-head"><span class="panel-title">Order book</span><div class="ob-head"><span class="eyebrow">DEPTH VIEW</span></div></div><div class="book-labels"><span>Price (USDT)</span><span>Size</span><span>Total</span></div><div class="book-rows" id="asks"></div><div class="mid-price"><span id="book-price">—</span><small id="book-change">—</small></div><div class="book-rows" id="bids"></div><div class="spread"><span>Spread</span><strong id="spread">—</strong></div><div class="book-caption">Aggregated public order book depth. Display only — no orders can be placed here.</div></section>
-<section class="panel stats"><div class="stat"><div class="stat-label" title="Highest price in the last 24 hours">24h high</div><div class="stat-value" id="high">—</div><div class="stat-note">Rolling 24-hour range</div></div><div class="stat"><div class="stat-label" title="Lowest price in the last 24 hours">24h low</div><div class="stat-value" id="low">—</div><div class="stat-note">Rolling 24-hour range</div></div><div class="stat"><div class="stat-label" title="Total traded value in the last 24 hours (USDT)">24h volume</div><div class="stat-value" id="volume">—</div><div class="stat-note" id="volume-asset">Quote volume (USDT)</div></div><div class="stat pro-only"><div class="stat-label">Market cap</div><div class="stat-value" id="mcap">—</div><div class="stat-note">Estimated market data</div></div><div class="stat"><div class="stat-label">Data source</div><div class="stat-value" style="font:12px var(--sans);letter-spacing:0">Binance public API</div><div class="stat-note">Read-only · Updates automatically</div></div></section>
+</div>
+</section>
+
+<section class="view" data-view="scanners" id="view-scanners" aria-label="Pattern scanners">
+<div class="view-intro">
+<h2 class="view-heading">Pattern Scanners</h2>
+<p class="view-copy">Find historical setups across the 45-asset watchlist. Scan candlestick patterns and trend continuations, or run 6 strategies across 15 assets and 8 timeframes with momentum, volume, RSI and backtest context.</p>
+</div>
+</section>
+
+<section class="view" data-view="backtester" id="view-backtester" aria-label="Backtester">
+<div class="view-intro">
+<h2 class="view-heading">Backtester</h2>
+<p class="view-copy">Test your rules against historical market data and review trade-by-trade results. Backtests run on completed candles only. Nothing is executed and no orders are placed.</p>
+</div>
+</section>
+
+<section class="view" data-view="paper" id="view-paper" aria-label="Paper trade">
+<div class="view-intro">
+<h2 class="view-heading" id="paper-title">Paper Trade</h2>
+<p class="view-copy">Practise with pretend money at current public-market prices. Nothing is sent to an exchange.</p>
+</div>
+<div class="paper-page-content">
+<div class="paper-summary"><div><span>Realized P&amp;L</span><b id="paper-realized">$0.00</b></div><div><span>Unrealized P&amp;L</span><b id="paper-unrealized">$0.00</b></div><div><span>Net P&amp;L</span><b id="paper-net">$0.00</b></div></div>
+<section class="page-card paper-order">
+<h3 class="card-title">New practice trade</h3>
+<div class="paper-banner">Practice entries at current public-market prices. Nothing is sent to an exchange and no money is involved.</div>
+<div class="paper-form"><label>Asset<select id="paper-asset" aria-label="Paper trade asset"></select></label><label>Quantity<input id="paper-qty" type="number" min="0" step="any" value="0.01" inputmode="decimal"></label><div class="paper-mark"><span>Current mark</span><b id="paper-mark-price">—</b></div><div class="paper-actions"><button class="paper-buy" id="paper-buy">Paper buy</button><button class="paper-sell" id="paper-sell">Paper sell</button></div></div>
+</section>
+<section class="page-card paper-open">
+<h3 class="card-title">Open positions</h3>
+<div id="paper-positions" class="paper-positions"></div>
+</section>
+<section class="page-card paper-history">
+<div class="paper-log-head">
+<h3 class="card-title">Trade log</h3>
+<button class="toolbtn" id="clear-paper">Reset simulation</button></div>
+<div id="paper-log" class="paper-log"></div>
+<p class="privacy-note">Paper trades are hypothetical records stored only for this browser session. Prices and P&amp;L are illustrative, exclude fees and slippage, and are not financial advice.</p>
+</section>
+</div>
+</section>
+
+<section class="view" data-view="settings" id="view-settings" aria-label="Settings">
+<div class="view-intro">
+<h2 class="view-heading" id="settings-title">Settings</h2>
+<p class="view-copy">Appearance, chart preferences and shortcuts. Your choices stay in this browser.</p>
+</div>
+<div class="settings-page-content">
+<section class="page-card">
+<h3 class="card-title">Chart</h3>
+<label class="setting-row"><span><b>Default timeframe</b><small>Apply on the next chart reload</small></span><select id="default-timeframe"><option value="1m">1 minute</option><option value="5m">5 minutes</option><option value="15m">15 minutes</option><option value="1h">1 hour</option><option value="4h">4 hours</option><option value="1d">1 day</option></select></label>
+<label class="setting-row"><span><b>Price precision</b><small>Chart and tooltip decimals</small></span><select id="precision-setting"><option value="auto">Auto</option><option value="2">2 places</option><option value="4">4 places</option><option value="6">6 places</option><option value="8">8 places</option></select></label>
+</section>
+<section class="page-card">
+<h3 class="card-title">Appearance and sound</h3>
+<label class="setting-row"><span><b>Match system theme</b><small>Follow your OS light/dark preference</small></span><input type="checkbox" id="auto-theme-setting"></label>
+<label class="setting-row"><span><b>Sound on large moves</b><small>Beep when price moves 1% or more</small></span><input type="checkbox" id="sound-setting"></label>
+</section>
+<section class="page-card">
+<h3 class="card-title">Tools and help</h3>
+<div class="setting-row"><span><b>Price alerts</b><small>Get told when a price crosses a level</small></span><button type="button" class="toolbtn" data-activate="#open-alerts">Open</button></div>
+<div class="setting-row"><span><b>Market monitor</b><small>Watch for large moves in the background</small></span><button type="button" class="toolbtn" data-activate="#open-monitor">Open</button></div>
+<div class="setting-row"><span><b>Keyboard shortcuts</b><small>Faster ways to move around</small></span><button type="button" class="toolbtn" data-activate="#shortcuts-button">Show</button></div>
+<p class="privacy-note">Preferences stay in this browser. Drawing annotations are session-only. This terminal is view-only.</p>
+</section>
+</div>
+</section>
 
 </div>
 </main>
