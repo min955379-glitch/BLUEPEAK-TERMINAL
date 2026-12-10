@@ -1,0 +1,2545 @@
+{
+ "desktop": {
+  "overview": {
+   "smallTargets": [
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Bitcoin details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Ethereum details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open XRP details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Solana details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open TRON details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Bitcoin Cash details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Cardano details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Polkadot details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Litecoin details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Avalanche details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Chainlink details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Stellar details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Hedera details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Sui details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Toncoin details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open NEAR Protocol details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Ethereum Classic details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Filecoin details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Cosmos details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open VeChain details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Algorand details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Aptos details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Arbitrum details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Optimism details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Stacks details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Celestia details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Sei details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open JasmyCoin details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open The Graph details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Render details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Pyth Network details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open IOTA details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Zilliqa details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Nervos Network details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open eCash details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Bittensor details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Basic Attention Token det"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Livepeer details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Polygon details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Theta Network details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Trust Wallet Token detail"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open LayerZero details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Mask Network details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Neo details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open MultiversX details"
+    },
+    {
+     "type": "small-target",
+     "sel": "a",
+     "w": 93,
+     "h": 15,
+     "label": "Read-only viewer"
+    }
+   ],
+   "noName": [],
+   "canvas": [],
+   "headings": [],
+   "toggles": [
+    {
+     "type": "toggle-no-aria",
+     "sel": "button.",
+     "txt": "Rising"
+    },
+    {
+     "type": "toggle-no-aria",
+     "sel": "button.",
+     "txt": "Falling"
+    },
+    {
+     "type": "toggle-no-aria",
+     "sel": "button.",
+     "txt": "High Volume"
+    }
+   ],
+   "dupes": [],
+   "contrast": [
+    {
+     "type": "low-contrast",
+     "sel": "div.brandname",
+     "txt": "BLUEPEAK / TERMINAL",
+     "ratio": 1.21,
+     "need": 4.5,
+     "size": 15
+    },
+    {
+     "type": "low-contrast",
+     "sel": "span.sep",
+     "txt": "/",
+     "ratio": 1.91,
+     "need": 4.5,
+     "size": 13
+    },
+    {
+     "type": "low-contrast",
+     "sel": "span",
+     "txt": "-2.28%",
+     "ratio": 4.46,
+     "need": 4.5,
+     "size": 12
+    }
+   ]
+  },
+  "chart": {
+   "smallTargets": [
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Bitcoin details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Ethereum details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open XRP details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Solana details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open TRON details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Bitcoin Cash details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Cardano details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Polkadot details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Litecoin details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Avalanche details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Chainlink details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Stellar details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Hedera details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Sui details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Toncoin details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open NEAR Protocol details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Ethereum Classic details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Filecoin details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Cosmos details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open VeChain details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Algorand details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Aptos details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Arbitrum details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Optimism details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Stacks details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Celestia details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Sei details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open JasmyCoin details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open The Graph details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Render details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Pyth Network details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open IOTA details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Zilliqa details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Nervos Network details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open eCash details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Bittensor details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Basic Attention Token det"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Livepeer details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Polygon details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Theta Network details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Trust Wallet Token detail"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open LayerZero details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Mask Network details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Neo details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open MultiversX details"
+    },
+    {
+     "type": "small-target",
+     "sel": "input#sma-toggle",
+     "w": 13,
+     "h": 13,
+     "label": "on"
+    },
+    {
+     "type": "small-target",
+     "sel": "input#sma200-toggle",
+     "w": 13,
+     "h": 13,
+     "label": "on"
+    },
+    {
+     "type": "small-target",
+     "sel": "input#ema-toggle",
+     "w": 13,
+     "h": 13,
+     "label": "on"
+    },
+    {
+     "type": "small-target",
+     "sel": "input#ema50-toggle",
+     "w": 13,
+     "h": 13,
+     "label": "on"
+    },
+    {
+     "type": "small-target",
+     "sel": "input#levels-toggle",
+     "w": 13,
+     "h": 13,
+     "label": "on"
+    },
+    {
+     "type": "small-target",
+     "sel": "input#zigzag-toggle",
+     "w": 13,
+     "h": 13,
+     "label": "on"
+    },
+    {
+     "type": "small-target",
+     "sel": "input#rsi-toggle",
+     "w": 13,
+     "h": 13,
+     "label": "on"
+    },
+    {
+     "type": "small-target",
+     "sel": "input#macd-toggle",
+     "w": 13,
+     "h": 13,
+     "label": "on"
+    },
+    {
+     "type": "small-target",
+     "sel": "a",
+     "w": 93,
+     "h": 15,
+     "label": "Read-only viewer"
+    }
+   ],
+   "noName": [],
+   "contrast": [
+    {
+     "type": "low-contrast",
+     "sel": "div.brandname",
+     "txt": "BLUEPEAK / TERMINAL",
+     "ratio": 1.21,
+     "need": 4.5,
+     "size": 15
+    },
+    {
+     "type": "low-contrast",
+     "sel": "span.sep",
+     "txt": "/",
+     "ratio": 1.91,
+     "need": 4.5,
+     "size": 13
+    },
+    {
+     "type": "low-contrast",
+     "sel": "span",
+     "txt": "-2.26%",
+     "ratio": 4.46,
+     "need": 4.5,
+     "size": 12
+    }
+   ],
+   "toggles": [
+    {
+     "type": "toggle-no-aria",
+     "sel": "button.",
+     "txt": "Rising"
+    },
+    {
+     "type": "toggle-no-aria",
+     "sel": "button.",
+     "txt": "Falling"
+    },
+    {
+     "type": "toggle-no-aria",
+     "sel": "button.",
+     "txt": "High Volume"
+    }
+   ]
+  },
+  "light": {
+   "contrast": [
+    {
+     "type": "low-contrast",
+     "sel": "span",
+     "txt": "⌕",
+     "ratio": 2.37,
+     "need": 4.5,
+     "size": 15
+    },
+    {
+     "type": "low-contrast",
+     "sel": "span#ohlc",
+     "txt": "O 104,122.07759616  H 104,309.",
+     "ratio": 3.57,
+     "need": 4.5,
+     "size": 12
+    },
+    {
+     "type": "low-contrast",
+     "sel": "small#book-change.up",
+     "txt": "▲ 1.82%",
+     "ratio": 3.46,
+     "need": 4.5,
+     "size": 12
+    },
+    {
+     "type": "low-contrast",
+     "sel": "span.up",
+     "txt": "104,208.30",
+     "ratio": 3.77,
+     "need": 4.5,
+     "size": 12
+    },
+    {
+     "type": "low-contrast",
+     "sel": "span.large-trades-panel-disclaimer",
+     "txt": "Already happened · not a predi",
+     "ratio": 2.78,
+     "need": 4.5,
+     "size": 12
+    },
+    {
+     "type": "low-contrast",
+     "sel": "a",
+     "txt": "Read-only viewer",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 12
+    }
+   ]
+  }
+ },
+ "tablet": {
+  "overview": {
+   "smallTargets": [
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Bitcoin details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Ethereum details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open XRP details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Solana details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open TRON details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Bitcoin Cash details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Cardano details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Polkadot details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Litecoin details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Avalanche details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Chainlink details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Stellar details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Hedera details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Sui details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Toncoin details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open NEAR Protocol details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Ethereum Classic details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Filecoin details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Cosmos details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open VeChain details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Algorand details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Aptos details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Arbitrum details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Optimism details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Stacks details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Celestia details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Sei details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open JasmyCoin details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open The Graph details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Render details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Pyth Network details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open IOTA details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Zilliqa details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Nervos Network details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open eCash details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Bittensor details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Basic Attention Token det"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Livepeer details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Polygon details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Theta Network details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Trust Wallet Token detail"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open LayerZero details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Mask Network details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Neo details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open MultiversX details"
+    },
+    {
+     "type": "small-target",
+     "sel": "a",
+     "w": 93,
+     "h": 15,
+     "label": "Read-only viewer"
+    }
+   ],
+   "noName": [],
+   "canvas": [],
+   "headings": [],
+   "toggles": [
+    {
+     "type": "toggle-no-aria",
+     "sel": "button.",
+     "txt": "Rising"
+    },
+    {
+     "type": "toggle-no-aria",
+     "sel": "button.",
+     "txt": "Falling"
+    },
+    {
+     "type": "toggle-no-aria",
+     "sel": "button.",
+     "txt": "High Volume"
+    }
+   ],
+   "dupes": [],
+   "contrast": [
+    {
+     "type": "low-contrast",
+     "sel": "span.sep",
+     "txt": "/",
+     "ratio": 1.91,
+     "need": 4.5,
+     "size": 13
+    },
+    {
+     "type": "low-contrast",
+     "sel": "span",
+     "txt": "-2.35%",
+     "ratio": 4.46,
+     "need": 4.5,
+     "size": 12
+    }
+   ]
+  },
+  "chart": {
+   "smallTargets": [
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Bitcoin details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Ethereum details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open XRP details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Solana details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open TRON details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Bitcoin Cash details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Cardano details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Polkadot details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Litecoin details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Avalanche details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Chainlink details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Stellar details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Hedera details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Sui details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Toncoin details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open NEAR Protocol details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Ethereum Classic details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Filecoin details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Cosmos details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open VeChain details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Algorand details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Aptos details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Arbitrum details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Optimism details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Stacks details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Celestia details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Sei details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open JasmyCoin details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open The Graph details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Render details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Pyth Network details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open IOTA details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Zilliqa details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Nervos Network details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open eCash details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Bittensor details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Basic Attention Token det"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Livepeer details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Polygon details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Theta Network details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Trust Wallet Token detail"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open LayerZero details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Mask Network details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Neo details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open MultiversX details"
+    },
+    {
+     "type": "small-target",
+     "sel": "input#sma-toggle",
+     "w": 13,
+     "h": 13,
+     "label": "on"
+    },
+    {
+     "type": "small-target",
+     "sel": "input#sma200-toggle",
+     "w": 13,
+     "h": 13,
+     "label": "on"
+    },
+    {
+     "type": "small-target",
+     "sel": "input#ema-toggle",
+     "w": 13,
+     "h": 13,
+     "label": "on"
+    },
+    {
+     "type": "small-target",
+     "sel": "input#ema50-toggle",
+     "w": 13,
+     "h": 13,
+     "label": "on"
+    },
+    {
+     "type": "small-target",
+     "sel": "input#levels-toggle",
+     "w": 13,
+     "h": 13,
+     "label": "on"
+    },
+    {
+     "type": "small-target",
+     "sel": "input#zigzag-toggle",
+     "w": 13,
+     "h": 13,
+     "label": "on"
+    },
+    {
+     "type": "small-target",
+     "sel": "input#rsi-toggle",
+     "w": 13,
+     "h": 13,
+     "label": "on"
+    },
+    {
+     "type": "small-target",
+     "sel": "input#macd-toggle",
+     "w": 13,
+     "h": 13,
+     "label": "on"
+    },
+    {
+     "type": "small-target",
+     "sel": "a",
+     "w": 93,
+     "h": 15,
+     "label": "Read-only viewer"
+    }
+   ],
+   "noName": [],
+   "contrast": [
+    {
+     "type": "low-contrast",
+     "sel": "span.sep",
+     "txt": "/",
+     "ratio": 1.91,
+     "need": 4.5,
+     "size": 13
+    },
+    {
+     "type": "low-contrast",
+     "sel": "span",
+     "txt": "-2.33%",
+     "ratio": 4.46,
+     "need": 4.5,
+     "size": 12
+    }
+   ],
+   "toggles": [
+    {
+     "type": "toggle-no-aria",
+     "sel": "button.",
+     "txt": "Rising"
+    },
+    {
+     "type": "toggle-no-aria",
+     "sel": "button.",
+     "txt": "Falling"
+    },
+    {
+     "type": "toggle-no-aria",
+     "sel": "button.",
+     "txt": "High Volume"
+    }
+   ]
+  },
+  "light": {
+   "contrast": [
+    {
+     "type": "low-contrast",
+     "sel": "span",
+     "txt": "⌕",
+     "ratio": 2.37,
+     "need": 4.5,
+     "size": 15
+    },
+    {
+     "type": "low-contrast",
+     "sel": "span#ohlc",
+     "txt": "O 104,298.22472345  H 104,485.",
+     "ratio": 3.57,
+     "need": 4.5,
+     "size": 12
+    },
+    {
+     "type": "low-contrast",
+     "sel": "small#book-change.up",
+     "txt": "▲ 1.98%",
+     "ratio": 3.46,
+     "need": 4.5,
+     "size": 12
+    },
+    {
+     "type": "low-contrast",
+     "sel": "span.up",
+     "txt": "104,208.30",
+     "ratio": 3.77,
+     "need": 4.5,
+     "size": 12
+    },
+    {
+     "type": "low-contrast",
+     "sel": "span.large-trades-panel-disclaimer",
+     "txt": "Already happened · not a predi",
+     "ratio": 2.78,
+     "need": 4.5,
+     "size": 12
+    },
+    {
+     "type": "low-contrast",
+     "sel": "a",
+     "txt": "Read-only viewer",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 12
+    }
+   ]
+  }
+ },
+ "mobile": {
+  "overview": {
+   "smallTargets": [
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Bitcoin details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Ethereum details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open XRP details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Solana details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open TRON details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Bitcoin Cash details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Cardano details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Polkadot details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Litecoin details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Avalanche details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Chainlink details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Stellar details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Hedera details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Sui details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Toncoin details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open NEAR Protocol details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Ethereum Classic details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Filecoin details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Cosmos details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open VeChain details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Algorand details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Aptos details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Arbitrum details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Optimism details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Stacks details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Celestia details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Sei details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open JasmyCoin details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open The Graph details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Render details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Pyth Network details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open IOTA details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Zilliqa details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Nervos Network details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open eCash details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Bittensor details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Basic Attention Token det"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Livepeer details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Polygon details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Theta Network details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Trust Wallet Token detail"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open LayerZero details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Mask Network details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Neo details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open MultiversX details"
+    },
+    {
+     "type": "small-target",
+     "sel": "a",
+     "w": 93,
+     "h": 15,
+     "label": "Read-only viewer"
+    }
+   ],
+   "noName": [],
+   "canvas": [],
+   "headings": [],
+   "toggles": [
+    {
+     "type": "toggle-no-aria",
+     "sel": "button.",
+     "txt": "Rising"
+    },
+    {
+     "type": "toggle-no-aria",
+     "sel": "button.",
+     "txt": "Falling"
+    },
+    {
+     "type": "toggle-no-aria",
+     "sel": "button.",
+     "txt": "High Volume"
+    }
+   ],
+   "dupes": [],
+   "contrast": [
+    {
+     "type": "low-contrast",
+     "sel": "div.brandname",
+     "txt": "BLUEPEAK / TERMINAL",
+     "ratio": 1.09,
+     "need": 4.5,
+     "size": 13
+    },
+    {
+     "type": "low-contrast",
+     "sel": "span.sep",
+     "txt": "/",
+     "ratio": 1.91,
+     "need": 4.5,
+     "size": 13
+    },
+    {
+     "type": "low-contrast",
+     "sel": "span",
+     "txt": "-2.36%",
+     "ratio": 4.46,
+     "need": 4.5,
+     "size": 12
+    }
+   ]
+  },
+  "chart": {
+   "smallTargets": [
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Bitcoin details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Ethereum details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open XRP details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Solana details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open TRON details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Bitcoin Cash details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Cardano details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Polkadot details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Litecoin details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Avalanche details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Chainlink details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Stellar details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Hedera details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Sui details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Toncoin details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open NEAR Protocol details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Ethereum Classic details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Filecoin details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Cosmos details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open VeChain details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Algorand details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Aptos details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Arbitrum details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Optimism details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Stacks details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Celestia details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Sei details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open JasmyCoin details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open The Graph details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Render details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Pyth Network details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open IOTA details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Zilliqa details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Nervos Network details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open eCash details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Bittensor details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Basic Attention Token det"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Livepeer details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Polygon details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Theta Network details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Trust Wallet Token detail"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open LayerZero details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Mask Network details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open Neo details"
+    },
+    {
+     "type": "small-target",
+     "sel": "button.coin-info",
+     "w": 16,
+     "h": 16,
+     "label": "Open MultiversX details"
+    },
+    {
+     "type": "small-target",
+     "sel": "input#sma-toggle",
+     "w": 13,
+     "h": 13,
+     "label": "on"
+    },
+    {
+     "type": "small-target",
+     "sel": "input#sma200-toggle",
+     "w": 13,
+     "h": 13,
+     "label": "on"
+    },
+    {
+     "type": "small-target",
+     "sel": "input#ema-toggle",
+     "w": 13,
+     "h": 13,
+     "label": "on"
+    },
+    {
+     "type": "small-target",
+     "sel": "input#ema50-toggle",
+     "w": 13,
+     "h": 13,
+     "label": "on"
+    },
+    {
+     "type": "small-target",
+     "sel": "input#levels-toggle",
+     "w": 13,
+     "h": 13,
+     "label": "on"
+    },
+    {
+     "type": "small-target",
+     "sel": "input#zigzag-toggle",
+     "w": 13,
+     "h": 13,
+     "label": "on"
+    },
+    {
+     "type": "small-target",
+     "sel": "input#rsi-toggle",
+     "w": 13,
+     "h": 13,
+     "label": "on"
+    },
+    {
+     "type": "small-target",
+     "sel": "input#macd-toggle",
+     "w": 13,
+     "h": 13,
+     "label": "on"
+    },
+    {
+     "type": "small-target",
+     "sel": "a",
+     "w": 93,
+     "h": 15,
+     "label": "Read-only viewer"
+    }
+   ],
+   "noName": [],
+   "contrast": [
+    {
+     "type": "low-contrast",
+     "sel": "div.brandname",
+     "txt": "BLUEPEAK / TERMINAL",
+     "ratio": 1.09,
+     "need": 4.5,
+     "size": 13
+    },
+    {
+     "type": "low-contrast",
+     "sel": "span.sep",
+     "txt": "/",
+     "ratio": 1.91,
+     "need": 4.5,
+     "size": 13
+    },
+    {
+     "type": "low-contrast",
+     "sel": "span",
+     "txt": "-2.36%",
+     "ratio": 4.46,
+     "need": 4.5,
+     "size": 12
+    }
+   ],
+   "toggles": [
+    {
+     "type": "toggle-no-aria",
+     "sel": "button.",
+     "txt": "Rising"
+    },
+    {
+     "type": "toggle-no-aria",
+     "sel": "button.",
+     "txt": "Falling"
+    },
+    {
+     "type": "toggle-no-aria",
+     "sel": "button.",
+     "txt": "High Volume"
+    }
+   ]
+  },
+  "light": {
+   "contrast": [
+    {
+     "type": "low-contrast",
+     "sel": "span",
+     "txt": "⌕",
+     "ratio": 2.37,
+     "need": 4.5,
+     "size": 15
+    },
+    {
+     "type": "low-contrast",
+     "sel": "span#ohlc",
+     "txt": "O 104,110.03390559  H 104,297.",
+     "ratio": 3.57,
+     "need": 4.5,
+     "size": 12
+    },
+    {
+     "type": "low-contrast",
+     "sel": "small#book-change.up",
+     "txt": "▲ 1.81%",
+     "ratio": 3.46,
+     "need": 4.5,
+     "size": 12
+    },
+    {
+     "type": "low-contrast",
+     "sel": "span.up",
+     "txt": "104,208.30",
+     "ratio": 3.77,
+     "need": 4.5,
+     "size": 12
+    },
+    {
+     "type": "low-contrast",
+     "sel": "span.large-trades-panel-disclaimer",
+     "txt": "Already happened · not a predi",
+     "ratio": 2.78,
+     "need": 4.5,
+     "size": 12
+    },
+    {
+     "type": "low-contrast",
+     "sel": "a",
+     "txt": "Read-only viewer",
+     "ratio": 4.33,
+     "need": 4.5,
+     "size": 12
+    }
+   ]
+  }
+ }
+}

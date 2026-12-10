@@ -1,0 +1,58 @@
+const {launch}=require('./lib'); const {setup}=require('./run');
+(async()=>{
+  const b=await launch(); const R=await setup(b,'desktop'); const pg=R.pg;
+  const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
+  await pg.goto('http://127.0.0.1:4173/app',{waitUntil:'load',timeout:60000});
+  await pg.waitForTimeout(6000);
+  const J=(f,...a)=>pg.evaluate(f,...a);
+  console.log('=== monitor initial state ===');
+  await J(()=>document.querySelector('#open-monitor').click()); await pg.waitForTimeout(600);
+  console.log(' status:', await pg.textContent('#bot-status'), '| toggle btn:', await pg.textContent('#bot-toggle'), '| cadence:', await pg.locator('#bot-cadence').inputValue());
+  await pg.screenshot({path:'.audit/shots/d8-monitor-initial.png'});
+  await J(()=>document.querySelector('#monitor-dialog').close());
+
+  console.log('=== paper: sell entry logged? ===');
+  await J(()=>document.querySelector('.side-nav button[data-nav="paper"]').click()); await pg.waitForTimeout(1000);
+  await J(()=>{const s=document.querySelector('#paper-asset');s.value='BTCUSDT';s.dispatchEvent(new Event('change',{bubbles:true}));});
+  await J(()=>{const q=document.querySelector('#paper-qty');q.value='0.2';q.dispatchEvent(new Event('input',{bubbles:true}));});
+  await J(()=>document.querySelector('#paper-buy').click()); await pg.waitForTimeout(600);
+  await J(()=>document.querySelector('#paper-sell').click()); await pg.waitForTimeout(600);
+  console.log(' log rows:', JSON.stringify(await J(()=>[...document.querySelectorAll('#paper-log > *')].map(r=>r.innerText.replace(/\n/g,' | ')))));
+  console.log(' token keys:', await J(()=>Object.keys(sessionStorage)));
+  await J(()=>{const q=document.querySelector('#paper-qty');q.value='999';q.dispatchEvent(new Event('input',{bubbles:true}));});
+  await J(()=>document.querySelector('#paper-sell').click()); await pg.waitForTimeout(600);
+  console.log(' sell 999 (no position) -> positions:', (await pg.textContent('#paper-positions')).replace(/\s+/g,' ').slice(0,120));
+  console.log(' toast/msg?', await J(()=>document.querySelector('#alert-toast')?.hidden===false?document.querySelector('#alert-toast-message').textContent:'(none)'));
+
+  console.log('=== large trades: Details button opens full log ===');
+  await J(()=>document.querySelector('.side-nav button[data-nav="chart"]').click()); await pg.waitForTimeout(2500);
+  await J(()=>{const r=document.querySelector('#open-large-trades-ribbon'); r&&r.click();});
+  await pg.waitForTimeout(1200);
+  console.log(' dialog open:', await J(()=>document.querySelector('#large-trades-dialog').open));
+  console.log(' log rows:', await J(()=>document.querySelectorAll('#large-trades-log > *').length));
+  console.log(' threshold select value:', await J(()=>document.querySelector('#large-trade-threshold')?.value));
+  await J(()=>document.querySelector('#large-trades-dialog').close());
+
+  console.log('=== scanner: show all setups ===');
+  await J(()=>document.querySelector('.side-nav button[data-nav="scanners"]').click()); await pg.waitForTimeout(2000);
+  await J(()=>document.querySelector('.bp-pro-tab[data-bp-tab="strategies"]').click()); await pg.waitForTimeout(300);
+  await J(()=>document.querySelector('#bp-run-strategies').click());
+  await pg.waitForFunction(()=>/Finished/.test(document.querySelector('#bp-strategy-status')?.textContent||''),null,{timeout:180000}).catch(()=>{});
+  console.log(' status:', await pg.textContent('#bp-strategy-status'));
+  console.log(' cards rendered initially:', await J(()=>document.querySelectorAll('#bp-strategy-results .bp-signal-card, #bp-strategy-results article').length));
+  console.log(' show-all button:', await J(()=>{const b=[...document.querySelectorAll('#bp-strategy-results button')].find(x=>/Show all/i.test(x.textContent)); return b?b.textContent:'none';}));
+  await J(()=>{const b=[...document.querySelectorAll('#bp-strategy-results button')].find(x=>/Show all/i.test(x.textContent)); b&&b.click();});
+  await pg.waitForTimeout(800);
+  console.log(' after show-all cards:', await J(()=>document.querySelectorAll('#bp-strategy-results .bp-signal-card, #bp-strategy-results article').length));
+  await pg.screenshot({path:'.audit/shots/d8-strategies.png'});
+  console.log('=== backtest chart buttons ("Plot on Chart") ===');
+  await J(()=>document.querySelector('.bp-pro-tab[data-bp-tab="backtest"]').click()); await pg.waitForTimeout(300);
+  await J(()=>{document.querySelector('#bp-backtest-asset').value='BTCUSDT'; document.querySelector('#bp-backtest-start').value='2026-12-01'; document.querySelector('#bp-backtest-end').value='2026-12-09';});
+  await J(()=>document.querySelector('#bp-backtest-run').click());
+  await pg.waitForFunction(()=>/Completed|No |error/i.test(document.querySelector('#bp-backtest-status')?.textContent||''),null,{timeout:180000}).catch(()=>{});
+  console.log(' status:', (await pg.textContent('#bp-backtest-status')).slice(0,200));
+  console.log(' result head:', (await pg.textContent('#bp-backtest-result')).replace(/\s+/g,' ').slice(0,240));
+  await pg.screenshot({path:'.audit/shots/d8-backtest.png'});
+  console.log('ERR', JSON.stringify([...new Set(errs)].slice(0,8)));
+  await b.close();
+})().catch(e=>console.error('FATAL',e.message));
