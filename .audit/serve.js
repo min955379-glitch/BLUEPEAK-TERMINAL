@@ -7,5 +7,5 @@ http.createServer((req,res)=>{
   if(p==='/app')p='/index.html';
   const f=path.join(ROOT,p);
   if(!f.startsWith(ROOT)){res.writeHead(403);return res.end('no');}
-  fs.readFile(f,(e,d)=>{ if(e){res.writeHead(404);return res.end('404 '+p);} res.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'}); res.end(d); });
+  fs.readFile(f,(e,d)=>{ if(e){res.writeHead(404);return res.end('404 '+p);} res.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream','cache-control':'no-store'}); res.end(d); });
 }).listen(4173,'0.0.0.0',()=>console.log('up on 4173'));

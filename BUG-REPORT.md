@@ -20,6 +20,8 @@
 
 Summary counts: **P1 × 17 · P2 × 16 · P3 × 13** (46 findings), plus the freshness verification and "verified working" sections.
 
+> **Fix status (updated 2026-12-10):** Phase 1 (data correctness: BP-001, BP-002, BP-011, BP-012, BP-029) and Phase 2 (layout/visibility/responsive: BP-003/034, BP-005, BP-010, BP-014, BP-018→022, BP-036/037) are **fixed, verified in the browser at all viewports and covered by the existing test suite**. See §7 for the per-issue change log and the re-test evidence.
+
 ---
 
 ## 1. P1 — Wrong data, broken features, or a screen the user cannot use
@@ -290,3 +292,40 @@ Tested with a deterministic 45-asset feed (completed candles + live socket ticks
 
 ### Appendix B — Network-dependency note
 The app depends entirely on public Binance REST/WS endpoints. In this sandbox those hosts are blocked (`ERR_CONNECTION_CLOSED`); the app then correctly falls back to the labelled demo chart and a warning banner. However the 45-asset combined socket (90+ streams plus compare/kline/depth) sits right at Binance's 200-stream limit, and when it fails the only signal is a transient toast that overflows the viewport (BP-018). A persistent "market feed unreachable" banner would make this far easier to diagnose.
+
+---
+
+## 7. Fix status — changes applied to the codebase
+
+All fixes below are real code changes in this repository (CSS/JS), not notes. Each was re-tested in headless Chromium against the same deterministic Binance/CoinGecko mock used for the audit, at desktop 1440×900, tablet 820×1180 (touch) and phone 390×844 / 360×740, and `node test-asset-scanner.js`, `node test-v1.js`, `node test-pattern-scanner.js`, `node test-theme-contrast.js` all pass.
+
+### 7.1 Phase 1 — data correctness
+
+| ID | Root cause found | Fix applied | Re-test result |
+|---|---|---|---|
+| **BP-001** | `openCoinDetails()` mapped the daily-candle response without an `Array.isArray` guard, so an error body threw `rows.map is not a function` and the raw `TypeError.message` was printed as the dialog body. | `market-core.js` — response validation + a proper error state with a *Try again* button, `console.warn` only, never raw exception text. | Dialog renders full content: `Market capitalization $1.80T`, `Observed daily history 500 days`, per-timeframe trend/RSI/close table. No `TypeError`, no page errors. |
+| **BP-002** | Two bugs: (a) the value was always divided by `1e9` and suffixed `B`; (b) more importantly `selectAsset()` runs *before* `scan-watched-assets.js` defines `window.BPAssetScanner`, so the first `loadMarketCap()` threw and the `catch` wrote `Unavailable` — and nothing ever retried it. | `market-core.js` — new `compactCurrency()` T/B/M/K formatter, and `loadMarketCap()` now awaits a `waitForScanner()` promise (with sequence-guard so stale responses cannot overwrite), keeps a `title` explaining the snapshot, and retries on the 2-minute interval. | `#mcap` = **`$1.80T`** on a natural page load (previously `Unavailable`), tooltip "Estimated from the CoinGecko snapshot; refreshes every two minutes.", `bp_market_caps_v1` cache written. |
+| **BP-011 / BP-012** | Overview grid + summary cards read `quoteVolume24h` / `priceChangePercent` from the scan result and `ticker.quoteVolume` / `change24h`, which are only populated after the full scan — before that they rendered `—`. | Fallback chains `x.quoteVolume24h ?? x.ticker?.quoteVolume` and `x.ticker?.priceChangePercent ?? x.change24h`; consistent compact formatting. | Grid now shows `Top gainer TAO · +7.48% ($30.68)`, `Top loser EGLD · -6.86% (-$0.854)`, `Volume leader BTC · $400.00M quote volume`, `Momentum leader TAO · 58/100`, breadth `27/45 above 24h midpoint · 24/45 positive 24h`. Cards match the grid. |
+| **BP-029** | Watchlist Δ column used fixed 2-decimal money, so sub-dollar assets showed `Δ $0.00`. | `signedMoney()` with a `priceDigits()` precision ladder (8 dp < 0.001 … 2 dp ≥ 100) and correct sign placement. | `Δ $1,918.20`, `Δ -$76.52`, `Δ $0.132`, `Δ -$7.67`. |
+
+Also hardened in this phase: `scan-watched-assets.js` candle/ticker fetches now reject non-array bodies explicitly instead of throwing inside `map`, and `loadMarketCaps()` is cached (`bp_market_caps_v1`, TTL, stale-fallback) so CoinGecko is not hit on every asset switch.
+
+### 7.2 Phase 2 — layout, visibility and responsive
+
+| ID | Root cause found | Fix applied | Re-test result |
+|---|---|---|---|
+| **BP-003 / BP-034** | A leftover `rule from an earlier single-column layout — `.panel,.iconbtn,.tf,.mobile-nav button,.coinrow{display:grid;…;height:56px}` — forced **every** `.panel` to a fixed 56 px height *and* turned it into a 3-column grid, so the Order book, the stats strip and Large trades were all crushed to 56 px with `overflow:hidden`. | Rule deleted; only the real controls (`.iconbtn`, `.tf`, `.mobile-nav button`) keep that styling. `.cs-grid` right-column row raised to `minmax(380px,auto)`. | Order book 380×378 (scrollHeight 378 = clientHeight → nothing clipped), stats strip 1184×99 (scrollHeight 97), Large trades 125 px (was 56). Verified desktop/tablet/phone. |
+| **BP-005** | The chart toolbar duplicated *Large trades* (`#open-large-trades`) next to the drawing tools, pushing Alerts/Monitor/Paper out of view. | Duplicated button removed from `index.html`; handler in `market-core.js` made optional (`if($('#open-large-trades'))`). | Toolbar no longer contains `open-large-trades`; the ribbon's own *Details* button remains the single entry point. |
+| **BP-010** | `#market-overview` (breadth + top gainer/loser/volume/momentum) was computed on every tick but hidden by `#app .market-overview{display:none}`. | Un-hidden and restyled to match the app shell; cells allowed to wrap; 5→2 column grids at 900/720 px. | 5 populated cells on all viewports (`45-asset breadth`, `Top gainer`, `Top loser`, `Volume leader`, `Momentum leader`), no clipping, no horizontal overflow. |
+| **BP-014** | `.center.is-compact .chart-tools{display:none}` removed the whole indicator/Alerts/Monitor/Paper toolbar on Overview. | Toolbar now stays on Overview with a compact, wrapping variant; only the redundant "Candles · Live view" switch is hidden. | Desktop: 11 working controls in a 806×91 toolbar; phone: wraps to 364×209 with no overflow. Alerts/Monitor/Paper reachable from the landing page. |
+| **BP-015 / BP-018 → BP-022** | `display:contents` on the tablet side column, the 0-width brand chip, the fixed-height panel head, and the non-wrapping guide banner. | Explicit tablet rules for the side column; `.panel-head` changed from `height:48px` to `min-height:48px` (its content can no longer be cut); brand wordmark gets a min-width-0 ellipsis track; account pill gets an ellipsised `.bp-account-name` child (`bluepeak-access-ui.js`); guide text `flex:1 1 auto` + `overflow-wrap:anywhere`; ticker/clock/updated trimmed at ≤1024 px. | Tablet header now reads `Market Overview … BTC/USDT $104,261 … LIVE STREAM … saaaaaddkhan11…` on one line, zero horizontal overflow; guide banner wraps to 2 lines instead of clipping a 1071 px sentence into 708 px. |
+| **BP-036 / BP-037** | Watchlist `.search` overflowed its panel by 24 px (child width + margins), and the large-trade cards pinned `flex-basis` smaller than their content, so amounts were cut (`$1,901,496.86` → `$1,901,496…`). | `.search` box-sized and stretch-aligned inside `.panel.watch`; large-trade cards switched to content-sized (`width:max-content`, `min-width` floor, `max-width:min(320px,86vw)`), value font/letter-spacing tightened, age given its own non-overlapping column. | `.panel.watch` scrollWidth == clientWidth at 1440/820/390/360 px; zero clipped amounts, zero value/age overlap at all four widths. |
+| **extra** | `@media(max-width:700px){.live span{display:none}}` also hid the *"LIVE · Binance combined socket · 92 streams · 45 assets"* status text inside the Large-trades panel (any element with class `live`). | Scoped to `.topright .live span`. | Status line visible at 390 px and 360 px, wrapped to two readable lines. |
+| **extra** | Light-theme brand mark was painted over by an older `.light .brand-mark{background:#f1f0ef}` rule → white logo. | Light-mode rule now keeps the gold gradient with dark glyph. | Brand mark gold gradient + `#14161A` glyph in light mode. |
+| **extra** | axe-core (WCAG AA) on the selected watchlist row: accents and muted text were re-tinted by the row highlight (`#36301d`) → 3.96:1, plus `--bp-accent-gold-text` 4.47:1 on the LIVE pill, `.badge-up` 2.20:1 and the footer link 4.32:1 in light mode. | Dark mode: dedicated on-selected colours (`#AEB6C2`, `#10B981`, `#FF6B77`), `--bp-down-text` lightened to `#FF6B77` (4.46 → 6.31:1). Light mode: accent text `#6B5408`, pill/badge colours re-derived from AA-safe tokens, underlined inline links. | axe-core **0 colour-contrast violations** in both themes (was 7 in dark, 5 in light). |
+
+### 7.3 Phase 3 — next (planned, not yet applied)
+
+Logic/UX/copy items: BP-004 (aggTrade de-duplication), BP-006 → BP-009 (access-check state machine, back-tester arithmetic, trade counts), BP-013 (short positions), BP-016/BP-017 (shared sentiment object), BP-023 → BP-028 (dialogs, empty states, keyboard), BP-030 → BP-033 (tap targets, focus order, ARIA), BP-035 (fullscreen), BP-038 → BP-046 (copy: "18-asset", "15 assets and 8 timeframes", etc.).
+
+> Note on BP-035 (fullscreen): re-tested — with the native Fullscreen API available the fallback path is correctly bypassed, and with `requestFullscreen` forced to reject, `body.chart-fullscreen` *is* removed on Escape (body overflow returns to `hidden auto`, panel class back to `panel center is-compact`). The remaining real defect is that the expanded panel still has `overflow:hidden` with a 656 px chart canvas at 900 px height, so the panel does not visually fill the viewport — carried into Phase 3.

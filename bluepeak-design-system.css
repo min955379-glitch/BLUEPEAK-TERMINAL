@@ -295,7 +295,7 @@ html[data-theme="light"] .orderbook #book-price{color:#1f1d1a!important}html[dat
   --bg:#F5F0E6;--card:#FFFFFF;--card-2:#F7F3EA;--border:#D8D2C4;--text:#14161A;--muted:#5B6572;--accent:#F0B90B;--accent-dim:rgba(240,185,11,0.14);
   --bp-bg-canvas:#F5F0E6;--bp-bg-primary:#FFFFFF;--bp-bg-elevated:#FBF8F1;--bp-bg-interactive:#EDE6D8;--bp-bg-input:#FFFFFF;
   --bp-text-primary:#14161A;--bp-text-secondary:#3F4650;--bp-text-muted:#5B6572;--bp-text-on-gold:#14161A;
-  --bp-accent-gold:#8A6D0B;--bp-accent-gold-text:#8A6D0B;--bp-accent-gold-hover:#A98513;--bp-accent-gold-fill:#F0B90B;--bp-accent-gold-subtle:rgba(240,185,11,.16);--bp-accent-gold-border:rgba(138,109,11,.45);
+  --bp-accent-gold:#8A6D0B;--bp-accent-gold-text:#6B5408;--bp-accent-gold-hover:#A98513;--bp-accent-gold-fill:#F0B90B;--bp-accent-gold-subtle:rgba(240,185,11,.16);--bp-accent-gold-border:rgba(138,109,11,.45);
   --bp-border-hairline:rgba(20,22,26,.12);--bp-border-strong:rgba(20,22,26,.26);
   --bp-status-active-text:#8A6D0B;--bp-status-active-bg:rgba(240,185,11,.18);--bp-status-active-border:rgba(138,109,11,.5);
   --sans:'IBM Plex Sans',Inter,ui-sans-serif,system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;
