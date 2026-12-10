@@ -95,7 +95,7 @@ assert.match(css, /\.bp-select-menu\.is-mobile\{[^}]*bottom:calc\(16px \+ env\(s
 assert.match(css, /\.bp-select-backdrop:not\(\[hidden\]\)\{[^}]*z-index:100000[^}]*rgba\(4,10,22,\.72\)/);
 assert.match(accessUI, /bp_last_full_scan_snapshot_v2/);
 assert.match(accessUI, /SCAN_SNAPSHOT_TTL=5\*60\*1000/);
-assert.match(accessUI, /Cached · Refreshing live/);
+assert.match(accessUI, /Restored from this tab/);assert.match(accessUI, /not a live scan/);
 assert.match(accessUI, /onProgress:p=>/);
 assert.match(accessUI, /partialResults/);
 assert.match(accessUI, /limit:1000,dailyLimit:60,concurrency:9/);

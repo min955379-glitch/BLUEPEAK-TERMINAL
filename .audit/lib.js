@@ -9,7 +9,7 @@ const VIEWPORTS = {
 };
 async function launch(){
   const p = await chromium.executablePath();
-  return pw.launch({executablePath:p, env:{...process.env, LD_LIBRARY_PATH:'/tmp/al/lib'},
+  return pw.launch({executablePath:'/tmp/chromium', env:{...process.env, LD_LIBRARY_PATH:'/tmp/al/lib'},
     args:[...chromium.args,'--no-sandbox','--disable-dev-shm-usage','--disable-web-security','--allow-running-insecure-content'], headless:true});
 }
 async function page(browser, vpName, opts={}){

@@ -55,7 +55,7 @@ const S = require('./scan-watched-assets.js');
   const fastRefresh=indexSource.slice(indexSource.indexOf('async function refreshMarketOverview()'),indexSource.indexOf('function openCoinDetails('));
   assert.match(fastRefresh,/updateMarketOverviewFromTickers/);assert.match(fastRefresh,/refineMarketOverview/);assert.doesNotMatch(fastRefresh,/await scanner\.loadCandles/,'initial market strip must not wait for OHLCV fanout');
   assert.match(indexSource,/Array\.from\(\{length:4\},worker\)/,'background refinement is bounded to four concurrent candle loads');
-  const accessSource=fs.readFileSync(require.resolve('./bluepeak-access-ui.js'),'utf8');assert.match(accessSource,/limit:1000,dailyLimit:60,concurrency:9/);assert.match(accessSource,/limit:1000\}\),daily=only==='v1'\|\|only==='all'\?await S\.loadCandles\(asset\.symbol,\{interval:'1d',limit:60\}/);assert.match(accessSource,/await Promise\.all\(Array\.from\(\{length:9\},worker\)\)/);
+  const accessSource=fs.readFileSync(require.resolve('./bluepeak-access-ui.js'),'utf8');assert.match(accessSource,/limit:1000,dailyLimit:60,concurrency:9/);assert.match(accessSource,/limit:1000,strict:true\}\),daily=only==='v1'\|\|only==='all'\?await S\.loadCandles\(asset\.symbol,\{interval:'1d',limit:60,strict:true\}/);assert.match(accessSource,/await Promise\.all\(Array\.from\(\{length:9\},worker\)\)/);
   // ---- 45-pair watchlist parity + market breadth & sentiment engine ----
   const {WATCHED_ASSET_COUNT,SENTIMENT_SOURCE}=S;
   assert.equal(WATCHED_ASSET_COUNT,45);
