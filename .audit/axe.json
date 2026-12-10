@@ -1,0 +1,262 @@
+{
+ "login-desktop": [],
+ "login-mobile": [],
+ "app-overview": [
+  {
+   "id": "color-contrast",
+   "impact": "serious",
+   "n": 7,
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "items": [
+    {
+     "sel": "div[data-symbol=\"BTCUSDT\"] > .coinid > div:nth-child(2) > .coin-symbol",
+     "sum": "  Element has insufficient color contrast of 3.96 (foreground color: #848e9c, background color: #36301d, font size: 9.0pt (12px), font weight: normal). Expected"
+    },
+    {
+     "sel": ".price.coin-metrics[data-price-symbol=\"BTCUSDT\"] > small",
+     "sum": "  Element has insufficient color contrast of 3.96 (foreground color: #848e9c, background color: #36301d, font size: 9.0pt (12px), font weight: normal). Expected"
+    },
+    {
+     "sel": "div[data-symbol=\"BTCUSDT\"] > .change.up.coin-metrics > span",
+     "sum": "  Element has insufficient color contrast of 3.68 (foreground color: #089981, background color: #36301d, font size: 9.0pt (12px), font weight: normal). Expected"
+    }
+   ]
+  },
+  {
+   "id": "link-in-text-block",
+   "impact": "serious",
+   "n": 1,
+   "help": "Links must be distinguishable without relying on color",
+   "items": [
+    {
+     "sel": "a",
+     "sum": "  The link has insufficient color contrast of 1.84:1 with the surrounding text. (Minimum contrast is 3:1, link text: #f0b90b, surrounding text: #848e9c) |   The"
+    }
+   ]
+  },
+  {
+   "id": "region",
+   "impact": "moderate",
+   "n": 1,
+   "help": "All page content should be contained by landmarks",
+   "items": [
+    {
+     "sel": ".subbar",
+     "sum": "  Some page content is not contained by landmarks"
+    }
+   ]
+  },
+  {
+   "id": "scrollable-region-focusable",
+   "impact": "serious",
+   "n": 1,
+   "help": "Scrollable region must have keyboard access",
+   "items": [
+    {
+     "sel": "#ticker",
+     "sum": "  Element should have focusable content |   Element should be focusable"
+    }
+   ]
+  }
+ ],
+ "app-chart": [
+  {
+   "id": "aria-allowed-role",
+   "impact": "minor",
+   "n": 9,
+   "help": "ARIA role should be appropriate for the element",
+   "items": [
+    {
+     "sel": ".arrive",
+     "sum": "  ARIA role listitem is not allowed for given element"
+    },
+    {
+     "sel": ":root",
+     "sum": "  ARIA role listitem is not allowed for given element"
+    },
+    {
+     "sel": ":root",
+     "sum": "  ARIA role listitem is not allowed for given element"
+    }
+   ]
+  },
+  {
+   "id": "color-contrast",
+   "impact": "serious",
+   "n": 6,
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "items": [
+    {
+     "sel": "div[data-symbol=\"BTCUSDT\"] > .coinid > div:nth-child(2) > .coin-symbol",
+     "sum": "  Element has insufficient color contrast of 3.96 (foreground color: #848e9c, background color: #36301d, font size: 9.0pt (12px), font weight: normal). Expected"
+    },
+    {
+     "sel": ".price.coin-metrics[data-price-symbol=\"BTCUSDT\"] > small",
+     "sum": "  Element has insufficient color contrast of 3.96 (foreground color: #848e9c, background color: #36301d, font size: 9.0pt (12px), font weight: normal). Expected"
+    },
+    {
+     "sel": "div[data-symbol=\"BTCUSDT\"] > .change.up.coin-metrics > span",
+     "sum": "  Element has insufficient color contrast of 3.68 (foreground color: #089981, background color: #36301d, font size: 9.0pt (12px), font weight: normal). Expected"
+    }
+   ]
+  },
+  {
+   "id": "link-in-text-block",
+   "impact": "serious",
+   "n": 1,
+   "help": "Links must be distinguishable without relying on color",
+   "items": [
+    {
+     "sel": "a",
+     "sum": "  The link has insufficient color contrast of 1.84:1 with the surrounding text. (Minimum contrast is 3:1, link text: #f0b90b, surrounding text: #848e9c) |   The"
+    }
+   ]
+  },
+  {
+   "id": "region",
+   "impact": "moderate",
+   "n": 1,
+   "help": "All page content should be contained by landmarks",
+   "items": [
+    {
+     "sel": ".subbar",
+     "sum": "  Some page content is not contained by landmarks"
+    }
+   ]
+  },
+  {
+   "id": "scrollable-region-focusable",
+   "impact": "serious",
+   "n": 3,
+   "help": "Scrollable region must have keyboard access",
+   "items": [
+    {
+     "sel": "#ticker",
+     "sum": "  Element should have focusable content |   Element should be focusable"
+    },
+    {
+     "sel": "#asks",
+     "sum": "  Element should have focusable content |   Element should be focusable"
+    },
+    {
+     "sel": "#bids",
+     "sum": "  Element should have focusable content |   Element should be focusable"
+    }
+   ]
+  }
+ ],
+ "app-scanners": [
+  {
+   "id": "link-in-text-block",
+   "impact": "serious",
+   "n": 1,
+   "help": "Links must be distinguishable without relying on color",
+   "items": [
+    {
+     "sel": "a",
+     "sum": "  The link has insufficient color contrast of 1.84:1 with the surrounding text. (Minimum contrast is 3:1, link text: #f0b90b, surrounding text: #848e9c) |   The"
+    }
+   ]
+  },
+  {
+   "id": "region",
+   "impact": "moderate",
+   "n": 1,
+   "help": "All page content should be contained by landmarks",
+   "items": [
+    {
+     "sel": ".subbar",
+     "sum": "  Some page content is not contained by landmarks"
+    }
+   ]
+  },
+  {
+   "id": "scrollable-region-focusable",
+   "impact": "serious",
+   "n": 1,
+   "help": "Scrollable region must have keyboard access",
+   "items": [
+    {
+     "sel": "#ticker",
+     "sum": "  Element should have focusable content |   Element should be focusable"
+    }
+   ]
+  }
+ ],
+ "app-paper": [
+  {
+   "id": "link-in-text-block",
+   "impact": "serious",
+   "n": 1,
+   "help": "Links must be distinguishable without relying on color",
+   "items": [
+    {
+     "sel": "a",
+     "sum": "  The link has insufficient color contrast of 1.84:1 with the surrounding text. (Minimum contrast is 3:1, link text: #f0b90b, surrounding text: #848e9c) |   The"
+    }
+   ]
+  },
+  {
+   "id": "region",
+   "impact": "moderate",
+   "n": 1,
+   "help": "All page content should be contained by landmarks",
+   "items": [
+    {
+     "sel": ".subbar",
+     "sum": "  Some page content is not contained by landmarks"
+    }
+   ]
+  },
+  {
+   "id": "scrollable-region-focusable",
+   "impact": "serious",
+   "n": 1,
+   "help": "Scrollable region must have keyboard access",
+   "items": [
+    {
+     "sel": "#ticker",
+     "sum": "  Element should have focusable content |   Element should be focusable"
+    }
+   ]
+  }
+ ],
+ "app-settings": [
+  {
+   "id": "link-in-text-block",
+   "impact": "serious",
+   "n": 1,
+   "help": "Links must be distinguishable without relying on color",
+   "items": [
+    {
+     "sel": "a",
+     "sum": "  The link has insufficient color contrast of 1.84:1 with the surrounding text. (Minimum contrast is 3:1, link text: #f0b90b, surrounding text: #848e9c) |   The"
+    }
+   ]
+  },
+  {
+   "id": "region",
+   "impact": "moderate",
+   "n": 1,
+   "help": "All page content should be contained by landmarks",
+   "items": [
+    {
+     "sel": ".subbar",
+     "sum": "  Some page content is not contained by landmarks"
+    }
+   ]
+  },
+  {
+   "id": "scrollable-region-focusable",
+   "impact": "serious",
+   "n": 1,
+   "help": "Scrollable region must have keyboard access",
+   "items": [
+    {
+     "sel": "#ticker",
+     "sum": "  Element should have focusable content |   Element should be focusable"
+    }
+   ]
+  }
+ ]
+}

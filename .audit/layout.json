@@ -1,0 +1,3210 @@
+{
+ "desktop": {
+  "errors": [],
+  "views": {
+   "overview": {
+    "activeView": "overview",
+    "pageTitle": "Market Overview",
+    "subPage": "Spot overview",
+    "horizontalOverflow": {
+     "scrollW": 1440,
+     "clientW": 1440,
+     "bodyScrollW": 1440,
+     "wide": [
+      {
+       "sel": "div.tick",
+       "left": 1420,
+       "right": 1635,
+       "w": 216,
+       "txt": "TRX/USDT$0.27137▲ +0.27%"
+      },
+      {
+       "sel": "b",
+       "left": 1431,
+       "right": 1494,
+       "w": 63,
+       "txt": "TRX/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 1502,
+       "right": 1560,
+       "w": 58,
+       "txt": "$0.27137"
+      },
+      {
+       "sel": "em.up",
+       "left": 1568,
+       "right": 1624,
+       "w": 56,
+       "txt": "▲ +0.27%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 1657,
+       "right": 1867,
+       "w": 210,
+       "txt": "BCH/USDT$512.48▲ +3.14%"
+      },
+      {
+       "sel": "b",
+       "left": 1668,
+       "right": 1733,
+       "w": 65,
+       "txt": "BCH/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 1741,
+       "right": 1792,
+       "w": 51,
+       "txt": "$512.48"
+      },
+      {
+       "sel": "em.up",
+       "left": 1800,
+       "right": 1856,
+       "w": 56,
+       "txt": "▲ +3.14%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 1889,
+       "right": 2096,
+       "w": 207,
+       "txt": "ADA/USDT$0.5813▼ -0.60%"
+      },
+      {
+       "sel": "b",
+       "left": 1900,
+       "right": 1965,
+       "w": 65,
+       "txt": "ADA/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 1973,
+       "right": 2023,
+       "w": 51,
+       "txt": "$0.5813"
+      },
+      {
+       "sel": "em.down",
+       "left": 2031,
+       "right": 2085,
+       "w": 54,
+       "txt": "▼ -0.60%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 2118,
+       "right": 2307,
+       "w": 190,
+       "txt": "DOT/USDT$4.21▼ -0.55%"
+      },
+      {
+       "sel": "b",
+       "left": 2129,
+       "right": 2192,
+       "w": 63,
+       "txt": "DOT/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 2200,
+       "right": 2235,
+       "w": 35,
+       "txt": "$4.21"
+      },
+      {
+       "sel": "em.down",
+       "left": 2243,
+       "right": 2296,
+       "w": 54,
+       "txt": "▼ -0.55%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 2329,
+       "right": 2534,
+       "w": 205,
+       "txt": "LTC/USDT$102.48▲ +1.09%"
+      },
+      {
+       "sel": "b",
+       "left": 2340,
+       "right": 2400,
+       "w": 60,
+       "txt": "LTC/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 2408,
+       "right": 2459,
+       "w": 51,
+       "txt": "$102.48"
+      },
+      {
+       "sel": "em.up",
+       "left": 2467,
+       "right": 2523,
+       "w": 56,
+       "txt": "▲ +1.09%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 2556,
+       "right": 2765,
+       "w": 209,
+       "txt": "AVAX/USDT$27.31▲ +6.08%"
+      },
+      {
+       "sel": "b",
+       "left": 2567,
+       "right": 2639,
+       "w": 72,
+       "txt": "AVAX/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 2647,
+       "right": 2690,
+       "w": 43,
+       "txt": "$27.31"
+      },
+      {
+       "sel": "em.up",
+       "left": 2698,
+       "right": 2754,
+       "w": 56,
+       "txt": "▲ +6.08%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 2787,
+       "right": 2990,
+       "w": 204,
+       "txt": "LINK/USDT$15.61▼ -0.33%"
+      }
+     ]
+    },
+    "clipped": [
+     {
+      "sel": "span.bp-env",
+      "sw": 111,
+      "cw": 20,
+      "txt": "LIVE TERMINAL"
+     },
+     {
+      "sel": "section.panel",
+      "sw": 382,
+      "cw": 358,
+      "txt": "Market watch45 ASSETSAll 45RisingFalling"
+     }
+    ]
+   },
+   "chart": {
+    "activeView": "chart",
+    "pageTitle": "Chart Studio",
+    "subPage": "Chart workspace",
+    "horizontalOverflow": {
+     "scrollW": 1440,
+     "clientW": 1440,
+     "bodyScrollW": 1440,
+     "wide": [
+      {
+       "sel": "div.tick",
+       "left": 1364,
+       "right": 1580,
+       "w": 216,
+       "txt": "TRX/USDT$0.27119▲ +0.21%"
+      },
+      {
+       "sel": "span.price",
+       "left": 1447,
+       "right": 1505,
+       "w": 58,
+       "txt": "$0.27119"
+      },
+      {
+       "sel": "em.up",
+       "left": 1513,
+       "right": 1569,
+       "w": 56,
+       "txt": "▲ +0.21%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 1602,
+       "right": 1812,
+       "w": 210,
+       "txt": "BCH/USDT$512.12▲ +3.08%"
+      },
+      {
+       "sel": "b",
+       "left": 1613,
+       "right": 1678,
+       "w": 65,
+       "txt": "BCH/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 1686,
+       "right": 1737,
+       "w": 51,
+       "txt": "$512.12"
+      },
+      {
+       "sel": "em.up",
+       "left": 1745,
+       "right": 1801,
+       "w": 56,
+       "txt": "▲ +3.08%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 1834,
+       "right": 2049,
+       "w": 215,
+       "txt": "ADA/USDT$0.58135▼ -0.59%"
+      },
+      {
+       "sel": "b",
+       "left": 1845,
+       "right": 1910,
+       "w": 65,
+       "txt": "ADA/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 1918,
+       "right": 1976,
+       "w": 58,
+       "txt": "$0.58135"
+      },
+      {
+       "sel": "em.down",
+       "left": 1984,
+       "right": 2038,
+       "w": 54,
+       "txt": "▼ -0.59%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 2071,
+       "right": 2260,
+       "w": 190,
+       "txt": "DOT/USDT$4.21▼ -0.59%"
+      },
+      {
+       "sel": "b",
+       "left": 2082,
+       "right": 2145,
+       "w": 63,
+       "txt": "DOT/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 2153,
+       "right": 2188,
+       "w": 35,
+       "txt": "$4.21"
+      },
+      {
+       "sel": "div.tick",
+       "left": 2282,
+       "right": 2487,
+       "w": 205,
+       "txt": "LTC/USDT$102.42▲ +1.04%"
+      },
+      {
+       "sel": "b",
+       "left": 2293,
+       "right": 2353,
+       "w": 60,
+       "txt": "LTC/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 2361,
+       "right": 2412,
+       "w": 51,
+       "txt": "$102.42"
+      },
+      {
+       "sel": "em.up",
+       "left": 2420,
+       "right": 2476,
+       "w": 56,
+       "txt": "▲ +1.04%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 2509,
+       "right": 2717,
+       "w": 209,
+       "txt": "AVAX/USDT$27.29▲ +6.01%"
+      },
+      {
+       "sel": "b",
+       "left": 2520,
+       "right": 2591,
+       "w": 72,
+       "txt": "AVAX/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 2599,
+       "right": 2642,
+       "w": 43,
+       "txt": "$27.29"
+      },
+      {
+       "sel": "em.up",
+       "left": 2650,
+       "right": 2706,
+       "w": 56,
+       "txt": "▲ +6.01%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 2739,
+       "right": 2943,
+       "w": 204,
+       "txt": "LINK/USDT$15.62▼ -0.31%"
+      },
+      {
+       "sel": "b",
+       "left": 2750,
+       "right": 2819,
+       "w": 69,
+       "txt": "LINK/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 2827,
+       "right": 2870,
+       "w": 43,
+       "txt": "$15.62"
+      }
+     ]
+    },
+    "clipped": [
+     {
+      "sel": "span.bp-env",
+      "sw": 111,
+      "cw": 20,
+      "txt": "LIVE TERMINAL"
+     },
+     {
+      "sel": "section.panel",
+      "sw": 342,
+      "cw": 318,
+      "txt": "Market watch45 ASSETSAll 45RisingFalling"
+     },
+     {
+      "sel": "small",
+      "sw": 86,
+      "cw": 77,
+      "txt": "Δ $-76.51875"
+     },
+     {
+      "sel": "section.panel",
+      "sw": 1415,
+      "cw": 1182,
+      "txt": "Large tradesEXECUTED · PUBLICAlready hap"
+     },
+     {
+      "sel": "span#large-trade-announcer.sr-only",
+      "sw": 310,
+      "cw": 1,
+      "txt": "Large trade executed: BUY EGLD, $5,775,5"
+     }
+    ]
+   },
+   "scanners": {
+    "activeView": "scanners",
+    "pageTitle": "Pattern Scanners",
+    "subPage": "Historical setups",
+    "horizontalOverflow": {
+     "scrollW": 1440,
+     "clientW": 1440,
+     "bodyScrollW": 1440,
+     "wide": [
+      {
+       "sel": "div.tick",
+       "left": 1424,
+       "right": 1640,
+       "w": 216,
+       "txt": "TRX/USDT$0.27092▲ +0.11%"
+      },
+      {
+       "sel": "b",
+       "left": 1435,
+       "right": 1498,
+       "w": 63,
+       "txt": "TRX/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 1506,
+       "right": 1565,
+       "w": 58,
+       "txt": "$0.27092"
+      },
+      {
+       "sel": "em.up",
+       "left": 1573,
+       "right": 1629,
+       "w": 56,
+       "txt": "▲ +0.11%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 1662,
+       "right": 1871,
+       "w": 210,
+       "txt": "BCH/USDT$512.25▲ +3.10%"
+      },
+      {
+       "sel": "b",
+       "left": 1673,
+       "right": 1738,
+       "w": 65,
+       "txt": "BCH/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 1746,
+       "right": 1796,
+       "w": 51,
+       "txt": "$512.25"
+      },
+      {
+       "sel": "em.up",
+       "left": 1804,
+       "right": 1860,
+       "w": 56,
+       "txt": "▲ +3.10%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 1893,
+       "right": 2108,
+       "w": 215,
+       "txt": "ADA/USDT$0.58118▼ -0.62%"
+      },
+      {
+       "sel": "b",
+       "left": 1904,
+       "right": 1969,
+       "w": 65,
+       "txt": "ADA/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 1977,
+       "right": 2035,
+       "w": 58,
+       "txt": "$0.58118"
+      },
+      {
+       "sel": "em.down",
+       "left": 2043,
+       "right": 2097,
+       "w": 54,
+       "txt": "▼ -0.62%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 2130,
+       "right": 2319,
+       "w": 190,
+       "txt": "DOT/USDT$4.21▼ -0.71%"
+      },
+      {
+       "sel": "b",
+       "left": 2141,
+       "right": 2204,
+       "w": 63,
+       "txt": "DOT/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 2212,
+       "right": 2247,
+       "w": 35,
+       "txt": "$4.21"
+      },
+      {
+       "sel": "em.down",
+       "left": 2255,
+       "right": 2308,
+       "w": 54,
+       "txt": "▼ -0.71%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 2341,
+       "right": 2546,
+       "w": 205,
+       "txt": "LTC/USDT$102.37▲ +0.99%"
+      },
+      {
+       "sel": "b",
+       "left": 2352,
+       "right": 2412,
+       "w": 60,
+       "txt": "LTC/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 2420,
+       "right": 2471,
+       "w": 51,
+       "txt": "$102.37"
+      },
+      {
+       "sel": "em.up",
+       "left": 2479,
+       "right": 2535,
+       "w": 56,
+       "txt": "▲ +0.99%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 2568,
+       "right": 2777,
+       "w": 209,
+       "txt": "AVAX/USDT$27.29▲ +6.01%"
+      },
+      {
+       "sel": "b",
+       "left": 2579,
+       "right": 2651,
+       "w": 72,
+       "txt": "AVAX/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 2659,
+       "right": 2702,
+       "w": 43,
+       "txt": "$27.29"
+      },
+      {
+       "sel": "em.up",
+       "left": 2710,
+       "right": 2766,
+       "w": 56,
+       "txt": "▲ +6.01%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 2799,
+       "right": 3002,
+       "w": 204,
+       "txt": "LINK/USDT$15.62▼ -0.30%"
+      }
+     ]
+    },
+    "clipped": [
+     {
+      "sel": "span.bp-env",
+      "sw": 111,
+      "cw": 20,
+      "txt": "LIVE TERMINAL"
+     }
+    ]
+   },
+   "backtester": {
+    "activeView": "backtester",
+    "pageTitle": "Backtester",
+    "subPage": "Strategy research",
+    "horizontalOverflow": {
+     "scrollW": 1440,
+     "clientW": 1440,
+     "bodyScrollW": 1440,
+     "wide": [
+      {
+       "sel": "div.tick",
+       "left": 1336,
+       "right": 1552,
+       "w": 216,
+       "txt": "TRX/USDT$0.27106▲ +0.16%"
+      },
+      {
+       "sel": "span.price",
+       "left": 1418,
+       "right": 1477,
+       "w": 58,
+       "txt": "$0.27106"
+      },
+      {
+       "sel": "em.up",
+       "left": 1485,
+       "right": 1541,
+       "w": 56,
+       "txt": "▲ +0.16%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 1574,
+       "right": 1783,
+       "w": 210,
+       "txt": "BCH/USDT$512.23▲ +3.10%"
+      },
+      {
+       "sel": "b",
+       "left": 1585,
+       "right": 1650,
+       "w": 65,
+       "txt": "BCH/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 1658,
+       "right": 1708,
+       "w": 51,
+       "txt": "$512.23"
+      },
+      {
+       "sel": "em.up",
+       "left": 1716,
+       "right": 1772,
+       "w": 56,
+       "txt": "▲ +3.10%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 1805,
+       "right": 2020,
+       "w": 215,
+       "txt": "ADA/USDT$0.58096▼ -0.66%"
+      },
+      {
+       "sel": "b",
+       "left": 1816,
+       "right": 1881,
+       "w": 65,
+       "txt": "ADA/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 1889,
+       "right": 1948,
+       "w": 58,
+       "txt": "$0.58096"
+      },
+      {
+       "sel": "em.down",
+       "left": 1956,
+       "right": 2009,
+       "w": 54,
+       "txt": "▼ -0.66%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 2042,
+       "right": 2232,
+       "w": 190,
+       "txt": "DOT/USDT$4.21▼ -0.70%"
+      },
+      {
+       "sel": "b",
+       "left": 2053,
+       "right": 2116,
+       "w": 63,
+       "txt": "DOT/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 2124,
+       "right": 2159,
+       "w": 35,
+       "txt": "$4.21"
+      },
+      {
+       "sel": "em.down",
+       "left": 2167,
+       "right": 2221,
+       "w": 54,
+       "txt": "▼ -0.70%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 2254,
+       "right": 2450,
+       "w": 197,
+       "txt": "LTC/USDT$102.4▲ +1.02%"
+      },
+      {
+       "sel": "b",
+       "left": 2265,
+       "right": 2325,
+       "w": 60,
+       "txt": "LTC/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 2333,
+       "right": 2375,
+       "w": 43,
+       "txt": "$102.4"
+      },
+      {
+       "sel": "em.up",
+       "left": 2383,
+       "right": 2439,
+       "w": 56,
+       "txt": "▲ +1.02%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 2472,
+       "right": 2673,
+       "w": 201,
+       "txt": "AVAX/USDT$27.3▲ +6.06%"
+      },
+      {
+       "sel": "b",
+       "left": 2483,
+       "right": 2555,
+       "w": 72,
+       "txt": "AVAX/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 2563,
+       "right": 2598,
+       "w": 35,
+       "txt": "$27.3"
+      },
+      {
+       "sel": "em.up",
+       "left": 2606,
+       "right": 2662,
+       "w": 56,
+       "txt": "▲ +6.06%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 2695,
+       "right": 2899,
+       "w": 204,
+       "txt": "LINK/USDT$15.62▼ -0.28%"
+      },
+      {
+       "sel": "b",
+       "left": 2706,
+       "right": 2775,
+       "w": 69,
+       "txt": "LINK/USDT"
+      }
+     ]
+    },
+    "clipped": [
+     {
+      "sel": "span.bp-env",
+      "sw": 111,
+      "cw": 20,
+      "txt": "LIVE TERMINAL"
+     }
+    ]
+   },
+   "paper": {
+    "activeView": "paper",
+    "pageTitle": "Paper Trade",
+    "subPage": "Simulation desk",
+    "horizontalOverflow": {
+     "scrollW": 1440,
+     "clientW": 1440,
+     "bodyScrollW": 1440,
+     "wide": [
+      {
+       "sel": "div.tick",
+       "left": 1359,
+       "right": 1575,
+       "w": 216,
+       "txt": "TRX/USDT$0.27109▲ +0.17%"
+      },
+      {
+       "sel": "span.price",
+       "left": 1442,
+       "right": 1500,
+       "w": 58,
+       "txt": "$0.27109"
+      },
+      {
+       "sel": "em.up",
+       "left": 1508,
+       "right": 1564,
+       "w": 56,
+       "txt": "▲ +0.17%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 1597,
+       "right": 1807,
+       "w": 210,
+       "txt": "BCH/USDT$512.37▲ +3.12%"
+      },
+      {
+       "sel": "b",
+       "left": 1608,
+       "right": 1673,
+       "w": 65,
+       "txt": "BCH/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 1681,
+       "right": 1732,
+       "w": 51,
+       "txt": "$512.37"
+      },
+      {
+       "sel": "em.up",
+       "left": 1740,
+       "right": 1796,
+       "w": 56,
+       "txt": "▲ +3.12%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 1829,
+       "right": 2044,
+       "w": 215,
+       "txt": "ADA/USDT$0.58132▼ -0.60%"
+      },
+      {
+       "sel": "b",
+       "left": 1840,
+       "right": 1905,
+       "w": 65,
+       "txt": "ADA/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 1913,
+       "right": 1971,
+       "w": 58,
+       "txt": "$0.58132"
+      },
+      {
+       "sel": "em.down",
+       "left": 1979,
+       "right": 2033,
+       "w": 54,
+       "txt": "▼ -0.60%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 2066,
+       "right": 2255,
+       "w": 190,
+       "txt": "DOT/USDT$4.21▼ -0.68%"
+      },
+      {
+       "sel": "b",
+       "left": 2077,
+       "right": 2140,
+       "w": 63,
+       "txt": "DOT/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 2148,
+       "right": 2183,
+       "w": 35,
+       "txt": "$4.21"
+      },
+      {
+       "sel": "em.down",
+       "left": 2191,
+       "right": 2244,
+       "w": 54,
+       "txt": "▼ -0.68%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 2277,
+       "right": 2482,
+       "w": 205,
+       "txt": "LTC/USDT$102.41▲ +1.03%"
+      },
+      {
+       "sel": "b",
+       "left": 2288,
+       "right": 2348,
+       "w": 60,
+       "txt": "LTC/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 2356,
+       "right": 2407,
+       "w": 51,
+       "txt": "$102.41"
+      },
+      {
+       "sel": "em.up",
+       "left": 2415,
+       "right": 2471,
+       "w": 56,
+       "txt": "▲ +1.03%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 2504,
+       "right": 2704,
+       "w": 201,
+       "txt": "AVAX/USDT$27.3▲ +6.03%"
+      },
+      {
+       "sel": "b",
+       "left": 2515,
+       "right": 2586,
+       "w": 72,
+       "txt": "AVAX/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 2594,
+       "right": 2629,
+       "w": 35,
+       "txt": "$27.3"
+      },
+      {
+       "sel": "em.up",
+       "left": 2637,
+       "right": 2693,
+       "w": 56,
+       "txt": "▲ +6.03%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 2726,
+       "right": 2930,
+       "w": 204,
+       "txt": "LINK/USDT$15.63▼ -0.24%"
+      },
+      {
+       "sel": "b",
+       "left": 2737,
+       "right": 2807,
+       "w": 69,
+       "txt": "LINK/USDT"
+      }
+     ]
+    },
+    "clipped": [
+     {
+      "sel": "span.bp-env",
+      "sw": 111,
+      "cw": 20,
+      "txt": "LIVE TERMINAL"
+     }
+    ]
+   },
+   "settings": {
+    "activeView": "settings",
+    "pageTitle": "Settings",
+    "subPage": "Preferences",
+    "horizontalOverflow": {
+     "scrollW": 1440,
+     "clientW": 1440,
+     "bodyScrollW": 1440,
+     "wide": [
+      {
+       "sel": "div.tick",
+       "left": 1303,
+       "right": 1519,
+       "w": 216,
+       "txt": "TRX/USDT$0.27106▲ +0.16%"
+      },
+      {
+       "sel": "span.price",
+       "left": 1386,
+       "right": 1444,
+       "w": 58,
+       "txt": "$0.27106"
+      },
+      {
+       "sel": "em.up",
+       "left": 1452,
+       "right": 1508,
+       "w": 56,
+       "txt": "▲ +0.16%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 1541,
+       "right": 1751,
+       "w": 210,
+       "txt": "BCH/USDT$512.36▲ +3.12%"
+      },
+      {
+       "sel": "b",
+       "left": 1552,
+       "right": 1617,
+       "w": 65,
+       "txt": "BCH/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 1625,
+       "right": 1676,
+       "w": 51,
+       "txt": "$512.36"
+      },
+      {
+       "sel": "em.up",
+       "left": 1684,
+       "right": 1740,
+       "w": 56,
+       "txt": "▲ +3.12%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 1773,
+       "right": 1987,
+       "w": 215,
+       "txt": "ADA/USDT$0.58149▼ -0.57%"
+      },
+      {
+       "sel": "b",
+       "left": 1784,
+       "right": 1848,
+       "w": 65,
+       "txt": "ADA/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 1856,
+       "right": 1915,
+       "w": 58,
+       "txt": "$0.58149"
+      },
+      {
+       "sel": "em.down",
+       "left": 1923,
+       "right": 1976,
+       "w": 54,
+       "txt": "▼ -0.57%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 2009,
+       "right": 2199,
+       "w": 190,
+       "txt": "DOT/USDT$4.21▼ -0.66%"
+      },
+      {
+       "sel": "b",
+       "left": 2020,
+       "right": 2083,
+       "w": 63,
+       "txt": "DOT/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 2091,
+       "right": 2126,
+       "w": 35,
+       "txt": "$4.21"
+      },
+      {
+       "sel": "em.down",
+       "left": 2134,
+       "right": 2188,
+       "w": 54,
+       "txt": "▼ -0.66%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 2221,
+       "right": 2425,
+       "w": 205,
+       "txt": "LTC/USDT$102.35▲ +0.97%"
+      },
+      {
+       "sel": "b",
+       "left": 2232,
+       "right": 2292,
+       "w": 60,
+       "txt": "LTC/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 2300,
+       "right": 2351,
+       "w": 51,
+       "txt": "$102.35"
+      },
+      {
+       "sel": "em.up",
+       "left": 2359,
+       "right": 2414,
+       "w": 56,
+       "txt": "▲ +0.97%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 2447,
+       "right": 2648,
+       "w": 201,
+       "txt": "AVAX/USDT$27.3▲ +6.06%"
+      },
+      {
+       "sel": "b",
+       "left": 2458,
+       "right": 2530,
+       "w": 72,
+       "txt": "AVAX/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 2538,
+       "right": 2573,
+       "w": 35,
+       "txt": "$27.3"
+      },
+      {
+       "sel": "em.up",
+       "left": 2581,
+       "right": 2637,
+       "w": 56,
+       "txt": "▲ +6.06%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 2670,
+       "right": 2874,
+       "w": 204,
+       "txt": "LINK/USDT$15.63▼ -0.19%"
+      },
+      {
+       "sel": "b",
+       "left": 2681,
+       "right": 2750,
+       "w": 69,
+       "txt": "LINK/USDT"
+      }
+     ]
+    },
+    "clipped": [
+     {
+      "sel": "span.bp-env",
+      "sw": 111,
+      "cw": 20,
+      "txt": "LIVE TERMINAL"
+     }
+    ]
+   }
+  }
+ },
+ "tablet": {
+  "errors": [],
+  "views": {
+   "overview": {
+    "activeView": "overview",
+    "pageTitle": "Market Overview",
+    "subPage": "Spot overview",
+    "horizontalOverflow": {
+     "scrollW": 820,
+     "clientW": 820,
+     "bodyScrollW": 820,
+     "wide": [
+      {
+       "sel": "div.tick",
+       "left": 787,
+       "right": 980,
+       "w": 192,
+       "txt": "XRP/USDT$2.43▲ +5.47%"
+      },
+      {
+       "sel": "b",
+       "left": 798,
+       "right": 862,
+       "w": 63,
+       "txt": "XRP/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 870,
+       "right": 905,
+       "w": 35,
+       "txt": "$2.43"
+      },
+      {
+       "sel": "em.up",
+       "left": 913,
+       "right": 969,
+       "w": 56,
+       "txt": "▲ +5.47%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 1002,
+       "right": 1207,
+       "w": 205,
+       "txt": "SOL/USDT$188.47▼ -4.04%"
+      },
+      {
+       "sel": "b",
+       "left": 1013,
+       "right": 1076,
+       "w": 63,
+       "txt": "SOL/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 1084,
+       "right": 1134,
+       "w": 51,
+       "txt": "$188.47"
+      },
+      {
+       "sel": "em.down",
+       "left": 1142,
+       "right": 1196,
+       "w": 54,
+       "txt": "▼ -4.04%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 1229,
+       "right": 1444,
+       "w": 216,
+       "txt": "TRX/USDT$0.27131▲ +0.25%"
+      },
+      {
+       "sel": "b",
+       "left": 1240,
+       "right": 1303,
+       "w": 63,
+       "txt": "TRX/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 1311,
+       "right": 1370,
+       "w": 58,
+       "txt": "$0.27131"
+      },
+      {
+       "sel": "em.up",
+       "left": 1378,
+       "right": 1433,
+       "w": 56,
+       "txt": "▲ +0.25%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 1466,
+       "right": 1668,
+       "w": 202,
+       "txt": "BCH/USDT$512.2▲ +3.09%"
+      },
+      {
+       "sel": "b",
+       "left": 1477,
+       "right": 1543,
+       "w": 65,
+       "txt": "BCH/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 1551,
+       "right": 1593,
+       "w": 43,
+       "txt": "$512.2"
+      },
+      {
+       "sel": "em.up",
+       "left": 1601,
+       "right": 1657,
+       "w": 56,
+       "txt": "▲ +3.09%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 1690,
+       "right": 1905,
+       "w": 215,
+       "txt": "ADA/USDT$0.58126▼ -0.61%"
+      },
+      {
+       "sel": "b",
+       "left": 1701,
+       "right": 1766,
+       "w": 65,
+       "txt": "ADA/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 1774,
+       "right": 1832,
+       "w": 58,
+       "txt": "$0.58126"
+      },
+      {
+       "sel": "em.down",
+       "left": 1840,
+       "right": 1894,
+       "w": 54,
+       "txt": "▼ -0.61%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 1927,
+       "right": 2117,
+       "w": 190,
+       "txt": "DOT/USDT$4.21▼ -0.61%"
+      },
+      {
+       "sel": "b",
+       "left": 1938,
+       "right": 2001,
+       "w": 63,
+       "txt": "DOT/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 2009,
+       "right": 2044,
+       "w": 35,
+       "txt": "$4.21"
+      },
+      {
+       "sel": "div.tick",
+       "left": 2139,
+       "right": 2343,
+       "w": 205,
+       "txt": "LTC/USDT$102.48▲ +1.10%"
+      },
+      {
+       "sel": "b",
+       "left": 2150,
+       "right": 2210,
+       "w": 60,
+       "txt": "LTC/USDT"
+      }
+     ]
+    },
+    "clipped": [
+     {
+      "sel": "span.nav-label",
+      "sw": 60,
+      "cw": 1,
+      "txt": "Overview"
+     },
+     {
+      "sel": "span.nav-label",
+      "sw": 80,
+      "cw": 1,
+      "txt": "Chart Studio"
+     },
+     {
+      "sel": "span.nav-label",
+      "sw": 110,
+      "cw": 1,
+      "txt": "Pattern Scanners"
+     },
+     {
+      "sel": "span.nav-label",
+      "sw": 69,
+      "cw": 1,
+      "txt": "Backtester"
+     },
+     {
+      "sel": "span.nav-label",
+      "sw": 78,
+      "cw": 1,
+      "txt": "Paper Trade"
+     },
+     {
+      "sel": "span.nav-label",
+      "sw": 53,
+      "cw": 1,
+      "txt": "Settings"
+     },
+     {
+      "sel": "span.nav-label",
+      "sw": 52,
+      "cw": 1,
+      "txt": "Sign out"
+     },
+     {
+      "sel": "section.panel",
+      "sw": 734,
+      "cw": 710,
+      "txt": "Market watch45 ASSETSAll 45RisingFalling"
+     }
+    ]
+   },
+   "chart": {
+    "activeView": "chart",
+    "pageTitle": "Chart Studio",
+    "subPage": "Chart workspace",
+    "horizontalOverflow": {
+     "scrollW": 820,
+     "clientW": 820,
+     "bodyScrollW": 820,
+     "wide": [
+      {
+       "sel": "div.tick",
+       "left": 732,
+       "right": 925,
+       "w": 192,
+       "txt": "XRP/USDT$2.43▲ +5.51%"
+      },
+      {
+       "sel": "span.price",
+       "left": 815,
+       "right": 850,
+       "w": 35,
+       "txt": "$2.43"
+      },
+      {
+       "sel": "em.up",
+       "left": 858,
+       "right": 914,
+       "w": 56,
+       "txt": "▲ +5.51%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 947,
+       "right": 1152,
+       "w": 205,
+       "txt": "SOL/USDT$188.43▼ -4.07%"
+      },
+      {
+       "sel": "b",
+       "left": 958,
+       "right": 1020,
+       "w": 63,
+       "txt": "SOL/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 1028,
+       "right": 1079,
+       "w": 51,
+       "txt": "$188.43"
+      },
+      {
+       "sel": "em.down",
+       "left": 1087,
+       "right": 1141,
+       "w": 54,
+       "txt": "▼ -4.07%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 1174,
+       "right": 1389,
+       "w": 216,
+       "txt": "TRX/USDT$0.27094▲ +0.11%"
+      },
+      {
+       "sel": "b",
+       "left": 1185,
+       "right": 1248,
+       "w": 63,
+       "txt": "TRX/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 1256,
+       "right": 1314,
+       "w": 58,
+       "txt": "$0.27094"
+      },
+      {
+       "sel": "em.up",
+       "left": 1322,
+       "right": 1378,
+       "w": 56,
+       "txt": "▲ +0.11%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 1411,
+       "right": 1621,
+       "w": 210,
+       "txt": "BCH/USDT$511.78▲ +3.01%"
+      },
+      {
+       "sel": "b",
+       "left": 1422,
+       "right": 1488,
+       "w": 65,
+       "txt": "BCH/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 1496,
+       "right": 1546,
+       "w": 51,
+       "txt": "$511.78"
+      },
+      {
+       "sel": "em.up",
+       "left": 1554,
+       "right": 1610,
+       "w": 56,
+       "txt": "▲ +3.01%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 1643,
+       "right": 1858,
+       "w": 215,
+       "txt": "ADA/USDT$0.58134▼ -0.60%"
+      },
+      {
+       "sel": "b",
+       "left": 1654,
+       "right": 1719,
+       "w": 65,
+       "txt": "ADA/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 1727,
+       "right": 1785,
+       "w": 58,
+       "txt": "$0.58134"
+      },
+      {
+       "sel": "em.down",
+       "left": 1793,
+       "right": 1847,
+       "w": 54,
+       "txt": "▼ -0.60%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 1880,
+       "right": 2069,
+       "w": 190,
+       "txt": "DOT/USDT$4.22▼ -0.52%"
+      },
+      {
+       "sel": "b",
+       "left": 1891,
+       "right": 1954,
+       "w": 63,
+       "txt": "DOT/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 1962,
+       "right": 1997,
+       "w": 35,
+       "txt": "$4.22"
+      },
+      {
+       "sel": "em.down",
+       "left": 2005,
+       "right": 2058,
+       "w": 54,
+       "txt": "▼ -0.52%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 2091,
+       "right": 2296,
+       "w": 205,
+       "txt": "LTC/USDT$102.59▲ +1.21%"
+      },
+      {
+       "sel": "b",
+       "left": 2102,
+       "right": 2162,
+       "w": 60,
+       "txt": "LTC/USDT"
+      }
+     ]
+    },
+    "clipped": [
+     {
+      "sel": "span.nav-label",
+      "sw": 60,
+      "cw": 1,
+      "txt": "Overview"
+     },
+     {
+      "sel": "span.nav-label",
+      "sw": 80,
+      "cw": 1,
+      "txt": "Chart Studio"
+     },
+     {
+      "sel": "span.nav-label",
+      "sw": 110,
+      "cw": 1,
+      "txt": "Pattern Scanners"
+     },
+     {
+      "sel": "span.nav-label",
+      "sw": 69,
+      "cw": 1,
+      "txt": "Backtester"
+     },
+     {
+      "sel": "span.nav-label",
+      "sw": 78,
+      "cw": 1,
+      "txt": "Paper Trade"
+     },
+     {
+      "sel": "span.nav-label",
+      "sw": 53,
+      "cw": 1,
+      "txt": "Settings"
+     },
+     {
+      "sel": "span.nav-label",
+      "sw": 52,
+      "cw": 1,
+      "txt": "Sign out"
+     },
+     {
+      "sel": "section.panel",
+      "sw": 734,
+      "cw": 710,
+      "txt": "Market watch45 ASSETSAll 45RisingFalling"
+     },
+     {
+      "sel": "section.panel",
+      "sw": 1186,
+      "cw": 710,
+      "txt": "Large tradesEXECUTED · PUBLICAlready hap"
+     },
+     {
+      "sel": "span#large-trade-announcer.sr-only",
+      "sw": 301,
+      "cw": 1,
+      "txt": "Large trade executed: SELL THETA, $387,3"
+     }
+    ]
+   },
+   "scanners": {
+    "activeView": "scanners",
+    "pageTitle": "Pattern Scanners",
+    "subPage": "Historical setups",
+    "horizontalOverflow": {
+     "scrollW": 820,
+     "clientW": 820,
+     "bodyScrollW": 820,
+     "wide": [
+      {
+       "sel": "div.tick",
+       "left": 791,
+       "right": 983,
+       "w": 192,
+       "txt": "XRP/USDT$2.43▲ +5.54%"
+      },
+      {
+       "sel": "b",
+       "left": 802,
+       "right": 865,
+       "w": 63,
+       "txt": "XRP/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 873,
+       "right": 908,
+       "w": 35,
+       "txt": "$2.43"
+      },
+      {
+       "sel": "em.up",
+       "left": 916,
+       "right": 972,
+       "w": 56,
+       "txt": "▲ +5.54%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 1005,
+       "right": 1203,
+       "w": 197,
+       "txt": "SOL/USDT$188.4▼ -4.08%"
+      },
+      {
+       "sel": "b",
+       "left": 1016,
+       "right": 1079,
+       "w": 63,
+       "txt": "SOL/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 1087,
+       "right": 1130,
+       "w": 43,
+       "txt": "$188.4"
+      },
+      {
+       "sel": "em.down",
+       "left": 1138,
+       "right": 1192,
+       "w": 54,
+       "txt": "▼ -4.08%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 1225,
+       "right": 1440,
+       "w": 216,
+       "txt": "TRX/USDT$0.27084▲ +0.08%"
+      },
+      {
+       "sel": "b",
+       "left": 1236,
+       "right": 1299,
+       "w": 63,
+       "txt": "TRX/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 1307,
+       "right": 1365,
+       "w": 58,
+       "txt": "$0.27084"
+      },
+      {
+       "sel": "em.up",
+       "left": 1373,
+       "right": 1429,
+       "w": 56,
+       "txt": "▲ +0.08%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 1462,
+       "right": 1672,
+       "w": 210,
+       "txt": "BCH/USDT$512.33▲ +3.12%"
+      },
+      {
+       "sel": "b",
+       "left": 1473,
+       "right": 1538,
+       "w": 65,
+       "txt": "BCH/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 1546,
+       "right": 1597,
+       "w": 51,
+       "txt": "$512.33"
+      },
+      {
+       "sel": "em.up",
+       "left": 1605,
+       "right": 1661,
+       "w": 56,
+       "txt": "▲ +3.12%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 1694,
+       "right": 1901,
+       "w": 207,
+       "txt": "ADA/USDT$0.5816▼ -0.55%"
+      },
+      {
+       "sel": "b",
+       "left": 1705,
+       "right": 1770,
+       "w": 65,
+       "txt": "ADA/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 1778,
+       "right": 1828,
+       "w": 51,
+       "txt": "$0.5816"
+      },
+      {
+       "sel": "em.down",
+       "left": 1836,
+       "right": 1890,
+       "w": 54,
+       "txt": "▼ -0.55%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 1923,
+       "right": 2112,
+       "w": 190,
+       "txt": "DOT/USDT$4.22▼ -0.45%"
+      },
+      {
+       "sel": "b",
+       "left": 1934,
+       "right": 1997,
+       "w": 63,
+       "txt": "DOT/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 2005,
+       "right": 2040,
+       "w": 35,
+       "txt": "$4.22"
+      },
+      {
+       "sel": "em.down",
+       "left": 2048,
+       "right": 2101,
+       "w": 54,
+       "txt": "▼ -0.45%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 2134,
+       "right": 2331,
+       "w": 197,
+       "txt": "LTC/USDT$102.7▲ +1.31%"
+      }
+     ]
+    },
+    "clipped": [
+     {
+      "sel": "span.nav-label",
+      "sw": 60,
+      "cw": 1,
+      "txt": "Overview"
+     },
+     {
+      "sel": "span.nav-label",
+      "sw": 80,
+      "cw": 1,
+      "txt": "Chart Studio"
+     },
+     {
+      "sel": "span.nav-label",
+      "sw": 110,
+      "cw": 1,
+      "txt": "Pattern Scanners"
+     },
+     {
+      "sel": "span.nav-label",
+      "sw": 69,
+      "cw": 1,
+      "txt": "Backtester"
+     },
+     {
+      "sel": "span.nav-label",
+      "sw": 78,
+      "cw": 1,
+      "txt": "Paper Trade"
+     },
+     {
+      "sel": "span.nav-label",
+      "sw": 53,
+      "cw": 1,
+      "txt": "Settings"
+     },
+     {
+      "sel": "span.nav-label",
+      "sw": 52,
+      "cw": 1,
+      "txt": "Sign out"
+     }
+    ]
+   },
+   "backtester": {
+    "activeView": "backtester",
+    "pageTitle": "Backtester",
+    "subPage": "Strategy research",
+    "horizontalOverflow": {
+     "scrollW": 820,
+     "clientW": 820,
+     "bodyScrollW": 820,
+     "wide": [
+      {
+       "sel": "div.tick",
+       "left": 715,
+       "right": 907,
+       "w": 192,
+       "txt": "XRP/USDT$2.43▲ +5.53%"
+      },
+      {
+       "sel": "span.price",
+       "left": 797,
+       "right": 832,
+       "w": 35,
+       "txt": "$2.43"
+      },
+      {
+       "sel": "em.up",
+       "left": 840,
+       "right": 896,
+       "w": 56,
+       "txt": "▲ +5.53%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 929,
+       "right": 1134,
+       "w": 205,
+       "txt": "SOL/USDT$188.43▼ -4.07%"
+      },
+      {
+       "sel": "b",
+       "left": 940,
+       "right": 1003,
+       "w": 63,
+       "txt": "SOL/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 1011,
+       "right": 1061,
+       "w": 51,
+       "txt": "$188.43"
+      },
+      {
+       "sel": "em.down",
+       "left": 1069,
+       "right": 1123,
+       "w": 54,
+       "txt": "▼ -4.07%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 1156,
+       "right": 1372,
+       "w": 216,
+       "txt": "TRX/USDT$0.27081▲ +0.07%"
+      },
+      {
+       "sel": "b",
+       "left": 1167,
+       "right": 1230,
+       "w": 63,
+       "txt": "TRX/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 1238,
+       "right": 1297,
+       "w": 58,
+       "txt": "$0.27081"
+      },
+      {
+       "sel": "em.up",
+       "left": 1305,
+       "right": 1361,
+       "w": 56,
+       "txt": "▲ +0.07%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 1394,
+       "right": 1603,
+       "w": 210,
+       "txt": "BCH/USDT$512.37▲ +3.12%"
+      },
+      {
+       "sel": "b",
+       "left": 1405,
+       "right": 1470,
+       "w": 65,
+       "txt": "BCH/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 1478,
+       "right": 1528,
+       "w": 51,
+       "txt": "$512.37"
+      },
+      {
+       "sel": "em.up",
+       "left": 1536,
+       "right": 1592,
+       "w": 56,
+       "txt": "▲ +3.12%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 1625,
+       "right": 1840,
+       "w": 215,
+       "txt": "ADA/USDT$0.58219▼ -0.45%"
+      },
+      {
+       "sel": "b",
+       "left": 1636,
+       "right": 1701,
+       "w": 65,
+       "txt": "ADA/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 1709,
+       "right": 1768,
+       "w": 58,
+       "txt": "$0.58219"
+      },
+      {
+       "sel": "em.down",
+       "left": 1776,
+       "right": 1829,
+       "w": 54,
+       "txt": "▼ -0.45%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 1862,
+       "right": 2052,
+       "w": 190,
+       "txt": "DOT/USDT$4.21▼ -0.57%"
+      },
+      {
+       "sel": "b",
+       "left": 1873,
+       "right": 1936,
+       "w": 63,
+       "txt": "DOT/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 1944,
+       "right": 1979,
+       "w": 35,
+       "txt": "$4.21"
+      },
+      {
+       "sel": "em.down",
+       "left": 1987,
+       "right": 2041,
+       "w": 54,
+       "txt": "▼ -0.57%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 2074,
+       "right": 2278,
+       "w": 205,
+       "txt": "LTC/USDT$102.73▲ +1.34%"
+      },
+      {
+       "sel": "b",
+       "left": 2085,
+       "right": 2145,
+       "w": 60,
+       "txt": "LTC/USDT"
+      }
+     ]
+    },
+    "clipped": [
+     {
+      "sel": "span.nav-label",
+      "sw": 60,
+      "cw": 1,
+      "txt": "Overview"
+     },
+     {
+      "sel": "span.nav-label",
+      "sw": 80,
+      "cw": 1,
+      "txt": "Chart Studio"
+     },
+     {
+      "sel": "span.nav-label",
+      "sw": 110,
+      "cw": 1,
+      "txt": "Pattern Scanners"
+     },
+     {
+      "sel": "span.nav-label",
+      "sw": 69,
+      "cw": 1,
+      "txt": "Backtester"
+     },
+     {
+      "sel": "span.nav-label",
+      "sw": 78,
+      "cw": 1,
+      "txt": "Paper Trade"
+     },
+     {
+      "sel": "span.nav-label",
+      "sw": 53,
+      "cw": 1,
+      "txt": "Settings"
+     },
+     {
+      "sel": "span.nav-label",
+      "sw": 52,
+      "cw": 1,
+      "txt": "Sign out"
+     }
+    ]
+   },
+   "paper": {
+    "activeView": "paper",
+    "pageTitle": "Paper Trade",
+    "subPage": "Simulation desk",
+    "horizontalOverflow": {
+     "scrollW": 820,
+     "clientW": 820,
+     "bodyScrollW": 820,
+     "wide": [
+      {
+       "sel": "div.tick",
+       "left": 736,
+       "right": 928,
+       "w": 192,
+       "txt": "XRP/USDT$2.43▲ +5.55%"
+      },
+      {
+       "sel": "span.price",
+       "left": 818,
+       "right": 853,
+       "w": 35,
+       "txt": "$2.43"
+      },
+      {
+       "sel": "em.up",
+       "left": 861,
+       "right": 917,
+       "w": 56,
+       "txt": "▲ +5.55%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 950,
+       "right": 1155,
+       "w": 205,
+       "txt": "SOL/USDT$188.53▼ -4.01%"
+      },
+      {
+       "sel": "b",
+       "left": 961,
+       "right": 1024,
+       "w": 63,
+       "txt": "SOL/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 1032,
+       "right": 1083,
+       "w": 51,
+       "txt": "$188.53"
+      },
+      {
+       "sel": "em.down",
+       "left": 1091,
+       "right": 1144,
+       "w": 54,
+       "txt": "▼ -4.01%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 1177,
+       "right": 1385,
+       "w": 208,
+       "txt": "TRX/USDT$0.2709▲ +0.10%"
+      },
+      {
+       "sel": "b",
+       "left": 1188,
+       "right": 1252,
+       "w": 63,
+       "txt": "TRX/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 1260,
+       "right": 1310,
+       "w": 51,
+       "txt": "$0.2709"
+      },
+      {
+       "sel": "em.up",
+       "left": 1318,
+       "right": 1374,
+       "w": 56,
+       "txt": "▲ +0.10%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 1407,
+       "right": 1617,
+       "w": 210,
+       "txt": "BCH/USDT$512.17▲ +3.09%"
+      },
+      {
+       "sel": "b",
+       "left": 1418,
+       "right": 1483,
+       "w": 65,
+       "txt": "BCH/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 1491,
+       "right": 1542,
+       "w": 51,
+       "txt": "$512.17"
+      },
+      {
+       "sel": "em.up",
+       "left": 1550,
+       "right": 1606,
+       "w": 56,
+       "txt": "▲ +3.09%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 1639,
+       "right": 1854,
+       "w": 215,
+       "txt": "ADA/USDT$0.58188▼ -0.50%"
+      },
+      {
+       "sel": "b",
+       "left": 1650,
+       "right": 1715,
+       "w": 65,
+       "txt": "ADA/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 1723,
+       "right": 1781,
+       "w": 58,
+       "txt": "$0.58188"
+      },
+      {
+       "sel": "em.down",
+       "left": 1789,
+       "right": 1843,
+       "w": 54,
+       "txt": "▼ -0.50%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 1876,
+       "right": 2065,
+       "w": 190,
+       "txt": "DOT/USDT$4.21▼ -0.57%"
+      },
+      {
+       "sel": "b",
+       "left": 1887,
+       "right": 1950,
+       "w": 63,
+       "txt": "DOT/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 1958,
+       "right": 1993,
+       "w": 35,
+       "txt": "$4.21"
+      },
+      {
+       "sel": "em.down",
+       "left": 2001,
+       "right": 2054,
+       "w": 54,
+       "txt": "▼ -0.57%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 2087,
+       "right": 2292,
+       "w": 205,
+       "txt": "LTC/USDT$102.71▲ +1.32%"
+      },
+      {
+       "sel": "b",
+       "left": 2098,
+       "right": 2158,
+       "w": 60,
+       "txt": "LTC/USDT"
+      }
+     ]
+    },
+    "clipped": [
+     {
+      "sel": "span.nav-label",
+      "sw": 60,
+      "cw": 1,
+      "txt": "Overview"
+     },
+     {
+      "sel": "span.nav-label",
+      "sw": 80,
+      "cw": 1,
+      "txt": "Chart Studio"
+     },
+     {
+      "sel": "span.nav-label",
+      "sw": 110,
+      "cw": 1,
+      "txt": "Pattern Scanners"
+     },
+     {
+      "sel": "span.nav-label",
+      "sw": 69,
+      "cw": 1,
+      "txt": "Backtester"
+     },
+     {
+      "sel": "span.nav-label",
+      "sw": 78,
+      "cw": 1,
+      "txt": "Paper Trade"
+     },
+     {
+      "sel": "span.nav-label",
+      "sw": 53,
+      "cw": 1,
+      "txt": "Settings"
+     },
+     {
+      "sel": "span.nav-label",
+      "sw": 52,
+      "cw": 1,
+      "txt": "Sign out"
+     }
+    ]
+   },
+   "settings": {
+    "activeView": "settings",
+    "pageTitle": "Settings",
+    "subPage": "Preferences",
+    "horizontalOverflow": {
+     "scrollW": 820,
+     "clientW": 820,
+     "bodyScrollW": 820,
+     "wide": [
+      {
+       "sel": "div.tick",
+       "left": 687,
+       "right": 879,
+       "w": 192,
+       "txt": "XRP/USDT$2.43▲ +5.57%"
+      },
+      {
+       "sel": "em.up",
+       "left": 812,
+       "right": 868,
+       "w": 56,
+       "txt": "▲ +5.57%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 901,
+       "right": 1106,
+       "w": 205,
+       "txt": "SOL/USDT$188.45▼ -4.05%"
+      },
+      {
+       "sel": "b",
+       "left": 912,
+       "right": 975,
+       "w": 63,
+       "txt": "SOL/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 983,
+       "right": 1033,
+       "w": 51,
+       "txt": "$188.45"
+      },
+      {
+       "sel": "em.down",
+       "left": 1041,
+       "right": 1095,
+       "w": 54,
+       "txt": "▼ -4.05%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 1128,
+       "right": 1344,
+       "w": 216,
+       "txt": "TRX/USDT$0.27095▲ +0.12%"
+      },
+      {
+       "sel": "b",
+       "left": 1139,
+       "right": 1202,
+       "w": 63,
+       "txt": "TRX/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 1210,
+       "right": 1269,
+       "w": 58,
+       "txt": "$0.27095"
+      },
+      {
+       "sel": "em.up",
+       "left": 1277,
+       "right": 1333,
+       "w": 56,
+       "txt": "▲ +0.12%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 1366,
+       "right": 1575,
+       "w": 210,
+       "txt": "BCH/USDT$512.05▲ +3.06%"
+      },
+      {
+       "sel": "b",
+       "left": 1377,
+       "right": 1442,
+       "w": 65,
+       "txt": "BCH/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 1450,
+       "right": 1500,
+       "w": 51,
+       "txt": "$512.05"
+      },
+      {
+       "sel": "em.up",
+       "left": 1508,
+       "right": 1564,
+       "w": 56,
+       "txt": "▲ +3.06%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 1597,
+       "right": 1812,
+       "w": 215,
+       "txt": "ADA/USDT$0.58213▼ -0.46%"
+      },
+      {
+       "sel": "b",
+       "left": 1608,
+       "right": 1673,
+       "w": 65,
+       "txt": "ADA/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 1681,
+       "right": 1739,
+       "w": 58,
+       "txt": "$0.58213"
+      },
+      {
+       "sel": "em.down",
+       "left": 1747,
+       "right": 1801,
+       "w": 54,
+       "txt": "▼ -0.46%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 1834,
+       "right": 2024,
+       "w": 190,
+       "txt": "DOT/USDT$4.21▼ -0.59%"
+      },
+      {
+       "sel": "b",
+       "left": 1845,
+       "right": 1908,
+       "w": 63,
+       "txt": "DOT/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 1916,
+       "right": 1951,
+       "w": 35,
+       "txt": "$4.21"
+      },
+      {
+       "sel": "em.down",
+       "left": 1959,
+       "right": 2013,
+       "w": 54,
+       "txt": "▼ -0.59%"
+      },
+      {
+       "sel": "div.tick",
+       "left": 2046,
+       "right": 2250,
+       "w": 205,
+       "txt": "LTC/USDT$102.69▲ +1.30%"
+      },
+      {
+       "sel": "b",
+       "left": 2057,
+       "right": 2117,
+       "w": 60,
+       "txt": "LTC/USDT"
+      },
+      {
+       "sel": "span.price",
+       "left": 2125,
+       "right": 2175,
+       "w": 51,
+       "txt": "$102.69"
+      }
+     ]
+    },
+    "clipped": [
+     {
+      "sel": "span.nav-label",
+      "sw": 60,
+      "cw": 1,
+      "txt": "Overview"
+     },
+     {
+      "sel": "span.nav-label",
+      "sw": 80,
+      "cw": 1,
+      "txt": "Chart Studio"
+     },
+     {
+      "sel": "span.nav-label",
+      "sw": 110,
+      "cw": 1,
+      "txt": "Pattern Scanners"
+     },
+     {
+      "sel": "span.nav-label",
+      "sw": 69,
+      "cw": 1,
+      "txt": "Backtester"
+     },
+     {
+      "sel": "span.nav-label",
+      "sw": 78,
+      "cw": 1,
+      "txt": "Paper Trade"
+     },
+     {
+      "sel": "span.nav-label",
+      "sw": 53,
+      "cw": 1,
+      "txt": "Settings"
+     },
+     {
+      "sel": "span.nav-label",
+      "sw": 52,
+      "cw": 1,
+      "txt": "Sign out"
+     }
+    ]
+   }
+  }
+ },
+ "mobile": {
+  "errors": [],
+  "views": {
+   "overview": {
+    "activeView": "overview",
+    "pageTitle": "Market Overview",
+    "subPage": "Spot overview",
+    "horizontalOverflow": {
+     "scrollW": 390,
+     "clientW": 390,
+     "bodyScrollW": 390,
+     "wide": []
+    },
+    "clipped": [
+     {
+      "sel": "section.panel",
+      "sw": 388,
+      "cw": 364,
+      "txt": "Market watch45 ASSETSAll 45RisingFalling"
+     }
+    ]
+   },
+   "chart": {
+    "activeView": "chart",
+    "pageTitle": "Chart Studio",
+    "subPage": "Chart workspace",
+    "horizontalOverflow": {
+     "scrollW": 390,
+     "clientW": 390,
+     "bodyScrollW": 390,
+     "wide": [
+      {
+       "sel": "div#large-trades-strip.large-trades-strip",
+       "left": -545,
+       "right": 935,
+       "w": 1480,
+       "txt": "EGLDEGLDBUY$2,538,449.18just nowNEONEOBUY$1,1"
+      },
+      {
+       "sel": "article.large-trade-card.buy.highlight",
+       "left": -539,
+       "right": -379,
+       "w": 160,
+       "txt": "EGLDEGLDBUY$2,538,449.18just now"
+      },
+      {
+       "sel": "div.large-trade-card-asset",
+       "left": -527,
+       "right": -454,
+       "w": 73,
+       "txt": "EGLDEGLD"
+      },
+      {
+       "sel": "span.coin-icon.egld",
+       "left": -527,
+       "right": -504,
+       "w": 23,
+       "txt": "EGLD"
+      },
+      {
+       "sel": "svg",
+       "left": -527,
+       "right": -504,
+       "w": 23,
+       "txt": "EGLD"
+      },
+      {
+       "sel": "circle",
+       "left": -526,
+       "right": -505,
+       "w": 22,
+       "txt": ""
+      },
+      {
+       "sel": "text",
+       "left": -522,
+       "right": -508,
+       "w": 14,
+       "txt": "EGLD"
+      },
+      {
+       "sel": "span",
+       "left": -498,
+       "right": -468,
+       "w": 30,
+       "txt": "EGLD"
+      },
+      {
+       "sel": "strong.large-trade-card-side.buy",
+       "left": -413,
+       "right": -388,
+       "w": 25,
+       "txt": "BUY"
+      },
+      {
+       "sel": "b.large-trade-card-value",
+       "left": -527,
+       "right": -454,
+       "w": 73,
+       "txt": "$2,538,449.18"
+      },
+      {
+       "sel": "span.large-trade-card-age",
+       "left": -446,
+       "right": -388,
+       "w": 58,
+       "txt": "just now"
+      },
+      {
+       "sel": "article.large-trade-card.buy.highlight",
+       "left": -373,
+       "right": -213,
+       "w": 160,
+       "txt": "NEONEOBUY$1,109,655.53just now"
+      },
+      {
+       "sel": "div.large-trade-card-asset",
+       "left": -361,
+       "right": -288,
+       "w": 73,
+       "txt": "NEONEO"
+      },
+      {
+       "sel": "span.coin-icon.neo",
+       "left": -361,
+       "right": -338,
+       "w": 23,
+       "txt": "NEO"
+      },
+      {
+       "sel": "svg",
+       "left": -361,
+       "right": -338,
+       "w": 23,
+       "txt": "NEO"
+      },
+      {
+       "sel": "text",
+       "left": -356,
+       "right": -343,
+       "w": 13,
+       "txt": "NEO"
+      },
+      {
+       "sel": "span",
+       "left": -332,
+       "right": -308,
+       "w": 24,
+       "txt": "NEO"
+      },
+      {
+       "sel": "b.large-trade-card-value",
+       "left": -361,
+       "right": -288,
+       "w": 73,
+       "txt": "$1,109,655.53"
+      },
+      {
+       "sel": "article.large-trade-card.buy.highlight",
+       "left": -207,
+       "right": -47,
+       "w": 160,
+       "txt": "TAOTAOBUY$254,094,848.78just now"
+      },
+      {
+       "sel": "div.large-trade-card-asset",
+       "left": -195,
+       "right": -122,
+       "w": 73,
+       "txt": "TAOTAO"
+      },
+      {
+       "sel": "span.coin-icon.tao",
+       "left": -195,
+       "right": -172,
+       "w": 23,
+       "txt": "TAO"
+      },
+      {
+       "sel": "svg",
+       "left": -195,
+       "right": -172,
+       "w": 23,
+       "txt": "TAO"
+      },
+      {
+       "sel": "text",
+       "left": -190,
+       "right": -177,
+       "w": 13,
+       "txt": "TAO"
+      },
+      {
+       "sel": "span",
+       "left": -166,
+       "right": -144,
+       "w": 22,
+       "txt": "TAO"
+      },
+      {
+       "sel": "b.large-trade-card-value",
+       "left": -195,
+       "right": -122,
+       "w": 73,
+       "txt": "$254,094,848.78"
+      }
+     ]
+    },
+    "clipped": [
+     {
+      "sel": "section.panel",
+      "sw": 388,
+      "cw": 364,
+      "txt": "Market watch45 ASSETSAll 45RisingFalling"
+     },
+     {
+      "sel": "section.panel",
+      "sw": 922,
+      "cw": 364,
+      "txt": "Large tradesEXECUTED · PUBLICAlready hap"
+     },
+     {
+      "sel": "span#large-trade-announcer.sr-only",
+      "sw": 310,
+      "cw": 1,
+      "txt": "Large trade executed: BUY EGLD, $2,538,4"
+     }
+    ]
+   },
+   "scanners": {
+    "activeView": "scanners",
+    "pageTitle": "Pattern Scanners",
+    "subPage": "Historical setups",
+    "horizontalOverflow": {
+     "scrollW": 390,
+     "clientW": 390,
+     "bodyScrollW": 390,
+     "wide": []
+    },
+    "clipped": []
+   },
+   "backtester": {
+    "activeView": "backtester",
+    "pageTitle": "Backtester",
+    "subPage": "Strategy research",
+    "horizontalOverflow": {
+     "scrollW": 390,
+     "clientW": 390,
+     "bodyScrollW": 390,
+     "wide": []
+    },
+    "clipped": []
+   },
+   "paper": {
+    "activeView": "paper",
+    "pageTitle": "Paper Trade",
+    "subPage": "Simulation desk",
+    "horizontalOverflow": {
+     "scrollW": 390,
+     "clientW": 390,
+     "bodyScrollW": 390,
+     "wide": []
+    },
+    "clipped": []
+   },
+   "settings": {
+    "activeView": "settings",
+    "pageTitle": "Settings",
+    "subPage": "Preferences",
+    "horizontalOverflow": {
+     "scrollW": 390,
+     "clientW": 390,
+     "bodyScrollW": 390,
+     "wide": []
+    },
+    "clipped": []
+   }
+  }
+ },
+ "mobilesm": {
+  "errors": [],
+  "views": {
+   "overview": {
+    "activeView": "overview",
+    "pageTitle": "Market Overview",
+    "subPage": "Spot overview",
+    "horizontalOverflow": {
+     "scrollW": 360,
+     "clientW": 360,
+     "bodyScrollW": 360,
+     "wide": []
+    },
+    "clipped": [
+     {
+      "sel": "span#card-top-gainer-pct.badge-up",
+      "sw": 137,
+      "cw": 126,
+      "txt": "+7.34% · $30.68"
+     },
+     {
+      "sel": "span#card-volume-leader-vol.badge-flat",
+      "sw": 137,
+      "cw": 126,
+      "txt": "$400.00M volume"
+     },
+     {
+      "sel": "section.panel",
+      "sw": 358,
+      "cw": 334,
+      "txt": "Market watch45 ASSETSAll 45RisingFalling"
+     },
+     {
+      "sel": "small",
+      "sw": 86,
+      "cw": 81,
+      "txt": "Δ $-76.51875"
+     }
+    ]
+   },
+   "chart": {
+    "activeView": "chart",
+    "pageTitle": "Chart Studio",
+    "subPage": "Chart workspace",
+    "horizontalOverflow": {
+     "scrollW": 360,
+     "clientW": 360,
+     "bodyScrollW": 360,
+     "wide": [
+      {
+       "sel": "div#large-trades-strip.large-trades-strip",
+       "left": -560,
+       "right": 920,
+       "w": 1480,
+       "txt": "TWTTWTBUY$330,437.22just nowRENDRENDERSELL$94"
+      },
+      {
+       "sel": "article.large-trade-card.buy.arrive",
+       "left": -554,
+       "right": -404,
+       "w": 150,
+       "txt": "TWTTWTBUY$330,437.22just now"
+      },
+      {
+       "sel": "div.large-trade-card-asset",
+       "left": -543,
+       "right": -479,
+       "w": 64,
+       "txt": "TWTTWT"
+      },
+      {
+       "sel": "span.coin-icon.twt",
+       "left": -543,
+       "right": -520,
+       "w": 23,
+       "txt": "TWT"
+      },
+      {
+       "sel": "svg",
+       "left": -543,
+       "right": -520,
+       "w": 23,
+       "txt": "TWT"
+      },
+      {
+       "sel": "circle",
+       "left": -542,
+       "right": -521,
+       "w": 22,
+       "txt": ""
+      },
+      {
+       "sel": "text",
+       "left": -538,
+       "right": -525,
+       "w": 13,
+       "txt": "TWT"
+      },
+      {
+       "sel": "span",
+       "left": -514,
+       "right": -489,
+       "w": 25,
+       "txt": "TWT"
+      },
+      {
+       "sel": "strong.large-trade-card-side.buy",
+       "left": -438,
+       "right": -413,
+       "w": 25,
+       "txt": "BUY"
+      },
+      {
+       "sel": "b.large-trade-card-value",
+       "left": -543,
+       "right": -479,
+       "w": 64,
+       "txt": "$330,437.22"
+      },
+      {
+       "sel": "span.large-trade-card-age",
+       "left": -471,
+       "right": -413,
+       "w": 58,
+       "txt": "just now"
+      },
+      {
+       "sel": "article.large-trade-card.sell.highlight",
+       "left": -398,
+       "right": -238,
+       "w": 160,
+       "txt": "RENDRENDERSELL$941,106.39just now"
+      },
+      {
+       "sel": "div.large-trade-card-asset",
+       "left": -386,
+       "right": -313,
+       "w": 73,
+       "txt": "RENDRENDER"
+      },
+      {
+       "sel": "span.coin-icon.render",
+       "left": -386,
+       "right": -363,
+       "w": 23,
+       "txt": "REND"
+      },
+      {
+       "sel": "svg",
+       "left": -386,
+       "right": -363,
+       "w": 23,
+       "txt": "REND"
+      },
+      {
+       "sel": "text",
+       "left": -381,
+       "right": -367,
+       "w": 14,
+       "txt": "REND"
+      },
+      {
+       "sel": "span",
+       "left": -357,
+       "right": -313,
+       "w": 44,
+       "txt": "RENDER"
+      },
+      {
+       "sel": "strong.large-trade-card-side.sell",
+       "left": -276,
+       "right": -247,
+       "w": 29,
+       "txt": "SELL"
+      },
+      {
+       "sel": "b.large-trade-card-value",
+       "left": -386,
+       "right": -313,
+       "w": 73,
+       "txt": "$941,106.39"
+      },
+      {
+       "sel": "article.large-trade-card.sell.highlight",
+       "left": -232,
+       "right": -72,
+       "w": 160,
+       "txt": "FILFILSELL$1,027,115.76just now"
+      },
+      {
+       "sel": "div.large-trade-card-asset",
+       "left": -220,
+       "right": -147,
+       "w": 73,
+       "txt": "FILFIL"
+      },
+      {
+       "sel": "span.coin-icon.fil",
+       "left": -220,
+       "right": -197,
+       "w": 23,
+       "txt": "FIL"
+      },
+      {
+       "sel": "svg",
+       "left": -220,
+       "right": -197,
+       "w": 23,
+       "txt": "FIL"
+      },
+      {
+       "sel": "text",
+       "left": -215,
+       "right": -201,
+       "w": 14,
+       "txt": "FIL"
+      },
+      {
+       "sel": "span",
+       "left": -191,
+       "right": -173,
+       "w": 18,
+       "txt": "FIL"
+      }
+     ]
+    },
+    "clipped": [
+     {
+      "sel": "section.panel",
+      "sw": 358,
+      "cw": 334,
+      "txt": "Market watch45 ASSETSAll 45RisingFalling"
+     },
+     {
+      "sel": "small",
+      "sw": 86,
+      "cw": 81,
+      "txt": "Δ $-76.51875"
+     },
+     {
+      "sel": "section.panel",
+      "sw": 907,
+      "cw": 334,
+      "txt": "Large tradesEXECUTED · PUBLICAlready hap"
+     },
+     {
+      "sel": "span",
+      "sw": 47,
+      "cw": 44,
+      "txt": "RENDER"
+     },
+     {
+      "sel": "span#large-trade-announcer.sr-only",
+      "sw": 292,
+      "cw": 1,
+      "txt": "Large trade executed: BUY TWT, $330,437."
+     }
+    ]
+   },
+   "scanners": {
+    "activeView": "scanners",
+    "pageTitle": "Pattern Scanners",
+    "subPage": "Historical setups",
+    "horizontalOverflow": {
+     "scrollW": 360,
+     "clientW": 360,
+     "bodyScrollW": 360,
+     "wide": []
+    },
+    "clipped": []
+   },
+   "backtester": {
+    "activeView": "backtester",
+    "pageTitle": "Backtester",
+    "subPage": "Strategy research",
+    "horizontalOverflow": {
+     "scrollW": 360,
+     "clientW": 360,
+     "bodyScrollW": 360,
+     "wide": []
+    },
+    "clipped": []
+   },
+   "paper": {
+    "activeView": "paper",
+    "pageTitle": "Paper Trade",
+    "subPage": "Simulation desk",
+    "horizontalOverflow": {
+     "scrollW": 360,
+     "clientW": 360,
+     "bodyScrollW": 360,
+     "wide": []
+    },
+    "clipped": []
+   },
+   "settings": {
+    "activeView": "settings",
+    "pageTitle": "Settings",
+    "subPage": "Preferences",
+    "horizontalOverflow": {
+     "scrollW": 360,
+     "clientW": 360,
+     "bodyScrollW": 360,
+     "wide": []
+    },
+    "clipped": []
+   }
+  }
+ }
+}
