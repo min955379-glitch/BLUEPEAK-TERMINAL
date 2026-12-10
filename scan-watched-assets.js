@@ -3,6 +3,9 @@
   'use strict';
   const MIRRORS=['https://data-api.binance.vision','https://api1.binance.com','https://api2.binance.com','https://api3.binance.com'];
   const KLINE='/api/v3/klines',TICKER='/api/v3/ticker/24hr',HOUR=3600000,DAY=86400000,CACHE_TTL=180000;
+  /* Key-free public fallbacks (see market-fallbacks.js) used when Binance is unreachable or lagging. */
+  const fallbacks=()=>(typeof self!=='undefined'&&self.BPMarketFallbacks)||(typeof globalThis!=='undefined'&&globalThis.BPMarketFallbacks)||null;
+  const sourceStatus={primary:'binance',lastSource:'binance',lastFallbackAt:null,fallbacks:0};
   const memoryCache=new Map(),inflight=new Map();let mirrorCursor=0;
   const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   function storage(kind){try{return globalThis[kind]}catch{return null}}
@@ -14,11 +17,52 @@
     for(const host of ordered){const controller=new AbortController();let timer;try{const request=(async()=>{const response=await fetchImpl(host+path,{headers:{accept:'application/json'},signal:controller.signal});if(!response.ok)throw new Error(`Binance request failed (${response.status}) at ${host}`);return response.json()})();const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>{controller.abort();reject(new Error(`Binance request timed out after ${timeoutMs}ms at ${host}`))},timeoutMs)});return await Promise.race([request,timeout])}catch(error){lastError=error}finally{clearTimeout(timer)}}throw lastError||new Error('All Binance market-data mirrors failed');
   }
   function mapTickers(rows,symbols){const wanted=symbols?new Set(symbols):null;return new Map((Array.isArray(rows)?rows:[]).filter(x=>/^[A-Z0-9]{5,20}$/.test(x.symbol||'')&&(!wanted||wanted.has(x.symbol))).map(x=>[x.symbol,{...x,lastPrice:+x.lastPrice,priceChange:+x.priceChange,priceChangePercent:+x.priceChangePercent,openPrice:+x.openPrice,highPrice:+x.highPrice,lowPrice:+x.lowPrice,quoteVolume:+x.quoteVolume,volume:+x.volume}]))}
-  async function fetchCandles(symbol,interval,n,fetchImpl,now){const step=interval==='1d'?DAY:interval==='4h'?4*HOUR:interval==='15m'?900000:interval==='5m'?300000:interval==='1m'?60000:HOUR,endTime=Math.floor(now/step)*step-1;const rows=await fetchBinanceJson(`${KLINE}?symbol=${encodeURIComponent(symbol)}&interval=${interval}&limit=${n}&endTime=${endTime}`,{fetchImpl});if(!Array.isArray(rows))throw new Error(`Candle history unavailable (${rows&&rows.msg?rows.msg:'unexpected response'})`);const data=rows.map(r=>({time:+r[0],open:+r[1],high:+r[2],low:+r[3],close:+r[4],vol:+r[5],quoteVol:+r[7]})).filter(c=>Number.isFinite(c.close)&&c.time+step<=now);if(!candlesFresh(data,interval,now))throw new Error(`Stale market data for ${symbol} (${interval})`);const value={savedAt:Date.now(),limit:n,data};cacheWrite(`bp_klines_v1:${symbol}:${interval}`,value,{summaryKey:`bp_klines_summary_v1:${symbol}:${interval}`});return data}
-  const STALE_AFTER_MS={'1m':30*60000,'5m':2*3600000,'15m':6*3600000,'1h':24*3600000,'4h':48*3600000,'1d':3*86400000};function candlesFresh(candles,interval,now){const last=Array.isArray(candles)&&candles.length?candles[candles.length-1].time:null;return Number.isFinite(last)&&now-last<=(STALE_AFTER_MS[interval]||86400000)}async function loadCandles(symbol,{interval='1h',limit=250,fetchImpl=fetch,now=Date.now(),forceRefresh=false}={}){
-    if(!/^[A-Z0-9]{5,20}$/.test(symbol))throw new Error('Invalid market symbol');if(!['1h','1d','4h','15m','5m','1m'].includes(interval))throw new Error('Unsupported chart timeframe');const n=Math.max(60,Math.min(1000,Number(limit)||250)),key=`bp_klines_v1:${symbol}:${interval}`,cached=cacheRead(key);
-    if(cached?.data?.length&&cached.limit>=n&&!forceRefresh&&candlesFresh(cached.data,interval,now)){if(Date.now()-cached.savedAt<CACHE_TTL)return cached.data.slice(-n);if(!inflight.has(key))inflight.set(key,fetchCandles(symbol,interval,n,fetchImpl,now).finally(()=>inflight.delete(key)).catch(()=>{}));return cached.data.slice(-n)}
-    if(inflight.has(key)&&!forceRefresh)return (await inflight.get(key)).slice(-n);const task=fetchCandles(symbol,interval,n,fetchImpl,now);inflight.set(key,task);try{return (await task).slice(-n)}finally{inflight.delete(key)}
+  async function fetchCandles(symbol,interval,n,fetchImpl,now){const step=interval==='1d'?DAY:interval==='4h'?4*HOUR:interval==='15m'?900000:interval==='5m'?300000:interval==='1m'?60000:HOUR,endTime=Math.floor(now/step)*step-1;const rows=await fetchBinanceJson(`${KLINE}?symbol=${encodeURIComponent(symbol)}&interval=${interval}&limit=${n}&endTime=${endTime}`,{fetchImpl});if(!Array.isArray(rows))throw new Error(`Candle history unavailable (${rows&&rows.msg?rows.msg:'unexpected response'})`);const data=rows.map(r=>({time:+r[0],open:+r[1],high:+r[2],low:+r[3],close:+r[4],vol:+r[5],quoteVol:+r[7]})).filter(c=>Number.isFinite(c.close)&&c.time+step<=now);if(!candlesFresh(data,interval,now))throw new Error(`Stale market data for ${symbol} (${interval})`);const value={savedAt:Date.now(),limit:n,data,source:'binance'};cacheWrite(`bp_klines_v1:${symbol}:${interval}`,value,{summaryKey:`bp_klines_summary_v1:${symbol}:${interval}`});sourceStatus.lastSource='binance';return data}
+  /* A candle is usable only if it is the most recent *completed* bar for its timeframe.
+   Anything older means the feed (or the cache) is behind, so the signal would be historical. */
+  const BAR_MS={'1m':60000,'5m':300000,'15m':900000,'1h':HOUR,'4h':4*HOUR,'1d':DAY};
+  /* Tolerance is two bars: `missingBars===0` is the real guarantee, the age cap is a safety net
+     for a clock-skewed series that still happens to align to a bar boundary. */
+  const STALE_AFTER_MS={'1m':2*60000,'5m':10*60000,'15m':30*60000,'1h':2*HOUR,'4h':8*HOUR,'1d':2*DAY};
+  function latestCompletedBar(interval,now=Date.now()){const step=BAR_MS[interval]||HOUR;return Math.floor(now/step)*step-step}
+  function candleFreshness(candles,interval,now=Date.now()){
+    const step=BAR_MS[interval]||HOUR,last=Array.isArray(candles)&&candles.length?candles[candles.length-1].time:null;
+    if(!Number.isFinite(last))return {fresh:false,lastTime:null,ageMs:null,expectedTime:latestCompletedBar(interval,now),missingBars:null};
+    const expected=latestCompletedBar(interval,now),ageMs=Math.max(0,now-last),missingBars=Math.max(0,Math.round((expected-last)/step));
+    /* fresh = no completed bar missing and the age is inside the per-timeframe tolerance */
+    return {fresh:missingBars===0&&ageMs<=(STALE_AFTER_MS[interval]||2*HOUR),lastTime:last,ageMs,expectedTime:expected,missingBars};
+  }
+  function candlesFresh(candles,interval,now){return candleFreshness(candles,interval,now).fresh}
+  function assertFresh(candles,interval,symbol,now=Date.now()){
+    const report=candleFreshness(candles,interval,now);
+    if(!report.fresh)throw new Error(`Stale market data for ${symbol} (${interval}): latest completed bar is ${report.missingBars||'?'} bar(s) behind`);
+    return report;
+  }async function loadCandles(symbol,{interval='1h',limit=250,fetchImpl=fetch,now=Date.now(),forceRefresh=false,strict=false}={}){
+    if(!/^[A-Z0-9]{5,20}$/.test(symbol))throw new Error('Invalid market symbol');if(!['1h','1d','4h','15m','5m','1m'].includes(interval))throw new Error('Unsupported chart timeframe');const n=Math.max(60,Math.min(1000,Number(limit)||250)),key=`bp_klines_v1:${symbol}:${interval}`;let cached=cacheRead(key);
+    /* strict=true (signal scanning) never serves a series whose newest bar is not the latest
+       completed bar — a stale cache here would produce a historical "signal". Charts stay lenient. */
+    if(strict&&cached?.data?.length&&!candlesFresh(cached.data,interval,now))cached=null;
+    if(cached?.data?.length&&cached.limit>=n&&!forceRefresh&&candlesFresh(cached.data,interval,now)){if(Date.now()-cached.savedAt<CACHE_TTL)return cached.data.slice(-n);if(strict){const fresh=await fetchCandles(symbol,interval,n,fetchImpl,now);return fresh.slice(-n)}if(!inflight.has(key))inflight.set(key,fetchCandles(symbol,interval,n,fetchImpl,now).finally(()=>inflight.delete(key)).catch(()=>{}));return cached.data.slice(-n)}
+    if(inflight.has(key)&&!forceRefresh)return (await inflight.get(key)).slice(-n);
+    const task=(async()=>{
+      try{ return await fetchCandles(symbol,interval,n,fetchImpl,now); }
+      catch(primaryError){
+        /* Binance unreachable or behind: fall back to the key-free public sources so a live
+           signal can still be produced from the newest completed candle. */
+        const FB=fallbacks();
+        if(!FB||typeof FB.loadFallbackCandles!=='function')throw primaryError;
+        const fb=await FB.loadFallbackCandles(symbol,interval,n,fetchImpl,now);
+        if(!fb||!fb.rows||fb.rows.length<60)throw new Error(`${primaryError.message} · fallback sources failed (${(fb&&fb.attempts||[]).join('; ')})`);
+        const data=fb.rows.slice(-n);
+        const report=candleFreshness(data,interval,now);
+        if(!report.fresh)throw new Error(`${primaryError.message} · ${fb.label} history is also behind (${report.missingBars} bar(s))`);
+        const value={savedAt:Date.now(),limit:n,data,source:fb.source};
+        cacheWrite(`bp_klines_v1:${symbol}:${interval}`,value,{summaryKey:`bp_klines_summary_v1:${symbol}:${interval}`});
+        sourceStatus.lastSource=fb.source;sourceStatus.lastFallbackAt=Date.now();sourceStatus.fallbacks++;
+        return data;
+      }
+    })();
+    inflight.set(key,task);try{return (await task).slice(-n)}finally{inflight.delete(key)}
   }
   async function load24hQuoteVolume(symbol,{fetchImpl=fetch}={}){
     const data=await fetchBinanceJson(`${TICKER}?symbol=${encodeURIComponent(symbol)}`,{fetchImpl});const value=Number(data.quoteVolume);
@@ -77,12 +121,16 @@
     const tickerTask=loadAllTickers({fetchImpl,symbols:ordered.map(a=>a.symbol)}).catch(()=>new Map());
     const worker=async()=>{while(next<ordered.length){const i=next++,asset=ordered[i];try{
       const [candles,daily,tickerSnapshot]=await Promise.all([
-        loadCandles(asset.symbol,{interval,limit,fetchImpl,now}),
-        loadCandles(asset.symbol,{interval:'1d',limit:dailyLimit,fetchImpl,now}),
+        loadCandles(asset.symbol,{interval,limit,fetchImpl,now,strict:true}),
+        loadCandles(asset.symbol,{interval:'1d',limit:dailyLimit,fetchImpl,now,strict:true}),
         tickerTask
-      ]);const ticker=tickerSnapshot.get(asset.symbol)||null,quoteVolume24h=Number(ticker?.quoteVolume)||0;
+      ]);
+      /* A signal is only a signal if it is built on the latest completed candle. */
+      const freshness=candleFreshness(candles,interval,now);
+      if(!freshness.fresh)throw new Error(`Stale market data for ${asset.symbol} (${interval}): latest completed bar is ${freshness.missingBars??'?'} bar(s) behind — not scanning so no historical setup can be shown as live`);
+      const ticker=tickerSnapshot.get(asset.symbol)||null,quoteVolume24h=Number(ticker?.quoteVolume)||0;
       const analysis=P.detect(candles,interval);
-      results[i]={asset,interval,candles,daily,ticker,quoteVolume24h,analysis,v1:null,error:null};
+      results[i]={asset,interval,candles,daily,ticker,quoteVolume24h,analysis,v1:null,error:null,freshness};
     }catch(error){results[i]={asset,interval,candles:[],daily:[],ticker:null,quoteVolume24h:0,analysis:null,v1:null,error:String(error?.message||error)}}
       done++;const btc=results.find(r=>r?.asset.symbol==='BTCUSDT'&&!r.error)?.candles||null;if(btc)for(const r of results)if(r&&!r.error&&!r.v1)r.v1=P.detectV1({hourly:r.candles,daily:r.daily,quoteVolume24h:r.quoteVolume24h,options:v1Options,btcHourly:btc});
       const partialResults=results.filter(Boolean),progress={done,completed:done,total:ordered.length,asset:asset.symbol,latestAssetResult:results[i],partialResults};try{onProgress(progress)}catch{}await sleep(0);
@@ -95,5 +143,5 @@
   function getMatches(results){return results.flatMap(r=>r.analysis?r.analysis.current.map(event=>({...event,asset:r.asset,interval:r.interval})):[]).sort((a,b)=>(b.time||0)-(a.time||0));}
   function getBacktests(results){return results.flatMap(r=>r.analysis?Object.entries(r.analysis.stats).map(([pattern,stats])=>({asset:r.asset,interval:r.interval,pattern,...stats})):[]);}
   function getV1Matches(results){return results.filter(r=>r.v1?.match).map(r=>({...r.v1.match,asset:r.asset,interval:'1h',v1:r.v1}));}
-  return {fetchBinanceJson,loadCandles,load24hQuoteVolume,loadAllTickers,loadMarketCaps,momentumScore,marketOverview,marketSentiment,WATCHED_ASSET_COUNT,SENTIMENT_SOURCE,coinDetails,scanAssets,getMatches,getBacktests,getV1Matches,CACHE_TTL,MIRRORS};
+  return {fetchBinanceJson,loadCandles,load24hQuoteVolume,loadAllTickers,loadMarketCaps,momentumScore,marketOverview,marketSentiment,candleFreshness,latestCompletedBar,candlesFresh,sourceStatus,WATCHED_ASSET_COUNT,SENTIMENT_SOURCE,coinDetails,scanAssets,getMatches,getBacktests,getV1Matches,CACHE_TTL,MIRRORS};
 });

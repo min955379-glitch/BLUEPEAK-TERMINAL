@@ -324,6 +324,27 @@ Also hardened in this phase: `scan-watched-assets.js` candle/ticker fetches now 
 | **extra** | Light-theme brand mark was painted over by an older `.light .brand-mark{background:#f1f0ef}` rule → white logo. | Light-mode rule now keeps the gold gradient with dark glyph. | Brand mark gold gradient + `#14161A` glyph in light mode. |
 | **extra** | axe-core (WCAG AA) on the selected watchlist row: accents and muted text were re-tinted by the row highlight (`#36301d`) → 3.96:1, plus `--bp-accent-gold-text` 4.47:1 on the LIVE pill, `.badge-up` 2.20:1 and the footer link 4.32:1 in light mode. | Dark mode: dedicated on-selected colours (`#AEB6C2`, `#10B981`, `#FF6B77`), `--bp-down-text` lightened to `#FF6B77` (4.46 → 6.31:1). Light mode: accent text `#6B5408`, pill/badge colours re-derived from AA-safe tokens, underlined inline links. | axe-core **0 colour-contrast violations** in both themes (was 7 in dark, 5 in light). |
 
+### 7.2b Stale signals — scanner showed an old date instead of the live one
+
+Reported: a scan showed a setup dated 8 Dec 2026 20:00, and it was still there the next day. Root cause was **not** the exchange API: `fetchCandles` already pinned `endTime` and dropped unclosed bars. The defect was client-side freshness — `STALE_AFTER_MS['1h']` was **24 h**, so a candle series missing ~20 completed bars counted as "fresh", and `loadCandles` happily served it from cache while a background refresh failed silently. Every downstream layer then treated the newest (old) bar as the current signal.
+
+| Layer | Change |
+|---|---|
+| `scan-watched-assets.js` | New freshness core: `BAR_MS`, `latestCompletedBar(interval,now)`, `candleFreshness()` → `{fresh,lastTime,ageMs,expectedTime,missingBars}`. **Fresh now requires `missingBars === 0`** plus a two-bar age cap (`1m`/`5m`/`15m`/`1h`/`4h`/`1d`). `loadCandles({strict:true})` discards a stale cache and refuses to return it; `scanAssets` uses strict loading and reports `Stale market data … not scanning so no historical setup can be shown as live` instead of analysing old candles. |
+| `market-fallbacks.js` (**new**) | Key-free public-data chain from [public-apis](https://github.com/public-apis/public-apis) — **Coinbase Exchange → Kraken → CoinGecko → Coinpaprika**. Each adapter returns only *completed* bars in the Binance candle shape; a fallback must also pass the freshness check, otherwise the asset is reported unavailable. `sourceStatus` records which source actually served the signal. |
+| `bluepeak-access-ui.js` | Every signal card now carries a **LIVE** / **DELAYED** pill plus the exact `Last completed candle … UTC (age)`, and setups not built on the newest completed bar are filtered out of the rendered list and the ledger. The ledger lists current setups first and labels anything older as `EXPIRED (history)` with its candle time and age; a restored page snapshot is relabelled *"not a live scan"*. Unpriceable assets are called out as a **LIVE DATA GAP** rather than silently replaced. |
+| `pattern-scanner.js` | `createSignalTracker` expires `OPEN` rows that a later scan has not re-seen within their timeframe (2 bars), and refreshes `lastSeenAt` when a setup is re-detected, so an old row can never keep counting as open. |
+
+Re-test (`node test-live-signals.js`, plus headless runs `.audit/live1.js`, `.audit/live5.js`, `.audit/live6.js`):
+
+| Scenario | Result |
+|---|---|
+| Normal live scan, current hour | 45/45 assets, 25 setups, every card stamped the latest completed 1h bar (e.g. `2026-12-10 04:00 UTC`, `LIVE`). No past date anywhere. |
+| Seed the 8 Dec 20:00 ledger row, then rescan | Row shown as `EXPIRED (history)` with its own candle time; it is not counted as open and not returned as a live signal. |
+| Stale cache (300 bars ending 20 h ago) + strict load | Stale cache discarded; a real fetch returns the current bar. With **all** upstreams down it throws `… fallback sources failed (coinbase: HTTP 503; kraken: …; coingecko: …; coinpaprika: …)` — no analysis, no old signal. |
+| Binance entirely down (503 on every mirror), Coinbase serving | 45/45 assets scanned, 15 setups, **every** card `2026-12-10 04:00` / `LIVE`, 0 `DELAYED`, ledger rows current. |
+| Suites | `test-asset-scanner`, `test-pattern-scanner`, `test-v1`, `test-theme-contrast`, `test-gateway-auth`, `test-live-signals` all pass; axe-core 0 colour-contrast violations on the scanners view. |
+
 ### 7.3 Phase 3 — next (planned, not yet applied)
 
 Logic/UX/copy items: BP-004 (aggTrade de-duplication), BP-006 → BP-009 (access-check state machine, back-tester arithmetic, trade counts), BP-013 (short positions), BP-016/BP-017 (shared sentiment object), BP-023 → BP-028 (dialogs, empty states, keyboard), BP-030 → BP-033 (tap targets, focus order, ARIA), BP-035 (fullscreen), BP-038 → BP-046 (copy: "18-asset", "15 assets and 8 timeframes", etc.).

@@ -199,7 +199,7 @@
 <div class="alert-toast" id="alert-toast" hidden role="status" aria-live="assertive"><span id="alert-toast-message"></span><button id="alert-toast-close" aria-label="Dismiss price alert">×</button></div>
 </div>
 </div>
-<script src="/market-core.js"></script><script src="scan-watched-assets.js"></script><script>$('#coin-details-dialog').addEventListener('click',e=>{if(e.target===$('#coin-details-dialog'))$('#coin-details-dialog').close()});$('[data-close-coin-details]').onclick=()=>$('#coin-details-dialog').close();
+<script src="/market-core.js"></script><script src="market-fallbacks.js"></script><script src="scan-watched-assets.js"></script><script>$('#coin-details-dialog').addEventListener('click',e=>{if(e.target===$('#coin-details-dialog'))$('#coin-details-dialog').close()});$('[data-close-coin-details]').onclick=()=>$('#coin-details-dialog').close();
 window.addEventListener('DOMContentLoaded',()=>{hydrateMarketOverviewCache();refreshMarketOverview();setInterval(refreshMarketOverview,300000)});
 window.BluePeakTerminal={loadAssetTimeframe,plotTradeLevels,plotPatternMarker,refreshMarketOverview,refreshMarketBreadth,getMarketBreadth:()=>state.marketSentiment||null};
 </script>
