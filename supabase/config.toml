@@ -11,3 +11,6 @@ verify_jwt = false
 
 [functions.secure-bluepeak-bootstrap]
 verify_jwt = false
+
+[functions.bluepeak-alerts]
+verify_jwt = false

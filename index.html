@@ -13,6 +13,7 @@
 <nav class="side-nav" aria-label="Views">
 <button type="button" class="nav-item active" data-nav="overview"><span class="nav-ico" aria-hidden="true">◫</span><span class="nav-label">Overview</span></button>
 <button type="button" class="nav-item" data-nav="chart"><span class="nav-ico" aria-hidden="true">⌁</span><span class="nav-label">Chart Studio</span></button>
+<button type="button" class="nav-item" data-nav="workspace"><span class="nav-ico" aria-hidden="true">▦</span><span class="nav-label">Workspace</span></button>
 <button type="button" class="nav-item" data-nav="scanners"><span class="nav-ico" aria-hidden="true">⌕</span><span class="nav-label">Pattern Scanners</span></button>
 <button type="button" class="nav-item" data-nav="backtester"><span class="nav-ico" aria-hidden="true">◷</span><span class="nav-label">Backtester</span></button>
 <button type="button" class="nav-item" data-nav="paper"><span class="nav-ico" aria-hidden="true">◇</span><span class="nav-label">Paper Trade</span></button>
@@ -40,6 +41,7 @@
 <nav class="mobile-top-nav" aria-label="Quick navigation">
 <button type="button" class="active" data-nav="overview">Overview</button>
 <button type="button" data-nav="chart">Chart</button>
+<button type="button" data-nav="workspace">Board</button>
 <button type="button" data-nav="scanners">Scanners</button>
 <button type="button" data-nav="paper">Paper</button>
 </nav>
@@ -100,6 +102,14 @@
 </div>
 </section>
 
+<section class="view" data-view="workspace" id="view-workspace" aria-label="Widget workspace">
+<div class="view-intro">
+<h2 class="view-heading">Workspace</h2>
+<p class="view-copy">A drag-and-drop board: the pro chart, derivatives context, signal performance and data health in one place. Your layout is saved in this browser; use <b>Ctrl</b>/<b>⌘</b>+<b>K</b> to jump anywhere and <b>Ctrl</b>+<b>Shift</b>+<b>M</b> to rearrange a widget from the keyboard.</p>
+</div>
+<div id="bp-alert-host"></div>
+</section>
+
 <section class="view" data-view="chart" id="view-chart-studio" aria-label="Chart studio">
 <div class="view-intro">
 <h2 class="view-heading">Chart Studio</h2>
@@ -107,7 +117,17 @@
 </div>
 <div class="cs-grid">
 <div class="cs-watch" id="cs-watch-slot"></div>
-<div class="cs-chart" id="cs-chart-slot"></div>
+<div class="cs-chart" id="cs-chart-slot">
+<div class="bp-studio" id="bp-studio-chart">
+<div class="bp-studio-bar">
+<span class="bp-studio-title">PRO CHART</span>
+<div class="bp-studio-toggles" id="bp-studio-toggles" role="group" aria-label="Chart indicators"></div>
+<span class="bp-studio-source" id="bp-studio-source">PUBLIC SPOT DATA</span>
+</div>
+<div class="bp-prochart bp-studio-host" id="bp-studio-host"></div>
+<div class="bp-studio-legend" id="bp-studio-legend" aria-live="polite">Select an asset to plot the pro chart.</div>
+</div>
+</div>
 <div class="cs-side">
 <section class="panel orderbook pro-only"><div class="panel-head"><span class="panel-title">Order book</span><div class="ob-head"><span class="eyebrow">DEPTH VIEW</span></div></div><div class="book-labels"><span>Price (USDT)</span><span>Size</span><span>Total</span></div><div class="book-rows" id="asks"></div><div class="mid-price"><span id="book-price">—</span><small id="book-change">—</small></div><div class="book-rows" id="bids"></div><div class="spread"><span>Spread</span><strong id="spread">—</strong></div><div class="book-caption">Aggregated public order book depth. Display only — no orders can be placed here.</div></section>
 <section class="panel stats"><div class="stat"><div class="stat-label" title="Highest price in the last 24 hours">24h high</div><div class="stat-value" id="high">—</div><div class="stat-note">Rolling 24-hour range</div></div><div class="stat"><div class="stat-label" title="Lowest price in the last 24 hours">24h low</div><div class="stat-value" id="low">—</div><div class="stat-note">Rolling 24-hour range</div></div><div class="stat"><div class="stat-label" title="Total traded value in the last 24 hours (USDT)">24h volume</div><div class="stat-value" id="volume">—</div><div class="stat-note" id="volume-asset">Quote volume (USDT)</div></div><div class="stat pro-only"><div class="stat-label">Market cap</div><div class="stat-value" id="mcap">—</div><div class="stat-note">Estimated market data</div></div><div class="stat"><div class="stat-label">Data source</div><div class="stat-value" style="font:12px var(--sans);letter-spacing:0">Binance public API</div><div class="stat-note">Read-only · Updates automatically</div></div></section>
@@ -128,7 +148,7 @@
 <section class="view" data-view="scanners" id="view-scanners" aria-label="Pattern scanners">
 <div class="view-intro">
 <h2 class="view-heading">Pattern Scanners</h2>
-<p class="view-copy">Find historical setups across the 45-asset watchlist. Scan candlestick patterns and trend continuations, or run 6 strategies across 15 assets and 8 timeframes with momentum, volume, RSI and backtest context.</p>
+<p class="view-copy">Historical setups across the 45-asset watchlist. Read-only research, not financial advice.</p>
 </div>
 </section>
 
@@ -199,9 +219,11 @@
 <div class="alert-toast" id="alert-toast" hidden role="status" aria-live="assertive"><span id="alert-toast-message"></span><button id="alert-toast-close" aria-label="Dismiss price alert">×</button></div>
 </div>
 </div>
-<script src="/market-core.js"></script><script src="market-fallbacks.js"></script><script src="scan-watched-assets.js"></script><script>$('#coin-details-dialog').addEventListener('click',e=>{if(e.target===$('#coin-details-dialog'))$('#coin-details-dialog').close()});$('[data-close-coin-details]').onclick=()=>$('#coin-details-dialog').close();
+<script src="/vendor/lightweight-charts/lightweight-charts.standalone.production.js"></script><script src="/market-core.js"></script><script src="market-fallbacks.js"></script><script src="/data-layer.js"></script><script src="/bluepeak-chart.js"></script><script src="/derivatives.js"></script><script src="/journal.js"></script><script src="scan-watched-assets.js"></script><script src="/bluepeak-deriv-ui.js" defer></script><script src="/bluepeak-workspace.js" defer></script>
+<script src="/bluepeak-studio.js" defer></script>
+<script src="/bluepeak-alerts-ui.js" defer></script><script src="/bluepeak-palette.js" defer></script><script>$('#coin-details-dialog').addEventListener('click',e=>{if(e.target===$('#coin-details-dialog'))$('#coin-details-dialog').close()});$('[data-close-coin-details]').onclick=()=>$('#coin-details-dialog').close();
 window.addEventListener('DOMContentLoaded',()=>{hydrateMarketOverviewCache();refreshMarketOverview();setInterval(refreshMarketOverview,300000)});
-window.BluePeakTerminal={loadAssetTimeframe,plotTradeLevels,plotPatternMarker,refreshMarketOverview,refreshMarketBreadth,getMarketBreadth:()=>state.marketSentiment||null};
+window.BluePeakTerminal={loadAssetTimeframe,plotTradeLevels,plotPatternMarker,refreshMarketOverview,refreshMarketBreadth,getMarketBreadth:()=>state.marketSentiment||null,getSelected:()=>state.selected,getKlines:()=>state.klines,getInterval:()=>state.interval,getAssets:()=>assets.map(a=>({symbol:a.symbol,name:a.name,ticker:a.ticker})),getMarketBreadth:()=>state.marketSentiment||null};window.__bpSelectedSymbol=()=>state.selected;window.BPChartAssets=assets.map(a=>({symbol:a.symbol,name:a.name,ticker:a.ticker}));
 </script>
 </body>
 </html>

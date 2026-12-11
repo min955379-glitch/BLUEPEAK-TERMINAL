@@ -1,0 +1,282 @@
+/* BluePeak Terminal — server-side market scan.
+ *
+ * Runs in a Supabase edge function on a cron. It fetches public Binance candles, runs the
+ * exact same rule engine the browser uses (`pattern-scanner.js`, MIT, original work),
+ * then fans the fresh setups out to Telegram/Discord and records them in the signal
+ * ledger. Because it lives on the server it keeps working with the terminal closed.
+ *
+ * Icons and message copy live in notify.js; this file is only orchestration.
+ */
+/* The rule engine is the browser's own pattern-scanner.js, vendored unchanged into
+ * supabase/functions/_shared so the edge function and the UI can never disagree. */
+import '../_shared/pattern-scanner.js';
+import { createNotifier, createDeliveryStore, formatDigest, selectNewSignals } from './notify.js';
+
+const SPOT = 'https://data-api.binance.vision';
+
+async function publicJson(url, fetchImpl) {
+  const res = await fetchImpl(url, { headers: { accept: 'application/json' } });
+  if (!res.ok) throw new Error(`${url} → HTTP ${res.status}`);
+  return res.json();
+}
+
+/* Binance klines are arrays; the scanner wants objects with millisecond timestamps. */
+export function mapKlines(rows) {
+  return (rows || []).map(row => ({
+    time: Number(row[0]),
+    open: Number(row[1]),
+    high: Number(row[2]),
+    low: Number(row[3]),
+    close: Number(row[4]),
+    vol: Number(row[5]),
+  })).filter(c => [c.time, c.open, c.high, c.low, c.close].every(Number.isFinite));
+}
+
+export function loadCandles(symbol, interval, limit, fetchImpl) {
+  const url = `${SPOT}/api/v3/klines?symbol=${encodeURIComponent(symbol)}&interval=${interval}&limit=${limit}`;
+  return publicJson(url, fetchImpl).then(mapKlines);
+}
+
+/* The scanner is a UMD bundle: importing it defines root.BPPatterns. */
+function engine(root = globalThis) {
+  const api = root.BPPatterns;
+  if (!api || typeof api.scanStrategies !== 'function') throw new Error('pattern-scanner.js did not register BPPatterns');
+  return api;
+}
+
+const DEFAULTS = {
+  symbols: ['BTCUSDT', 'ETHUSDT', 'SOLUSDT'],
+  interval: '1h',
+  limit: 500,
+  dailyLimit: 400,
+  concurrency: 4,
+  minQuoteVolume: 5_000_000,
+  perSymbolLimit: 6,
+  lookback: 2,
+  only: null,
+};
+
+/* Scan one symbol and return at most `perSymbolLimit` setups from the newest candles.
+ * The scanner looks at the whole array and labels each setup with its own candle time,
+ * so the newest `maxAgeBars` matter. */
+export async function scanSymbol(symbol, options, fetchImpl) {
+  const opts = { ...DEFAULTS, ...options };
+  const rules = engine();
+  const [candles, daily] = await Promise.all([
+    loadCandles(symbol, opts.interval, opts.limit, fetchImpl),
+    loadCandles(symbol, '1d', opts.dailyLimit, fetchImpl).catch(() => []),
+  ]);
+  if (candles.length < 120) return { symbol, candles, signals: [], skipped: 'not enough history' };
+  const recent = candles.slice(-50);
+  const quoteVolume24h = recent.reduce((sum, c) => sum + c.close * c.vol, 0);
+  if (quoteVolume24h < opts.minQuoteVolume) {
+    return { symbol, candles, signals: [], skipped: `thin volume (${Math.round(quoteVolume24h).toLocaleString('en-US')} USDT)` };
+  }
+  /* Binance returns the candle that is still forming. `scanStrategies` evaluates only the
+   * last bar of whatever it is given, so the forming bar is dropped and the completed
+   * ones are replayed one at a time. A cron that runs a minute late therefore still sees
+   * a setup that printed on the previous close. */
+  const closed = candles.slice(0, -1);
+  const lookback = Math.max(1, Math.min(12, opts.lookback || 2));
+  const signals = [];
+  for (let back = 0; back < lookback; back++) {
+    const window = closed.slice(0, closed.length - back);
+    if (window.length < 120) break;
+    const found = rules.scanStrategies({
+      candles: window,
+      dailyCandles: daily.filter(c => c.time <= window[window.length - 1].time),
+      timeframe: opts.interval,
+      quoteVolume24h,
+      ...(opts.only ? { only: opts.only } : {}),
+    }) || [];
+    for (const signal of found) signals.push(signal);
+  }
+  const seen = new Set();
+  const fresh = signals
+    .filter(signal => {
+      if (!signal || !Number.isFinite(signal.time)) return false;
+      const key = `${signal.strategy}:${signal.side}:${signal.time}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .sort((a, b) => b.time - a.time)
+    .slice(0, opts.perSymbolLimit);
+  return { symbol, candles, closed, signals: fresh };
+}
+
+/* Scan every configured symbol with bounded concurrency so we never open 45 sockets. */
+export async function scanSymbols(symbols, options = {}, fetchImpl) {
+  const opts = { ...DEFAULTS, ...options };
+  const list = (symbols && symbols.length ? symbols : opts.symbols).slice(0, 60);
+  const results = [];
+  let cursor = 0;
+  const workers = Array.from({ length: Math.min(opts.concurrency, list.length) }, async () => {
+    while (cursor < list.length) {
+      const symbol = list[cursor++];
+      try {
+        results.push(await scanSymbol(symbol, opts, fetchImpl));
+      } catch (error) {
+        results.push({ symbol, candles: [], signals: [], error: String(error && error.message || error).slice(0, 160) });
+      }
+    }
+  });
+  await Promise.all(workers);
+  /* A stable id is what makes delivery idempotent: the same setup rescanned tomorrow
+   * maps to the same row, so the user is never told twice. */
+  const signals = results.flatMap(r => r.signals.map(s => ({
+    ...s,
+    symbol: r.symbol,
+    id: [r.symbol, s.strategy, s.timeframe, s.time].join('|'),
+  })));
+  return { results, signals, scanned: list.length, failed: results.filter(r => r.error).length };
+}
+
+/* ------------------------------------------------------------------ ledger */
+
+export function createSignalLedger(client, table = 'bp_signal_ledger') {
+  return {
+    async listOpen() {
+      const { data, error } = await client.from(table).select('*').eq('status', 'OPEN').limit(500);
+      if (error) throw new Error(error.message);
+      return data || [];
+    },
+    async upsertOpen(signals) {
+      if (!signals.length) return 0;
+      const rows = signals.map(s => ({
+        id: s.id,
+        symbol: s.symbol,
+        strategy: s.strategy,
+        side: s.side,
+        timeframe: s.timeframe,
+        entry: s.entry,
+        stop: s.stop,
+        take_profit1: s.takeProfit1 ?? null,
+        take_profit2: s.takeProfit2 ?? null,
+        signal_time: new Date(Number(s.time)).toISOString(),
+        status: 'OPEN',
+        payload: s,
+      }));
+      const { error } = await client.from(table).upsert(rows, { onConflict: 'id', ignoreDuplicates: true });
+      if (error) throw new Error(error.message);
+      return rows.length;
+    },
+    /* Settle open rows against the candles we just downloaded. The conservative rule is
+     * copied from journal.js: if the stop and the target fall inside the same candle the
+     * trade is booked as a loss, never a win. */
+    async settle(symbol, candles) {
+      const open = (await this.listOpen()).filter(r => r.symbol === symbol);
+      if (!open.length || !candles.length) return 0;
+      let settled = 0;
+      for (const row of open) {
+        const started = new Date(row.signal_time).getTime();
+        for (const candle of candles) {
+          if (candle.time <= started) continue;
+          const long = row.side === 'LONG';
+          const stopHit = long ? candle.low <= row.stop : candle.high >= row.stop;
+          const target = row.take_profit1 ?? row.take_profit2;
+          const targetHit = target != null && (long ? candle.high >= target : candle.low <= target);
+          if (!stopHit && !targetHit) continue;
+          const win = targetHit && !stopHit;
+          const exit = win ? Number(target) : Number(row.stop);
+          const r = long ? (exit - Number(row.entry)) / Math.abs(Number(row.entry) - Number(row.stop))
+            : (Number(row.entry) - exit) / Math.abs(Number(row.entry) - Number(row.stop));
+          const { error } = await client.from(table).update({
+            status: win ? 'WIN' : 'LOSS',
+            exit_price: exit,
+            exit_time: new Date(candle.time).toISOString(),
+            realized_r: Number.isFinite(r) ? r : null,
+          }).eq('id', row.id).eq('status', 'OPEN');
+          if (error) throw new Error(error.message);
+          settled += 1;
+          break;
+        }
+      }
+      return settled;
+    },
+  };
+}
+
+export function metrics(rows) {
+  const decided = (rows || []).filter(r => r.status === 'WIN' || r.status === 'LOSS');
+  const wins = decided.filter(r => r.status === 'WIN');
+  const totalR = decided.reduce((sum, r) => sum + Number(r.realized_r || 0), 0);
+  const grossWin = wins.reduce((sum, r) => sum + Math.max(0, Number(r.realized_r || 0)), 0);
+  const grossLoss = Math.abs(decided.filter(r => r.status !== 'WIN').reduce((sum, r) => sum + Math.min(0, Number(r.realized_r || 0)), 0));
+  let peak = 0, trough = 0;
+  for (const r of decided) {
+    peak += Number(r.realized_r || 0);
+    trough = Math.max(trough, peak);
+  }
+  let running = 0, maxDrawdown = 0;
+  for (const r of decided) {
+    running += Number(r.realized_r || 0);
+    maxDrawdown = Math.max(maxDrawdown, trough - running);
+  }
+  return {
+    decided: decided.length,
+    wins: wins.length,
+    losses: decided.length - wins.length,
+    winRate: decided.length ? (wins.length / decided.length) * 100 : null,
+    averageR: decided.length ? totalR / decided.length : null,
+    profitFactor: grossLoss ? grossWin / grossLoss : (grossWin > 0 ? null : null),
+    maxDrawdownR: maxDrawdown,
+    totalR,
+  };
+}
+
+/* ------------------------------------------------------------------ run */
+
+export async function runScan({
+  client,
+  fetchImpl = (...args) => fetch(...args),
+  symbols,
+  options = {},
+  notifier,
+  deliveryStore,
+  ledger,
+  notify = true,
+  dryRun = false,
+} = {}) {
+  const opts = { ...DEFAULTS, ...options };
+  const scan = await scanSymbols(symbols, opts, fetchImpl);
+  const report = { scanned: scan.scanned, failed: scan.failed, signals: scan.signals.length, alerted: 0, settled: 0, delivery: {} };
+
+  if (ledger) {
+    for (const result of scan.results) {
+      if (result.error || !result.candles.length) continue;
+      try { report.settled += await ledger.settle(result.symbol, result.candles); } catch { /* ledger is best effort */ }
+    }
+    try { await ledger.upsertOpen(scan.signals); } catch { /* same */ }
+  }
+
+  if (!notify || !notifier || !scan.signals.length) {
+    if (!scan.signals.length) report.skipped = 'no fresh setups';
+    return report;
+  }
+
+  const sent = deliveryStore ? await deliveryStore.alreadySent(scan.signals.map(s => s.id)).catch(() => new Set()) : new Set();
+  const fresh = selectNewSignals(scan.signals, sent, opts.userFilters || {});
+  if (!fresh.length) {
+    report.skipped = 'every setup was already delivered';
+    return report;
+  }
+  const text = formatDigest(fresh, { title: `BluePeak · ${fresh.length} new setup${fresh.length === 1 ? '' : 's'}` });
+  if (!text) return report;
+  if (dryRun) {
+    report.preview = text;
+    return report;
+  }
+  const results = await notifier.deliver(text);
+  report.delivery = results;
+  for (const [channel, outcome] of Object.entries(results)) {
+    if (!outcome.ok || !deliveryStore) continue;
+    for (const signal of fresh) {
+      await deliveryStore.record(signal.id, channel, 'sent').catch(() => {});
+    }
+    report.alerted += fresh.length;
+  }
+  return report;
+}
+
+export { DEFAULTS, createNotifier, createDeliveryStore, formatDigest, selectNewSignals };

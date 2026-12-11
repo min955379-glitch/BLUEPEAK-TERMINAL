@@ -4,3 +4,7 @@ node_modules/
 .env.*
 *.zip
 BLUEPEAK-TERMINAL-USER-MANAGEMENT-UPDATE.zip
+
+# Local audit scratch: browser harness, screenshots and throwaway probes
+.audit/tmp/
+.audit/shots/
