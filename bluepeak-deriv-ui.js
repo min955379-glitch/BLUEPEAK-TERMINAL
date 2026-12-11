@@ -1,0 +1,381 @@
+/* BluePeak Terminal — Derivatives, Journal and Data Health views.
+ *
+ * Original implementation. Panel content informed by TradeBobbyTerminal (MIT) and
+ * HyperData Terminal (Apache-2.0) — ideas studied, code not copied.
+ *
+ * Everything here is READ-ONLY market data. No orders, no keys, no execution.
+ */
+(function () {
+  'use strict';
+
+  const $ = (selector, scope) => (scope || document).querySelector(selector);
+  const $$ = (selector, scope) => [...(scope || document).querySelectorAll(selector)];
+
+  function num(value, digits) {
+    if (!Number.isFinite(Number(value))) return '—';
+    return Number(value).toLocaleString('en-US', {
+      minimumFractionDigits: digits == null ? 2 : digits,
+      maximumFractionDigits: digits == null ? 2 : digits,
+    });
+  }
+  function compact(value) {
+    const n = Number(value);
+    if (!Number.isFinite(n)) return '—';
+    const abs = Math.abs(n);
+    if (abs >= 1e9) return (n / 1e9).toFixed(2) + 'B';
+    if (abs >= 1e6) return (n / 1e6).toFixed(2) + 'M';
+    if (abs >= 1e3) return (n / 1e3).toFixed(2) + 'K';
+    return n.toFixed(2);
+  }
+  function pct(value, digits) {
+    if (!Number.isFinite(Number(value))) return '—';
+    const n = Number(value);
+    return (n > 0 ? '+' : '') + n.toFixed(digits == null ? 3 : digits) + '%';
+  }
+  function ago(time) {
+    if (!Number.isFinite(Number(time))) return '—';
+    const seconds = Math.max(0, (Date.now() - Number(time)) / 1000);
+    if (seconds < 60) return `${Math.round(seconds)}s ago`;
+    if (seconds < 3600) return `${Math.round(seconds / 60)}m ago`;
+    if (seconds < 86400) return `${Math.round(seconds / 3600)}h ago`;
+    return `${Math.round(seconds / 86400)}d ago`;
+  }
+
+  /* A provenance pill: the whole point is that no number is ever shown without one. */
+  function pill(provenance, labelOverride) {
+    const meta = (window.BPData && window.BPData.PROVENANCE[provenance]) || { label: '—', detail: '' };
+    const cls = `bp-prov bp-prov-${provenance || 'stale'}`;
+    return `<span class="${cls}" title="${meta.detail}">${labelOverride || meta.label}</span>`;
+  }
+
+  function emptyCard(title, body) {
+    return `<article class="bp-card bp-derived-card"><h3>${title}</h3><p class="bp-muted">${body}</p></article>`;
+  }
+
+  /* ------------------------------------------------------------------ derivatives */
+
+  const DerivativesView = {
+    state: { symbol: null, data: null, busy: false, error: null, refreshAt: 0 },
+
+    mount() {
+      if ($('#bp-derivatives')) return;
+      const host = document.createElement('section');
+      host.id = 'bp-derivatives';
+      host.className = 'bp-module bp-deriv-module';
+      host.setAttribute('aria-label', 'Derivatives market context');
+      host.innerHTML = `
+        <div class="bp-module-head">
+          <div>
+            <div class="eyebrow">PERPETUAL FUTURES · PUBLIC DATA</div>
+            <h2>Derivatives context</h2>
+          </div>
+          <div class="bp-module-actions">
+            <span id="bp-deriv-symbol" class="bp-chip">—</span>
+            ${pill('delayed', '—')}
+            <button type="button" class="toolbtn" id="bp-deriv-refresh">Refresh</button>
+          </div>
+        </div>
+        <p class="bp-muted">Funding rate, open interest, account long/short ratio, taker flow and recent liquidations from Binance's public futures API. Read-only context — these are observed market statistics, not predictions or recommendations.</p>
+        <div id="bp-deriv-body" class="bp-deriv-grid" role="region" aria-live="polite"></div>
+      `;
+      const anchor = $('#view-overview') || $('#view-chart-studio');
+      if (anchor) anchor.append(host);
+      $('#bp-deriv-refresh').addEventListener('click', () => this.load(true));
+    },
+
+    setSymbol(symbol) {
+      if (!symbol || symbol === this.state.symbol) return;
+      this.state.symbol = symbol;
+      const chip = $('#bp-deriv-symbol');
+      if (chip) chip.textContent = symbol;
+      if ($('#bp-derivatives') && this.isVisible()) this.load();
+    },
+
+    isVisible() {
+      const host = $('#bp-derivatives');
+      if (!host) return false;
+      const view = host.closest('.view');
+      return !view || view.classList.contains('is-active');
+    },
+
+    async load(force) {
+      if (this.state.busy) return;
+      const symbol = this.state.symbol || window.__bpSelectedSymbol?.() || 'BTCUSDT';
+      const engine = window.BPDerivatives;
+      if (!engine || !$('#bp-deriv-body')) return;
+      this.state.busy = true;
+      const body = $('#bp-deriv-body');
+      if (!this.state.data) body.innerHTML = `<div class="bp-deriv-loading">Loading derivatives data…</div>`;
+      try {
+        const data = await engine.create({ symbol: () => symbol }).snapshot(symbol);
+        this.state.data = data;
+        this.state.error = null;
+        this.render();
+      } catch (error) {
+        this.state.error = String((error && error.message) || error);
+        body.innerHTML = emptyCard('Derivatives unavailable', 'No public futures feed responded. The panel will retry on the next refresh. Spot data elsewhere is unaffected.');
+      } finally {
+        this.state.busy = false;
+        this.state.refreshAt = Date.now();
+      }
+    },
+
+    render() {
+      const body = $('#bp-deriv-body');
+      const data = this.state.data;
+      if (!body || !data) return;
+      const head = $('#bp-derivatives .bp-module-actions');
+      if (head) {
+        const chip = head.querySelector('.bp-prov');
+        if (chip) chip.outerHTML = pill(data.provenance);
+      }
+
+      const f = data.funding, oi = data.openInterest, ls = data.longShort, tk = data.taker, liq = data.liquidations;
+      const cards = [];
+
+      cards.push(f ? `
+        <article class="bp-card bp-derived-card">
+          <header><span class="card-kicker">Funding rate</span>${pill(f.provenance)}</header>
+          <b class="bp-metric ${f.value.ratePct >= 0 ? 'bp-up' : 'bp-down'}">${pct(f.value.ratePct, 4)}</b>
+          <p class="bp-muted">${f.value.ratePct >= 0 ? 'Longs pay shorts' : 'Shorts pay longs'} · annualised ${pct(f.value.annualisedPct, 1)}</p>
+          <dl class="bp-mini-stats">
+            <div><dt>Mark</dt><dd>${num(f.value.markPrice, 2)}</dd></div>
+            <div><dt>Index</dt><dd>${num(f.value.indexPrice, 2)}</dd></div>
+            <div><dt>Next funding</dt><dd>${f.value.nextFundingTime ? new Date(f.value.nextFundingTime).toISOString().slice(11, 16) + ' UTC' : '—'}</dd></div>
+          </dl>
+        </article>` : emptyCard('Funding rate', 'Public funding feed unavailable right now.'));
+
+      cards.push(oi ? `
+        <article class="bp-card bp-derived-card">
+          <header><span class="card-kicker">Open interest</span>${pill(oi.provenance)}</header>
+          <b class="bp-metric">${compact(oi.value.current)}</b>
+          <p class="bp-muted ${oi.value.changePct >= 0 ? 'bp-up' : 'bp-down'}">${pct(oi.value.changePct)} over the last ${Math.round((oi.value.spanMs || 0) / 3600000)}h · ${compact(oi.value.currentValue)} USDT notional</p>
+          ${sparkline(oi.value.series.map(x => x.oi), oi.value.changePct >= 0)}
+        </article>` : emptyCard('Open interest', 'Open-interest history unavailable right now.'));
+
+      cards.push(ls ? `
+        <article class="bp-card bp-derived-card">
+          <header><span class="card-kicker">Account long / short</span>${pill(ls.provenance)}</header>
+          <b class="bp-metric">${num(ls.value.current, 2)}</b>
+          <p class="bp-muted">${(ls.value.currentLong != null ? (ls.value.currentLong * 100).toFixed(1) + '% long / ' + (ls.value.currentShort * 100).toFixed(1) + '% short' : 'Retail positioning')} · ${pct(ls.value.changePct)} vs 24h ago</p>
+          <div class="bp-ls-bar" role="img" aria-label="Long versus short account share">
+            <span style="width:${Math.round((ls.value.currentLong || 0.5) * 100)}%"></span>
+          </div>
+        </article>` : emptyCard('Long / short ratio', 'Positioning data unavailable right now.'));
+
+      cards.push(tk ? `
+        <article class="bp-card bp-derived-card">
+          <header><span class="card-kicker">Taker flow (CVD)</span>${pill(tk.provenance)}</header>
+          <b class="bp-metric ${(tk.value.deltaPct || 0) >= 0 ? 'bp-up' : 'bp-down'}">${pct(tk.value.deltaPct)}</b>
+          <p class="bp-muted">Buy ${compact(tk.value.buy)} vs sell ${compact(tk.value.sell)} in the last hour · cumulative delta ${compact(tk.value.delta)}</p>
+          ${sparkline(tk.value.series.map(x => x.ratio), (tk.value.deltaPct || 0) >= 0)}
+        </article>` : emptyCard('Taker flow', 'Taker buy/sell data unavailable right now.'));
+
+      cards.push(liq ? `
+        <article class="bp-card bp-derived-card">
+          <header><span class="card-kicker">Recent liquidations</span>${pill(liq.provenance)}</header>
+          <b class="bp-metric">${compact(liq.value.total)} USDT</b>
+          <p class="bp-muted">${compact(liq.value.longs)} longs · ${compact(liq.value.shorts)} shorts across ${liq.value.trades.length} public force orders</p>
+          <ul class="bp-liq-list">
+            ${liq.value.trades.slice(0, 5).map(t => `<li><span class="${t.side === 'LONG' ? 'bp-down' : 'bp-up'}">${t.side}</span> ${compact(t.notional)} USDT @ ${num(t.price, 2)} <small>${ago(t.time)}</small></li>`).join('') || '<li class="bp-muted">No public force orders in the current window.</li>'}
+          </ul>
+          <p class="bp-muted bp-fineprint">Binance's public endpoint only reports a partial window of forced orders, so this is a sample, not a census.</p>
+        </article>` : emptyCard('Liquidations', 'Liquidation feed unavailable right now.'));
+
+      body.innerHTML = cards.join('');
+    },
+  };
+
+  function sparkline(values, positive) {
+    const data = (values || []).filter(v => Number.isFinite(Number(v)));
+    if (data.length < 2) return '';
+    const w = 220, h = 38, pad = 2;
+    const min = Math.min(...data), max = Math.max(...data);
+    const span = max - min || 1;
+    const points = data.map((v, i) => {
+      const x = pad + (i / (data.length - 1)) * (w - pad * 2);
+      const y = h - pad - ((v - min) / span) * (h - pad * 2);
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(' ');
+    const color = positive ? 'var(--bp-chart-bullish,#60A5FA)' : 'var(--bp-chart-bearish,#F87171)';
+    return `<svg class="bp-spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="Trend sparkline"><polyline points="${points}" fill="none" stroke="${color}" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`;
+  }
+
+  /* ------------------------------------------------------------------ journal */
+
+  const JournalView = {
+    mount() {
+      if ($('#bp-journal')) return;
+      const host = document.createElement('section');
+      host.id = 'bp-journal';
+      host.className = 'bp-module';
+      host.setAttribute('aria-label', 'Signal journal and performance');
+      host.innerHTML = `
+        <div class="bp-module-head">
+          <div>
+            <div class="eyebrow">FORWARD JOURNAL · APPEND-ONLY</div>
+            <h2>Signal performance</h2>
+          </div>
+          <div class="bp-module-actions">
+            <button type="button" class="toolbtn" id="bp-journal-refresh">Recalculate</button>
+          </div>
+        </div>
+        <p class="bp-muted">A setup is recorded the first time it is seen and never edited afterwards. Outcomes are settled by the price that followed, so these statistics cannot be improved in hindsight. Only decided trades count toward win rate and average R.</p>
+        <div id="bp-journal-body" class="bp-journal-grid"></div>
+      `;
+      const anchor = $('#view-overview') || $('#view-chart-studio');
+      if (anchor) anchor.append(host);
+      $('#bp-journal-refresh')?.addEventListener('click', () => this.render());
+    },
+
+    render() {
+      const body = $('#bp-journal-body');
+      if (!body) return;
+      const journal = (window.BPJournal && window.BPJournal) || null;
+      const tracker = window.BluePeakSignalTracker;
+      if (!journal) { body.innerHTML = emptyCard('Journal unavailable', 'The journal module did not load.'); return; }
+
+      let rows = [];
+      try {
+        const stored = JSON.parse(localStorage.getItem('bp_signal_journal_v1') || '[]');
+        if (Array.isArray(stored) && stored.length) rows = journal.journalAsRows(stored);
+      } catch { /* ignore a corrupt journal and fall back to the ledger */ }
+      if (!rows.length && tracker) rows = tracker.list();
+
+      if (!rows.length) {
+        body.innerHTML = emptyCard('No settled signals yet', 'Run a scan from Pattern Scanners. Each setup is recorded at first sight and settles automatically as price moves, then appears here.');
+        return;
+      }
+
+      const m = journal.metrics(rows);
+      const byStrategy = journal.breakdown(rows, 'strategy');
+      const fmtR = v => (v == null ? '—' : (v > 0 ? '+' : '') + Number(v).toFixed(2) + 'R');
+
+      const cards = `
+        <article class="bp-card bp-derived-card"><header><span class="card-kicker">Decided trades</span></header><b class="bp-metric">${m.decided}</b><p class="bp-muted">${m.open} still open · ${m.expired} expired · ${m.total} recorded</p></article>
+        <article class="bp-card bp-derived-card"><header><span class="card-kicker">Win rate</span></header><b class="bp-metric">${m.winRate == null ? '—' : m.winRate + '%'}</b><p class="bp-muted">${m.wins} wins · ${m.losses} losses</p></article>
+        <article class="bp-card bp-derived-card"><header><span class="card-kicker">Average R</span></header><b class="bp-metric ${(m.averageR || 0) >= 0 ? 'bp-up' : 'bp-down'}">${fmtR(m.averageR)}</b><p class="bp-muted">Expectancy per decided trade</p></article>
+        <article class="bp-card bp-derived-card"><header><span class="card-kicker">Profit factor</span></header><b class="bp-metric">${m.profitFactor == null ? '—' : m.profitFactor === Infinity ? '∞' : m.profitFactor}</b><p class="bp-muted">${fmtR(m.grossProfitR)} gained vs ${fmtR(-m.grossLossR)} given back</p></article>
+        <article class="bp-card bp-derived-card"><header><span class="card-kicker">Max drawdown</span></header><b class="bp-metric bp-down">-${(m.maxDrawdownR || 0).toFixed(2)}R</b><p class="bp-muted">Largest peak-to-trough fall</p></article>
+        <article class="bp-card bp-derived-card"><header><span class="card-kicker">Total R</span></header><b class="bp-metric ${(m.totalR || 0) >= 0 ? 'bp-up' : 'bp-down'}">${fmtR(m.totalR)}</b><p class="bp-muted">Best ${fmtR(m.bestR)} · worst ${fmtR(m.worstR)} · streak ${m.streak > 0 ? m.streak + 'W' : m.streak < 0 ? (-m.streak) + 'L' : '—'}</p></article>
+      `;
+
+      const curve = equityCurve(m.equity);
+      const table = `
+        <article class="bp-card bp-derived-card bp-span-2">
+          <header><span class="card-kicker">Equity curve (cumulative R)</span></header>
+          ${curve}
+        </article>
+        <article class="bp-card bp-derived-card bp-span-2">
+          <header><span class="card-kicker">By strategy</span></header>
+          ${byStrategy.length ? `<div class="bp-table-scroll"><table class="bp-table">
+            <thead><tr><th scope="col">Strategy</th><th scope="col">Decided</th><th scope="col">Win rate</th><th scope="col">Avg R</th><th scope="col">Profit factor</th><th scope="col">Total R</th><th scope="col">Max DD</th></tr></thead>
+            <tbody>${byStrategy.map(row => `<tr><td>${row.name}</td><td>${row.decided}</td><td>${row.winRate == null ? '—' : row.winRate + '%'}</td><td>${fmtR(row.averageR)}</td><td>${row.profitFactor == null ? '—' : row.profitFactor === Infinity ? '∞' : row.profitFactor}</td><td class="${(row.totalR || 0) >= 0 ? 'bp-up' : 'bp-down'}">${fmtR(row.totalR)}</td><td>-${(row.maxDrawdownR || 0).toFixed(2)}R</td></tr>`).join('')}</tbody>
+          </table></div>` : '<p class="bp-muted">Not enough settled signals per strategy yet.</p>'}
+        </article>
+      `;
+      body.innerHTML = cards + table;
+    },
+  };
+
+  function equityCurve(equity) {
+    if (!equity || equity.length < 2) return '<p class="bp-muted">The curve appears once at least two trades have been decided.</p>';
+    const w = 640, h = 160, pad = 24;
+    const values = equity.map(p => p.cumulativeR);
+    const min = Math.min(0, ...values), max = Math.max(0, ...values);
+    const span = max - min || 1;
+    const x = i => pad + (i / (values.length - 1)) * (w - pad * 2);
+    const y = v => h - pad - ((v - min) / span) * (h - pad * 2);
+    const points = values.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+    const zeroY = y(0).toFixed(1);
+    const last = values[values.length - 1];
+    const color = last >= 0 ? 'var(--bp-chart-bullish,#60A5FA)' : 'var(--bp-chart-bearish,#F87171)';
+    return `<svg class="bp-equity" viewBox="0 0 ${w} ${h}" role="img" aria-label="Cumulative R equity curve, ending at ${last.toFixed(2)}R">
+      <line x1="${pad}" y1="${zeroY}" x2="${w - pad}" y2="${zeroY}" class="bp-equity-zero"/>
+      <polyline points="${points}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round"/>
+      <text x="${w - pad}" y="${pad}" text-anchor="end" class="bp-equity-label">${(last > 0 ? '+' : '') + last.toFixed(2)}R over ${values.length} trades</text>
+    </svg>`;
+  }
+
+  /* ------------------------------------------------------------------ data health */
+
+  const HealthView = {
+    mount() {
+      if ($('#bp-data-health')) return;
+      const host = document.createElement('section');
+      host.id = 'bp-data-health';
+      host.className = 'bp-module';
+      host.setAttribute('aria-label', 'Data source health');
+      host.innerHTML = `
+        <div class="bp-module-head">
+          <div><div class="eyebrow">PROVENANCE</div><h2>Data health</h2></div>
+          <div class="bp-module-actions"><button type="button" class="toolbtn" id="bp-health-refresh">Check now</button></div>
+        </div>
+        <p class="bp-muted">Which source served the last value, and whether it was live, delayed, cached or stale. A stale series is never used to build a signal.</p>
+        <div id="bp-health-body" class="bp-health-list"></div>
+      `;
+      const anchor = $('#view-settings');
+      if (anchor) anchor.append(host); else $('#view-overview')?.appendChild(host);
+      $('#bp-health-refresh')?.addEventListener('click', () => this.render());
+    },
+
+    render() {
+      const body = $('#bp-health-body');
+      if (!body) return;
+      const scanner = window.BPAssetScanner;
+      const status = scanner && scanner.sourceStatus;
+      const rows = [];
+      if (status) {
+        rows.push({
+          name: 'Spot candles & tickers',
+          source: status.lastSource === 'binance' ? 'Binance public mirrors' : status.lastSource,
+          provenance: status.fallbacks ? 'delayed' : 'live',
+          detail: status.fallbacks ? `${status.fallbacks} fallback(s) used; last at ${status.lastFallbackAt ? ago(status.lastFallbackAt) : '—'}` : 'Primary feed',
+        });
+      }
+      const deriv = DerivativesView.state.data;
+      if (deriv) {
+        rows.push({ name: 'Derivatives (futures)', source: deriv.symbol, provenance: deriv.provenance, detail: `${deriv.coverage} feeds responded` });
+      }
+      body.innerHTML = rows.length ? rows.map(row => `
+        <div class="bp-health-row">
+          <span class="bp-health-name">${row.name}</span>
+          <span class="bp-health-source">${row.source}</span>
+          ${pill(row.provenance)}
+          <span class="bp-health-detail">${row.detail}</span>
+        </div>`).join('') : '<p class="bp-muted">No data fetched in this session yet.</p>';
+    },
+  };
+
+  /* ------------------------------------------------------------------ boot */
+
+  let booted = false;
+  function boot() {
+    if (booted) return;
+    booted = true;
+    DerivativesView.mount();
+    JournalView.mount();
+    HealthView.mount();
+    JournalView.render();
+    HealthView.render();
+
+    /* follow the chart's selection so the panel always describes what the user is looking at */
+    const sym = window.__bpSelectedSymbol;
+    DerivativesView.state.symbol = (typeof sym === 'function' && sym()) || 'BTCUSDT';
+    const chip = $('#bp-deriv-symbol');
+    if (chip) chip.textContent = DerivativesView.state.symbol;
+    DerivativesView.load();
+
+    window.addEventListener('bp:symbol-change', event => {
+      DerivativesView.setSymbol(event.detail && event.detail.symbol);
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && Date.now() - DerivativesView.state.refreshAt > 120000) DerivativesView.load();
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
+  else boot();
+
+  window.BPDerivUI = { DerivativesView, JournalView, HealthView, boot };
+})();

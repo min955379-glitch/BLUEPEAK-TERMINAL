@@ -1,0 +1,186 @@
+/* BluePeak Terminal — server-side alerts panel.
+ *
+ * The browser tab cannot alert you when it is closed, so the scan lives in a Supabase
+ * edge function on a cron. This module is the UI for that function: whether the
+ * channels are wired, a "scan now" button, a delivery preview and the saved ledger.
+ *
+ * It never asks for a Telegram token or Discord webhook in the browser — those are
+ * Supabase secrets, set once with the CLI. Keep it that way.
+ */
+(function (root) {
+  'use strict';
+
+  /* Auth is an HttpOnly cookie, so the browser cannot call Supabase directly. The Vercel
+   * gateway (/api/alerts) holds the session, attaches the token and forwards the action. */
+  const ENDPOINT = '/api/alerts';
+
+  let status = null;
+  let busy = false;
+
+  async function call(action, body = {}) {
+    const res = await fetch(ENDPOINT, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ action, ...body }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+    return data;
+  }
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+
+  function channelRow(name, ready, detail) {
+    const row = el('div', 'bp-alert-channel');
+    const dot = el('i', `bp-health-dot ${ready ? 'ok' : 'warn'}`);
+    dot.setAttribute('aria-hidden', 'true');
+    row.appendChild(dot);
+    const label = el('div', 'bp-alert-channel-main');
+    label.appendChild(el('b', null, name));
+    label.appendChild(el('small', 'bp-muted', ready ? 'Wired' : detail || 'Not configured'));
+    row.appendChild(label);
+    return row;
+  }
+
+  function render(host) {
+    host.innerHTML = '';
+    const card = el('section', 'bp-card bp-alert-card');
+    const head = el('div', 'bp-alert-head');
+    head.appendChild(el('h3', null, 'Server-side alerts'));
+    const badge = el('span', 'bp-prov bp-prov-live');
+    badge.textContent = status && status.channels && (status.channels.telegram || status.channels.discord) ? 'READY' : 'SETUP NEEDED';
+    head.appendChild(badge);
+    card.appendChild(head);
+
+    card.appendChild(el('p', 'bp-muted bp-alert-copy',
+      'The scan runs on a schedule in Supabase, so setups reach you even when this tab is closed.'));
+
+    const channels = el('div', 'bp-alert-channels');
+    const c = (status && status.channels) || {};
+    channels.appendChild(channelRow('Telegram', !!c.telegram, 'Add BLUEPEAK_TELEGRAM_TOKEN and BLUEPEAK_TELEGRAM_CHAT_ID'));
+    channels.appendChild(channelRow('Discord', !!c.discord, 'Add BLUEPEAK_DISCORD_WEBHOOK'));
+    channels.appendChild(channelRow('Cron schedule', !!c.cron, 'Add BLUEPEAK_CRON_SECRET and a pg_cron job'));
+    card.appendChild(channels);
+
+    const actions = el('div', 'bp-alert-actions');
+    const scanBtn = el("button", "toolbtn bp-btn-primary", busy ? "Scanning…" : "Scan now");
+    scanBtn.type = 'button';
+    scanBtn.disabled = busy;
+    scanBtn.addEventListener('click', () => run(host, 'scan', {}));
+    actions.appendChild(scanBtn);
+
+    const previewBtn = el('button', 'toolbtn', 'Preview message');
+    previewBtn.type = 'button';
+    previewBtn.disabled = busy;
+    previewBtn.addEventListener('click', () => run(host, 'scan', { dry_run: true }));
+    actions.appendChild(previewBtn);
+
+    const testBtn = el('button', 'toolbtn', 'Send test');
+    testBtn.type = 'button';
+    testBtn.disabled = busy || !((c.telegram) || (c.discord));
+    testBtn.addEventListener('click', () => run(host, 'test-notify', {}));
+    actions.appendChild(testBtn);
+    card.appendChild(actions);
+
+    const output = el('div', 'bp-alert-output');
+    output.id = 'bp-alert-output';
+    output.setAttribute('role', 'status');
+    output.setAttribute('aria-live', 'polite');
+    card.appendChild(output);
+    host.appendChild(card);
+
+    renderSetup(card);
+  }
+
+  function renderSetup(card) {
+    const details = el('details', 'bp-alert-setup');
+    const summary = el('summary', null, 'Where to paste the keys');
+    details.appendChild(summary);
+    const list = el('ol', 'bp-alert-steps');
+    const steps = [
+      ['Telegram', 'Message @BotFather → /newbot → copy the token. Then message your new bot once and open https://api.telegram.org/bot<TOKEN>/getUpdates to copy the chat id.'],
+      ['Discord', 'Server settings → Integrations → Webhooks → New webhook → Copy webhook URL.'],
+      ['Supabase secrets', 'Run: npx supabase secrets set BLUEPEAK_TELEGRAM_TOKEN=… BLUEPEAK_TELEGRAM_CHAT_ID=… BLUEPEAK_DISCORD_WEBHOOK=… BLUEPEAK_CRON_SECRET=<random-string>'],
+      ['Schedule', 'Run the SQL in supabase/migrations/20261210180500_schedule_server_scan.sql, which calls the function every 15 minutes with the cron secret.'],
+    ];
+    for (const [title, body] of steps) {
+      const li = el('li');
+      li.appendChild(el('b', null, title));
+      li.appendChild(document.createTextNode(` ${body}`));
+      list.appendChild(li);
+    }
+    details.appendChild(list);
+    details.appendChild(el('p', 'bp-muted bp-alert-disclaimer',
+      'Nothing is ever bought or sold. Alerts are research notifications only, not financial advice.'));
+    card.appendChild(details);
+  }
+
+  async function run(host, action, body) {
+    busy = true;
+    render(host);
+    const out = host.querySelector('#bp-alert-output');
+    try {
+      if (!status) status = await call('status');
+      const data = await call(action, body);
+      if (action === 'test-notify') {
+        const ok = Object.entries(data.delivery || {}).filter(([, v]) => v.ok).map(([k]) => k);
+        out.appendChild(el('p', ok.length ? 'bp-alert-ok' : 'bp-alert-err',
+          ok.length ? `Test delivered to ${ok.join(' and ')}.` : 'No channel accepted the test; check the secrets.'));
+      } else if (data.report && data.report.preview) {
+        const pre = el('pre', 'bp-alert-preview');
+        pre.textContent = data.report.preview;
+        out.appendChild(el('p', 'bp-alert-ok', 'Preview only — nothing was sent.'));
+        out.appendChild(pre);
+      } else if (data.report) {
+        const r = data.report;
+        const parts = [];
+        if (r.scanned) parts.push(`${r.scanned} symbol${r.scanned === 1 ? '' : 's'} scanned`);
+        if (r.signals) parts.push(`${r.signals} setup${r.signals === 1 ? '' : 's'} found`);
+        if (r.alerted) parts.push(`${r.alerted} message${r.alerted === 1 ? '' : 's'} sent`);
+        if (r.settled) parts.push(`${r.settled} settled`);
+        if (r.skipped) parts.push(r.skipped);
+        out.appendChild(el('p', 'bp-alert-ok', parts.join(' · ') || 'Scan finished.'));
+      } else {
+        out.appendChild(el('p', 'bp-alert-ok', 'Done.'));
+      }
+      const fresh = await call('status');
+      status = fresh;
+    } catch (error) {
+      out.appendChild(el('p', 'bp-alert-err', String(error && error.message || error)));
+    } finally {
+      busy = false;
+      /* Re-render the controls but keep the output node the caller is looking at. */
+      const previous = out.innerHTML;
+      render(host);
+      const next = host.querySelector('#bp-alert-output');
+      if (next) next.innerHTML = previous;
+    }
+  }
+
+  function mount(hostSelector = '#bp-alert-host') {
+    const host = document.querySelector(hostSelector);
+    if (!host) return;
+    render(host);
+    call('status').then(s => { status = s; render(host); }).catch(() => { /* stay offline-safe */ });
+  }
+
+  root.BPServerAlerts = { mount, call, get status() { return status; } };
+
+  /* Only mount when the workspace view is on screen; the board is the natural home for
+   * the "keeps running when you close the tab" controls. */
+  function boot() {
+    const view = document.getElementById('view-workspace');
+    if (!view) return;
+    const start = () => { if (view.classList.contains('is-active')) mount(); };
+    new MutationObserver(start).observe(view, { attributes: true, attributeFilter: ['class'] });
+    start();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})(window);

@@ -223,7 +223,7 @@ for (const [theme, expectedBg] of [['dark', '#121210'], ['light', '#FFFFFF']]) {
 const sourceFiles = [];
 function collect(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (entry.name === '.git' || entry.name === 'node_modules' || entry.name.startsWith('test-')) continue;
+    if (entry.name === '.git' || entry.name === 'node_modules' || entry.name === 'vendor' || entry.name.startsWith('test-')) continue;
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) collect(full);
     else if (/\.(?:css|html|js)$/i.test(entry.name)) sourceFiles.push(full);

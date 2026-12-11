@@ -1,0 +1,442 @@
+/* BluePeak Terminal — widget workspace.
+ *
+ * A drag / resize / add / remove panel grid whose layout is saved per user. Implemented
+ * with the pointer events API and CSS grid rather than a framework, so it costs ~12 KB and
+ * works with touch and keyboard.
+ *
+ * Original implementation. The widget-based workspace idea was studied from OpenTerminal
+ * (MIT) and profitmaker (MIT + Commons Clause — ideas only, no code copied).
+ *
+ * Accessibility: every widget has a keyboard menu (Ctrl/⌘+Shift+M) offering move up/down,
+ * widen/narrow, hide and reset, so the layout is fully operable without a mouse.
+ */
+(function () {
+  'use strict';
+
+  /* v2: the widget set changed when the workspace moved to its own view, so the saved
+   * layout key is bumped rather than migrated. */
+  const STORAGE_KEY = 'bp_workspace_v2';
+  const MAX_COLS = 12;
+
+  /* Only widgets that host a real component live here — no placeholder panels. */
+  const WIDGETS = {
+    chart:   { title: 'Chart', w: 8, h: 2, removable: false },
+    deriv:   { title: 'Derivatives', w: 4, h: 2, removable: true },
+    journal: { title: 'Signal performance', w: 6, h: 1, removable: true },
+    health:  { title: 'Data health', w: 6, h: 1, removable: true },
+  };
+
+  function defaults() {
+    return {
+      order: ['chart', 'deriv', 'journal', 'health'],
+      sizes: { chart: { w: 8, h: 2 }, deriv: { w: 4, h: 2 }, journal: { w: 6, h: 1 }, health: { w: 6, h: 1 } },
+      hidden: [],
+    };
+  }
+
+  function load() {
+    const base = defaults();
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (!raw || typeof raw !== 'object') return base;
+      const order = Array.isArray(raw.order) ? raw.order.filter(id => WIDGETS[id]) : base.order;
+      for (const id of base.order) if (!order.includes(id)) order.push(id);
+      return {
+        order,
+        sizes: Object.assign({}, base.sizes, raw.sizes && typeof raw.sizes === 'object' ? raw.sizes : {}),
+        hidden: Array.isArray(raw.hidden) ? raw.hidden.filter(id => WIDGETS[id]) : [],
+      };
+    } catch { return base; }
+  }
+
+  function save(layout) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(layout)); } catch { /* storage full or blocked */ }
+    /* also mirror to the signed-in profile when the access layer exposes one */
+    try { window.dispatchEvent(new CustomEvent('bp:workspace-save', { detail: layout })); } catch { /* noop */ }
+  }
+
+  let layout = load();
+  let host = null;
+  let dragging = null;
+
+  function ensureHost() {
+    if (host) return host;
+    const anchor = document.querySelector('#view-workspace') || document.querySelector('.app-main');
+    if (!anchor) return null;
+    host = document.createElement('section');
+    host.id = 'bp-workspace';
+    host.className = 'bp-workspace';
+    host.setAttribute('aria-label', 'Widget workspace');
+    host.innerHTML = `
+      <div class="bp-workspace-bar">
+        <div><div class="eyebrow">WORKSPACE</div><h2>Your layout</h2></div>
+        <div class="bp-workspace-actions">
+          <button type="button" class="toolbtn" id="bp-ws-add" aria-haspopup="true" aria-expanded="false">Add widget</button>
+          <button type="button" class="toolbtn" id="bp-ws-reset">Reset layout</button>
+        </div>
+      </div>
+      <div class="bp-workspace-grid" id="bp-ws-grid"></div>
+      <p class="bp-muted bp-ws-hint">Drag a widget by its header to reorder it, or drag its bottom-right corner to resize. Everything is also reachable from the keyboard: focus a widget header and press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd>.</p>
+      <ul class="bp-ws-menu" id="bp-ws-menu" role="menu" hidden></ul>
+    `;
+    anchor.append(host);
+    host.querySelector('#bp-ws-reset').addEventListener('click', reset);
+    host.querySelector('#bp-ws-add').addEventListener('click', toggleAddMenu);
+    render();
+    return host;
+  }
+
+  function render() {
+    if (!host) return;
+    const grid = host.querySelector('#bp-ws-grid');
+    const visible = layout.order.filter(id => !layout.hidden.includes(id));
+    grid.innerHTML = visible.map(id => {
+      const meta = WIDGETS[id];
+      const size = layout.sizes[id] || { w: meta.w, h: meta.h };
+      const w = Math.max(3, Math.min(MAX_COLS, Number(size.w) || meta.w));
+      const h = Math.max(1, Math.min(3, Number(size.h) || meta.h));
+      return `
+        <article class="bp-widget" data-widget="${id}" style="--w:${w};--h:${h}" tabindex="0" aria-label="${meta.title} widget">
+          <header class="bp-widget-head" data-drag-handle>
+            <span class="bp-widget-grip" aria-hidden="true">⠿</span>
+            <h3>${meta.title}</h3>
+            <span class="bp-widget-tools">
+              ${meta.removable ? `<button type="button" class="bp-widget-btn" data-widget-hide="${id}" aria-label="Hide ${meta.title} widget">×</button>` : ''}
+            </span>
+          </header>
+          <div class="bp-widget-body" data-widget-body="${id}">
+            ${placeholder(id)}
+          </div>
+          <span class="bp-widget-resize" data-resize="${id}" role="separator" aria-label="Resize ${meta.title}" tabindex="-1"></span>
+        </article>`;
+    }).join('');
+    mountBodies();
+    wireDrag();
+    wireKeyboard();
+  }
+
+  /* Widget bodies re-host the real components that already exist elsewhere in the page,
+   * so there is exactly one implementation of each panel. */
+  function placeholder(id) {
+    const map = {
+      chart: 'Loading chart…',
+      deriv: 'Loading derivatives context…',
+      journal: 'Loading signal performance…',
+      health: 'Loading data health…',
+    };
+    return `<p class="bp-widget-placeholder bp-muted">${map[id] || ''}</p>`;
+  }
+
+  function mountBodies() {
+    /* Derivatives, journal and health move their existing sections in; chart and watch stay
+     * where they are and simply report themselves here as links, so nothing is duplicated. */
+    const slots = {
+      deriv: document.querySelector('#bp-derivatives'),
+      journal: document.querySelector('#bp-journal'),
+      health: document.querySelector('#bp-data-health'),
+    };
+    for (const [id, node] of Object.entries(slots)) {
+      if (!node) continue;
+      const target = host.querySelector(`[data-widget-body="${id}"]`);
+      if (target) {
+        target.innerHTML = '';
+        target.append(node);
+        node.classList.add('bp-widget-embedded');
+      }
+    }
+    const chartBody = host.querySelector('[data-widget-body="chart"]');
+    if (chartBody && !host.querySelector('#bp-widget-chart-host')) {
+      chartBody.style.padding = '0';
+      chartBody.innerHTML = `
+        <div id="bp-widget-chart-host" class="bp-prochart"><div class="bp-prochart-legend" id="bp-widget-chart-legend">Loading chart…</div></div>`;
+    }
+    mountProChart();
+    window.dispatchEvent(new CustomEvent('bp:workspace-ready'));
+  }
+
+  /* The pro chart lives in the workspace widget: it reads the candle series that
+   * market-core already loaded, so there is one data path and no duplicate fetch. */
+  let proChart = null;
+  let chartSymbol = null;
+
+  function mountProChart() {
+    const hostEl = host && host.querySelector('#bp-widget-chart-host');
+    if (!hostEl || !window.BPChart) return;
+    /* A hidden view measures 0px, and Lightweight Charts throws while painting at zero
+     * height — so the chart is only created once the widget actually has a size. */
+    if (hostEl.clientHeight < 80 || hostEl.clientWidth < 120) return;
+    if (!proChart) {
+      proChart = window.BPChart.create(hostEl, {});
+      if (!proChart) return;
+      proChart.setLegend(host.querySelector('#bp-widget-chart-legend'));
+      for (const def of window.BPChart.INDICATOR_DEFS) {
+        proChart.toggle(def.key, def.key === 'sma50' || def.key === 'sma200');
+      }
+    }
+    refreshProChart();
+  }
+
+  function refreshProChart() {
+    if (!proChart || !window.BluePeakTerminal) return;
+    const candles = typeof window.BluePeakTerminal.getKlines === 'function' ? window.BluePeakTerminal.getKlines() : null;
+    const symbol = typeof window.BluePeakTerminal.getSelected === 'function' ? window.BluePeakTerminal.getSelected() : null;
+    if (!Array.isArray(candles) || candles.length < 5) {
+      const legend = host && host.querySelector('#bp-widget-chart-legend');
+      if (legend) legend.textContent = 'Waiting for candle history…';
+      return;
+    }
+    const key = `${symbol}:${candles.length}:${candles[candles.length - 1].time}`;
+    if (key === chartSymbol) return;
+    chartSymbol = key;
+    try {
+      proChart.setData(candles, window.BPChart.computeAll(candles));
+    } catch { /* a partially built series simply redraws on the next tick */ }
+  }
+
+  window.addEventListener('bp:symbol-change', () => setTimeout(refreshProChart, 400));
+
+  /* The view is toggled by class, so create the chart the first time the board opens. */
+  (function watchView() {
+    const view = document.getElementById('view-workspace');
+    if (!view) return;
+    const observer = new MutationObserver(() => {
+      if (!view.classList.contains('is-active')) {
+        /* The view is display:none now. Lightweight Charts cannot paint at zero size, so
+         * the instance is torn down and rebuilt on the next visit instead of erroring in
+         * the background. */
+        if (proChart) {
+          try { proChart.destroy(); } catch { /* already gone */ }
+          proChart = null;
+          chartSymbol = null;
+        }
+        return;
+      }
+      mountProChart();
+      if (proChart) setTimeout(() => { try { proChart.resize(); } catch { /* ignore */ } }, 60);
+    });
+    observer.observe(view, { attributes: true, attributeFilter: ['class'] });
+  })();
+  setInterval(() => { if (document.visibilityState === 'visible') refreshProChart(); }, 4000);
+
+  function wireDrag() {
+    for (const el of host.querySelectorAll('.bp-widget')) {
+      el.addEventListener('pointerdown', onPointerDown);
+    }
+    for (const handle of host.querySelectorAll('[data-resize]')) {
+      handle.addEventListener('pointerdown', onResizeDown);
+    }
+    for (const button of host.querySelectorAll('[data-widget-hide]')) {
+      button.addEventListener('click', () => hide(button.dataset.widgetHide));
+    }
+  }
+
+  function onPointerDown(event) {
+    const head = event.target.closest('[data-drag-handle]');
+    if (!head || event.target.closest('button')) return;
+    const widget = head.closest('.bp-widget');
+    if (!widget) return;
+    dragging = { id: widget.dataset.widget, startX: event.clientX, startY: event.clientY, moved: false, widget };
+    widget.classList.add('is-dragging');
+    widget.setPointerCapture?.(event.pointerId);
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp, { once: true });
+  }
+
+  function onPointerMove(event) {
+    if (!dragging) return;
+    const dx = event.clientX - dragging.startX;
+    const dy = event.clientY - dragging.startY;
+    if (!dragging.moved && Math.hypot(dx, dy) < 6) return;
+    dragging.moved = true;
+    dragging.widget.style.transform = `translate(${dx}px, ${dy}px)`;
+    dragging.widget.style.zIndex = '5';
+    /* highlight the widget under the pointer so the drop target is obvious */
+    const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('.bp-widget');
+    for (const el of host.querySelectorAll('.bp-widget')) el.classList.toggle('is-drop-target', !!target && el === target && el !== dragging.widget);
+  }
+
+  function onPointerUp(event) {
+    window.removeEventListener('pointermove', onPointerMove);
+    if (!dragging) return;
+    const { widget, id, moved } = dragging;
+    widget.style.transform = '';
+    widget.style.zIndex = '';
+    widget.classList.remove('is-dragging');
+    for (const el of host.querySelectorAll('.bp-widget')) el.classList.remove('is-drop-target');
+    dragging = null;
+    if (!moved) return;
+    const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('.bp-widget');
+    if (target && target !== widget) {
+      const targetId = target.dataset.widget;
+      const order = layout.order.filter(x => !layout.hidden.includes(x));
+      const from = order.indexOf(id), to = order.indexOf(targetId);
+      if (from > -1 && to > -1) {
+        order.splice(from, 1);
+        order.splice(to, 0, id);
+        layout.order = [...order, ...layout.order.filter(x => !order.includes(x))];
+        save(layout);
+        render();
+      }
+    }
+  }
+
+  function onResizeDown(event) {
+    const id = event.currentTarget.dataset.resize;
+    const start = { x: event.clientX, y: event.clientY, w: layout.sizes[id].w, h: layout.sizes[id].h };
+    event.preventDefault();
+    const move = e => {
+      const colWidth = (host.querySelector('.bp-workspace-grid').clientWidth / MAX_COLS) || 80;
+      const dw = Math.round((e.clientX - start.x) / colWidth);
+      const dh = Math.round((e.clientY - start.y) / 90);
+      layout.sizes[id] = {
+        w: Math.max(3, Math.min(MAX_COLS, start.w + dw)),
+        h: Math.max(1, Math.min(3, start.h + dh)),
+      };
+      const widget = host.querySelector(`[data-widget="${id}"]`);
+      if (widget) { widget.style.setProperty('--w', layout.sizes[id].w); widget.style.setProperty('--h', layout.sizes[id].h); }
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      save(layout);
+      render();
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up, { once: true });
+  }
+
+  /* Keyboard operation: a small menu anchored to the focused widget. */
+  function wireKeyboard() {
+    for (const widget of host.querySelectorAll('.bp-widget')) {
+      widget.addEventListener('keydown', event => {
+        if (event.key.toLowerCase() === 'm' && event.ctrlKey && event.shiftKey) {
+          event.preventDefault();
+          openMenu(widget);
+        }
+      });
+    }
+  }
+
+  function openMenu(widget) {
+    const id = widget.dataset.widget;
+    const meta = WIDGETS[id];
+    const menu = host.querySelector('#bp-ws-menu');
+    const size = layout.sizes[id];
+    const actions = [
+      { label: 'Move left', run: () => shift(id, -1) },
+      { label: 'Move right', run: () => shift(id, 1) },
+      { label: 'Narrower', run: () => resizeBy(id, -1, 0) },
+      { label: 'Wider', run: () => resizeBy(id, 1, 0) },
+      { label: 'Shorter', run: () => resizeBy(id, 0, -1) },
+      { label: 'Taller', run: () => resizeBy(id, 0, 1) },
+      meta.removable ? { label: 'Hide widget', run: () => hide(id) } : null,
+      { label: 'Reset layout', run: reset },
+    ].filter(Boolean);
+    menu.innerHTML = actions.map((a, i) => `<li role="none"><button type="button" role="menuitem" data-menu-index="${i}">${a.label}</button></li>`).join('');
+    menu.hidden = false;
+    const rect = widget.getBoundingClientRect();
+    menu.style.top = `${rect.top + window.scrollY + 8}px`;
+    menu.style.left = `${rect.left + window.scrollX + 8}px`;
+    menu.querySelector('button')?.focus();
+    menu.onclick = e => {
+      const button = e.target.closest('[data-menu-index]');
+      if (!button) return;
+      actions[Number(button.dataset.menuIndex)].run();
+      menu.hidden = true;
+      widget.focus();
+    };
+    const closeOnEscape = e => {
+      if (e.key === 'Escape') { menu.hidden = true; widget.focus(); document.removeEventListener('keydown', closeOnEscape); }
+    };
+    document.addEventListener('keydown', closeOnEscape);
+    menu.dataset.size = `${size.w}x${size.h}`;
+  }
+
+  function shift(id, delta) {
+    const visible = layout.order.filter(x => !layout.hidden.includes(x));
+    const from = visible.indexOf(id), to = from + delta;
+    if (from < 0 || to < 0 || to >= visible.length) return;
+    [visible[from], visible[to]] = [visible[to], visible[from]];
+    layout.order = [...visible, ...layout.order.filter(x => !visible.includes(x))];
+    save(layout); render();
+    host.querySelector(`[data-widget="${id}"]`)?.focus();
+  }
+
+  function resizeBy(id, dw, dh) {
+    const size = layout.sizes[id] || { w: WIDGETS[id].w, h: WIDGETS[id].h };
+    layout.sizes[id] = {
+      w: Math.max(3, Math.min(MAX_COLS, size.w + dw)),
+      h: Math.max(1, Math.min(3, size.h + dh)),
+    };
+    save(layout); render();
+    host.querySelector(`[data-widget="${id}"]`)?.focus();
+  }
+
+  function hide(id) {
+    if (!WIDGETS[id] || !WIDGETS[id].removable) return;
+    if (!layout.hidden.includes(id)) layout.hidden.push(id);
+    save(layout); render();
+    announce(`${WIDGETS[id].title} hidden. Use Add widget to bring it back.`);
+  }
+
+  function show(id) {
+    layout.hidden = layout.hidden.filter(x => x !== id);
+    save(layout); render();
+    announce(`${WIDGETS[id].title} shown.`);
+  }
+
+  function reset() {
+    layout = defaults();
+    save(layout); render();
+    announce('Layout reset to the default.');
+  }
+
+  function toggleAddMenu(event) {
+    const button = event.currentTarget;
+    const existing = host.querySelector('#bp-ws-addmenu');
+    if (existing) { existing.remove(); button.setAttribute('aria-expanded', 'false'); return; }
+    const menu = document.createElement('ul');
+    menu.id = 'bp-ws-addmenu';
+    menu.className = 'bp-ws-menu';
+    menu.setAttribute('role', 'menu');
+    const hidden = layout.hidden;
+    menu.innerHTML = hidden.length
+      ? hidden.map(id => `<li role="none"><button type="button" role="menuitem" data-add="${id}">${WIDGETS[id].title}</button></li>`).join('')
+      : '<li role="none"><span class="bp-muted">All widgets are already on the board.</span></li>';
+    button.parentElement.append(menu);
+    button.setAttribute('aria-expanded', 'true');
+    menu.onclick = e => {
+      const id = e.target.closest('[data-add]')?.dataset.add;
+      if (id) { show(id); menu.remove(); button.setAttribute('aria-expanded', 'false'); }
+    };
+    const close = e => { if (!menu.contains(e.target) && e.target !== button) { menu.remove(); button.setAttribute('aria-expanded', 'false'); document.removeEventListener('click', close); } };
+    setTimeout(() => document.addEventListener('click', close), 0);
+  }
+
+  function announce(message) {
+    let live = document.querySelector('#bp-ws-live');
+    if (!live) {
+      live = document.createElement('p');
+      live.id = 'bp-ws-live';
+      live.className = 'sr-only';
+      live.setAttribute('aria-live', 'polite');
+      document.body.append(live);
+    }
+    live.textContent = message;
+  }
+
+  function mount() {
+    /* the host node is created once; re-mounting after a view switch re-attaches the chart
+     * because the canvas lives inside that same node */
+    if (proChart && host && !host.isConnected) { proChart = null; chartSymbol = null; }
+    if (!ensureHost()) return;
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, { once: true });
+  else mount();
+
+  window.BPWorkspace = {
+    mount, render, reset, show, hide,
+    getLayout: () => JSON.parse(JSON.stringify(layout)),
+    widgets: WIDGETS,
+  };
+})();
