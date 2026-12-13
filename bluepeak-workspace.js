@@ -59,6 +59,37 @@
   let host = null;
   let dragging = null;
 
+  const EMBEDDED_SELECTORS = {
+    deriv: '#bp-derivatives',
+    journal: '#bp-journal',
+    health: '#bp-data-health',
+    alerts: '#bp-alerts, #bp-server-alerts',
+  };
+  const detachedNodes = new Map();
+
+  function isDarkTheme() {
+    if (window.BluePeakTheme && typeof window.BluePeakTheme.theme === 'string') {
+      return window.BluePeakTheme.theme !== 'light';
+    }
+    return document.documentElement.getAttribute('data-theme') !== 'light';
+  }
+
+  function preserveLiveWidgets(grid) {
+    if (!grid) return;
+    for (const [id, selector] of Object.entries(EMBEDDED_SELECTORS)) {
+      const node = grid.querySelector(selector);
+      if (node) {
+        node.remove();
+        detachedNodes.set(id, node);
+      }
+    }
+    if (proChart) {
+      try { proChart.destroy(); } catch { /* already gone */ }
+      proChart = null;
+      chartSymbol = null;
+    }
+  }
+
   function ensureHost() {
     if (host) return host;
     const anchor = document.querySelector('#view-workspace') || document.querySelector('.app-main');
@@ -89,6 +120,7 @@
   function render() {
     if (!host) return;
     const grid = host.querySelector('#bp-ws-grid');
+    preserveLiveWidgets(grid);
     const visible = layout.order.filter(id => !layout.hidden.includes(id));
     grid.innerHTML = visible.map(id => {
       const meta = WIDGETS[id];
@@ -130,18 +162,18 @@
   function mountBodies() {
     /* Derivatives, journal and health move their existing sections in; chart and watch stay
      * where they are and simply report themselves here as links, so nothing is duplicated. */
-    const slots = {
-      deriv: document.querySelector('#bp-derivatives'),
-      journal: document.querySelector('#bp-journal'),
-      health: document.querySelector('#bp-data-health'),
-    };
-    for (const [id, node] of Object.entries(slots)) {
+    for (const [id, selector] of Object.entries(EMBEDDED_SELECTORS)) {
+      const node = detachedNodes.get(id) || document.querySelector(selector);
       if (!node) continue;
       const target = host.querySelector(`[data-widget-body="${id}"]`);
       if (target) {
         target.innerHTML = '';
         target.append(node);
         node.classList.add('bp-widget-embedded');
+        detachedNodes.delete(id);
+      } else {
+        /* Keep hidden embedded widgets alive in detachedNodes so Add widget restores them intact. */
+        detachedNodes.set(id, node);
       }
     }
     const chartBody = host.querySelector('[data-widget-body="chart"]');
@@ -166,7 +198,7 @@
      * height — so the chart is only created once the widget actually has a size. */
     if (hostEl.clientHeight < 80 || hostEl.clientWidth < 120) return;
     if (!proChart) {
-      proChart = window.BPChart.create(hostEl, {});
+      proChart = window.BPChart.create(hostEl, { isDark: isDarkTheme() });
       if (!proChart) return;
       proChart.setLegend(host.querySelector('#bp-widget-chart-legend'));
       for (const def of window.BPChart.INDICATOR_DEFS) {
@@ -174,18 +206,20 @@
       }
     }
     refreshProChart();
+    requestAnimationFrame(() => { try { proChart && proChart.resize(); } catch { /* ignore */ } });
   }
 
   function refreshProChart() {
     if (!proChart || !window.BluePeakTerminal) return;
     const candles = typeof window.BluePeakTerminal.getKlines === 'function' ? window.BluePeakTerminal.getKlines() : null;
     const symbol = typeof window.BluePeakTerminal.getSelected === 'function' ? window.BluePeakTerminal.getSelected() : null;
+    const tf = typeof window.BluePeakTerminal.getInterval === 'function' ? window.BluePeakTerminal.getInterval() : '';
     if (!Array.isArray(candles) || candles.length < 5) {
       const legend = host && host.querySelector('#bp-widget-chart-legend');
       if (legend) legend.textContent = 'Waiting for candle history…';
       return;
     }
-    const key = `${symbol}:${candles.length}:${candles[candles.length - 1].time}`;
+    const key = `${symbol}:${tf}:${candles.length}:${candles[0].time}:${candles[candles.length - 1].time}`;
     if (key === chartSymbol) return;
     chartSymbol = key;
     try {
@@ -194,6 +228,19 @@
   }
 
   window.addEventListener('bp:symbol-change', () => setTimeout(refreshProChart, 400));
+  window.addEventListener('bp-theme-change', event => {
+    const next = event && event.detail && event.detail.theme ? event.detail.theme !== 'light' : isDarkTheme();
+    if (proChart && typeof proChart.setTheme === 'function') {
+      try { proChart.setTheme(next); } catch { /* ignore */ }
+    }
+  });
+  document.addEventListener('click', event => {
+    if (event.target && event.target.closest && event.target.closest('.tf[data-tf]')) {
+      chartSymbol = null;
+      setTimeout(refreshProChart, 300);
+      setTimeout(refreshProChart, 1200);
+    }
+  });
 
   /* The view is toggled by class, so create the chart the first time the board opens. */
   (function watchView() {
@@ -231,15 +278,17 @@
   }
 
   function onPointerDown(event) {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
     const head = event.target.closest('[data-drag-handle]');
     if (!head || event.target.closest('button')) return;
     const widget = head.closest('.bp-widget');
     if (!widget) return;
-    dragging = { id: widget.dataset.widget, startX: event.clientX, startY: event.clientY, moved: false, widget };
+    dragging = { id: widget.dataset.widget, startX: event.clientX, startY: event.clientY, moved: false, widget, pointerId: event.pointerId };
     widget.classList.add('is-dragging');
-    widget.setPointerCapture?.(event.pointerId);
+    try { widget.setPointerCapture?.(event.pointerId); } catch { /* ignore */ }
     window.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerup', onPointerUp, { once: true });
+    window.addEventListener('pointercancel', onPointerCancel, { once: true });
   }
 
   function onPointerMove(event) {
@@ -255,17 +304,33 @@
     for (const el of host.querySelectorAll('.bp-widget')) el.classList.toggle('is-drop-target', !!target && el === target && el !== dragging.widget);
   }
 
-  function onPointerUp(event) {
+  function cleanupDrag(pointerId) {
     window.removeEventListener('pointermove', onPointerMove);
-    if (!dragging) return;
-    const { widget, id, moved } = dragging;
-    widget.style.transform = '';
-    widget.style.zIndex = '';
-    widget.classList.remove('is-dragging');
+    window.removeEventListener('pointerup', onPointerUp);
+    window.removeEventListener('pointercancel', onPointerCancel);
+    if (!dragging) return null;
+    const current = dragging;
+    try { current.widget.releasePointerCapture?.(pointerId ?? current.pointerId); } catch { /* ignore */ }
+    current.widget.style.transform = '';
+    current.widget.style.zIndex = '';
+    current.widget.classList.remove('is-dragging');
     for (const el of host.querySelectorAll('.bp-widget')) el.classList.remove('is-drop-target');
     dragging = null;
-    if (!moved) return;
-    const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('.bp-widget');
+    return current;
+  }
+
+  function onPointerCancel(event) {
+    cleanupDrag(event.pointerId);
+  }
+
+  function onPointerUp(event) {
+    /* Resolve drop target before removing .is-dragging (pointer-events: none) and transform. */
+    const target = dragging && dragging.moved
+      ? document.elementFromPoint(event.clientX, event.clientY)?.closest('.bp-widget')
+      : null;
+    const current = cleanupDrag(event.pointerId);
+    if (!current || !current.moved) return;
+    const { widget, id } = current;
     if (target && target !== widget) {
       const targetId = target.dataset.widget;
       const order = layout.order.filter(x => !layout.hidden.includes(x));
@@ -316,7 +381,37 @@
     }
   }
 
-  function openMenu(widget) {
+  let activeMenuCleanup = null;
+  let activeAddMenuCleanup = null;
+
+  function closeWorkspaceMenu() {
+    if (typeof activeMenuCleanup === 'function') {
+      const cleanup = activeMenuCleanup;
+      activeMenuCleanup = null;
+      cleanup();
+    }
+    const menu = host?.querySelector('#bp-ws-menu');
+    if (menu) {
+      menu.hidden = true;
+      menu.onclick = null;
+    }
+  }
+
+  function closeAddMenu() {
+    if (typeof activeAddMenuCleanup === 'function') {
+      const cleanup = activeAddMenuCleanup;
+      activeAddMenuCleanup = null;
+      cleanup();
+    }
+    const existing = host?.querySelector('#bp-ws-addmenu');
+    if (existing) existing.remove();
+    const button = host?.querySelector('#bp-ws-add');
+    if (button) button.setAttribute('aria-expanded', 'false');
+  }
+
+  function openMenu(widget, trigger) {
+    closeAddMenu();
+    closeWorkspaceMenu();
     const id = widget.dataset.widget;
     const meta = WIDGETS[id];
     const menu = host.querySelector('#bp-ws-menu');
@@ -333,21 +428,50 @@
     ].filter(Boolean);
     menu.innerHTML = actions.map((a, i) => `<li role="none"><button type="button" role="menuitem" data-menu-index="${i}">${a.label}</button></li>`).join('');
     menu.hidden = false;
-    const rect = widget.getBoundingClientRect();
-    menu.style.top = `${rect.top + window.scrollY + 8}px`;
-    menu.style.left = `${rect.left + window.scrollX + 8}px`;
+    const anchorRect = (trigger && typeof trigger.getBoundingClientRect === 'function')
+      ? trigger.getBoundingClientRect()
+      : widget.getBoundingClientRect();
+    const mw = menu.offsetWidth || 170;
+    const mh = menu.offsetHeight || 200;
+    const maxTop = Math.max(8, window.innerHeight - mh - 8);
+    const maxLeft = Math.max(8, window.innerWidth - mw - 8);
+    let rawTop = trigger ? anchorRect.bottom + 4 : anchorRect.top + 8;
+    if (trigger && anchorRect.bottom + 4 + mh > window.innerHeight - 8 && anchorRect.top - mh - 4 >= 8) {
+      rawTop = anchorRect.top - mh - 4;
+    }
+    const rawLeft = trigger ? anchorRect.left : anchorRect.left + 8;
+    menu.style.top = `${Math.max(8, Math.min(rawTop, maxTop))}px`;
+    menu.style.left = `${Math.max(8, Math.min(rawLeft, maxLeft))}px`;
     menu.querySelector('button')?.focus();
+    const closeOnEscape = e => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeWorkspaceMenu();
+        (trigger && trigger.isConnected ? trigger : widget).focus();
+      }
+    };
+    const closeOnOutside = e => {
+      if (!menu.contains(e.target) && (!trigger || !trigger.contains(e.target))) {
+        closeWorkspaceMenu();
+      }
+    };
+    const outsideTimer = setTimeout(() => {
+      if (activeMenuCleanup) document.addEventListener('click', closeOnOutside);
+    }, 0);
+    document.addEventListener('keydown', closeOnEscape);
+    activeMenuCleanup = () => {
+      clearTimeout(outsideTimer);
+      document.removeEventListener('keydown', closeOnEscape);
+      document.removeEventListener('click', closeOnOutside);
+    };
     menu.onclick = e => {
       const button = e.target.closest('[data-menu-index]');
       if (!button) return;
-      actions[Number(button.dataset.menuIndex)].run();
-      menu.hidden = true;
-      widget.focus();
+      const action = actions[Number(button.dataset.menuIndex)];
+      closeWorkspaceMenu();
+      action?.run();
+      if (widget.isConnected) widget.focus();
     };
-    const closeOnEscape = e => {
-      if (e.key === 'Escape') { menu.hidden = true; widget.focus(); document.removeEventListener('keydown', closeOnEscape); }
-    };
-    document.addEventListener('keydown', closeOnEscape);
     menu.dataset.size = `${size.w}x${size.h}`;
   }
 
@@ -393,7 +517,9 @@
   function toggleAddMenu(event) {
     const button = event.currentTarget;
     const existing = host.querySelector('#bp-ws-addmenu');
-    if (existing) { existing.remove(); button.setAttribute('aria-expanded', 'false'); return; }
+    if (existing) { closeAddMenu(); return; }
+    closeWorkspaceMenu();
+    closeAddMenu();
     const menu = document.createElement('ul');
     menu.id = 'bp-ws-addmenu';
     menu.className = 'bp-ws-menu';
@@ -404,12 +530,43 @@
       : '<li role="none"><span class="bp-muted">All widgets are already on the board.</span></li>';
     button.parentElement.append(menu);
     button.setAttribute('aria-expanded', 'true');
+    const rect = button.getBoundingClientRect();
+    const mw = menu.offsetWidth || 180;
+    const mh = menu.offsetHeight || 120;
+    const maxTop = Math.max(8, window.innerHeight - mh - 8);
+    const maxLeft = Math.max(8, window.innerWidth - mw - 8);
+    const rawTop = (rect.bottom + 4 + mh > window.innerHeight - 8 && rect.top - mh - 4 >= 8)
+      ? rect.top - mh - 4
+      : rect.bottom + 4;
+    const rawLeft = rect.right - mw;
+    menu.style.top = `${Math.max(8, Math.min(rawTop, maxTop))}px`;
+    menu.style.left = `${Math.max(8, Math.min(rawLeft, maxLeft))}px`;
+    menu.querySelector('button')?.focus();
     menu.onclick = e => {
       const id = e.target.closest('[data-add]')?.dataset.add;
-      if (id) { show(id); menu.remove(); button.setAttribute('aria-expanded', 'false'); }
+      if (id) { closeAddMenu(); show(id); button.focus(); }
     };
-    const close = e => { if (!menu.contains(e.target) && e.target !== button) { menu.remove(); button.setAttribute('aria-expanded', 'false'); document.removeEventListener('click', close); } };
-    setTimeout(() => document.addEventListener('click', close), 0);
+    const closeOnEscape = e => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeAddMenu();
+        button.focus();
+      }
+    };
+    const closeOnOutside = e => {
+      if (!menu.contains(e.target) && !button.contains(e.target)) {
+        closeAddMenu();
+      }
+    };
+    const outsideTimer = setTimeout(() => {
+      if (activeAddMenuCleanup) document.addEventListener('click', closeOnOutside);
+    }, 0);
+    document.addEventListener('keydown', closeOnEscape);
+    activeAddMenuCleanup = () => {
+      clearTimeout(outsideTimer);
+      document.removeEventListener('keydown', closeOnEscape);
+      document.removeEventListener('click', closeOnOutside);
+    };
   }
 
   function announce(message) {

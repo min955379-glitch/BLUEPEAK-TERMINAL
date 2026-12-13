@@ -219,11 +219,11 @@
 <div class="alert-toast" id="alert-toast" hidden role="status" aria-live="assertive"><span id="alert-toast-message"></span><button id="alert-toast-close" aria-label="Dismiss price alert">×</button></div>
 </div>
 </div>
-<script src="/vendor/lightweight-charts/lightweight-charts.standalone.production.js"></script><script src="/market-core.js"></script><script src="market-fallbacks.js"></script><script src="/data-layer.js"></script><script src="/bluepeak-chart.js"></script><script src="/derivatives.js"></script><script src="/journal.js"></script><script src="scan-watched-assets.js"></script><script src="/bluepeak-deriv-ui.js" defer></script><script src="/bluepeak-workspace.js" defer></script>
+<script src="/vendor/lightweight-charts/lightweight-charts.standalone.production.js"></script><script src="/market-core.js"></script><script src="/market-fallbacks.js"></script><script src="/data-layer.js"></script><script src="/bluepeak-chart.js"></script><script src="/derivatives.js"></script><script src="/journal.js"></script><script src="/scan-watched-assets.js"></script><script src="/bluepeak-deriv-ui.js" defer></script><script src="/bluepeak-workspace.js" defer></script>
 <script src="/bluepeak-studio.js" defer></script>
-<script src="/bluepeak-alerts-ui.js" defer></script><script src="/bluepeak-palette.js" defer></script><script>$('#coin-details-dialog').addEventListener('click',e=>{if(e.target===$('#coin-details-dialog'))$('#coin-details-dialog').close()});$('[data-close-coin-details]').onclick=()=>$('#coin-details-dialog').close();
+<script src="/bluepeak-alerts-ui.js" defer></script><script src="/bluepeak-palette.js" defer></script><script>
 window.addEventListener('DOMContentLoaded',()=>{hydrateMarketOverviewCache();refreshMarketOverview();setInterval(refreshMarketOverview,300000)});
-window.BluePeakTerminal={loadAssetTimeframe,plotTradeLevels,plotPatternMarker,refreshMarketOverview,refreshMarketBreadth,getMarketBreadth:()=>state.marketSentiment||null,getSelected:()=>state.selected,getKlines:()=>state.klines,getInterval:()=>state.interval,getAssets:()=>assets.map(a=>({symbol:a.symbol,name:a.name,ticker:a.ticker})),getMarketBreadth:()=>state.marketSentiment||null};window.__bpSelectedSymbol=()=>state.selected;window.BPChartAssets=assets.map(a=>({symbol:a.symbol,name:a.name,ticker:a.ticker}));
+window.BluePeakTerminal={loadAssetTimeframe,plotTradeLevels,plotPatternMarker,refreshMarketOverview,refreshMarketBreadth,getMarketBreadth:()=>state.marketSentiment||null,getSelected:()=>state.selected,getKlines:()=>state.klines,getInterval:()=>state.interval,getAssets:()=>assets.map(a=>({symbol:a.symbol,name:a.name,ticker:a.ticker}))};window.__bpSelectedSymbol=()=>state.selected;window.BPChartAssets=assets.map(a=>({symbol:a.symbol,name:a.name,ticker:a.ticker}));
 </script>
 </body>
 </html>

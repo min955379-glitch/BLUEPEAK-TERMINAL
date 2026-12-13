@@ -55,4 +55,16 @@ const tracker=P.createSignalTracker({storage:store}),signal={strategy:'pump',tim
 tracker.add([signal],'BTCUSDT');tracker.add([signal],'BTCUSDT');assert.equal(tracker.list().length,1,'signal history is deduplicated');
 tracker.resolve('BTCUSDT',[{time:2,open:100,high:102,low:94,close:96}]);assert.equal(tracker.list()[0].status,'LOSS');assert.equal(tracker.analytics().losses,1);
 const winningSignal={...signal,time:10,entry:100,stop:95,takeProfit1:110};tracker.add([winningSignal],'ETHUSDT');assert.equal(tracker.list().find(x=>x.symbol==='ETHUSDT').status,'OPEN');tracker.resolve('ETHUSDT',[{time:11,open:100,high:111,low:99,close:110}]);assert.equal(tracker.list().find(x=>x.symbol==='ETHUSDT').status,'WIN','an open signal resolves to WIN when its target is reached first');assert.equal(tracker.analytics().wins,1);
+const expiredStore={value:JSON.stringify([
+  {id:'1',symbol:'BTCUSDT',strategy:'pump',timeframe:'1h',status:'WIN',realizedPnlPct:4,rMultiple:2},
+  {id:'2',symbol:'ETHUSDT',strategy:'pump',timeframe:'1h',status:'LOSS',realizedPnlPct:-2,rMultiple:-1},
+  {id:'3',symbol:'SOLUSDT',strategy:'pump',timeframe:'1h',status:'EXPIRED',realizedPnlPct:0,rMultiple:0},
+  {id:'4',symbol:'BNBUSDT',strategy:'pump',timeframe:'1h',status:'EXPIRED',realizedPnlPct:0,rMultiple:0}
+]),getItem(){return this.value},setItem(k,v){this.value=v}};
+const expTracker=P.createSignalTracker({storage:expiredStore});
+const expStats=expTracker.analytics();
+assert.equal(expStats.wins,1,'wins counts only WIN rows');
+assert.equal(expStats.losses,1,'EXPIRED signals must not be counted as losses');
+assert.equal(expStats.expired,2,'EXPIRED signals tracked separately');
+assert.equal(expStats.winRate,50,'winRate divides by decided (WIN+LOSS) only, excluding EXPIRED');
 console.log('pattern scanner, six-strategy, reference-level, backtest, and tracker tests passed');

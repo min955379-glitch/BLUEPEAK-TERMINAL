@@ -2,7 +2,7 @@
   "version": 2,
   "functions": {
     "api/gateway.js": {
-      "includeFiles": "{*.html,*.css,*.js,*.svg,*.png,fonts/**,vendor/**}"
+      "includeFiles": "{*.html,*.css,*.svg,*.png,fonts/**,vendor/**,bluepeak-*.js,market-*.js,admin-portal.js,data-layer.js,derivatives.js,indicators-worker.js,journal.js,pattern-scanner.js,scan-watched-assets.js}"
     }
   },
   "routes": [

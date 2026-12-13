@@ -56,6 +56,15 @@ const DEFAULTS = {
   only: null,
 };
 
+function intervalToMs(interval) {
+  const match = /^(\d+)([mhdw])$/i.exec(String(interval || '').trim());
+  if (!match) return 3_600_000;
+  const n = Number(match[1]);
+  const unit = match[2].toLowerCase();
+  const mult = unit === 'm' ? 60_000 : unit === 'h' ? 3_600_000 : unit === 'd' ? 86_400_000 : 604_800_000;
+  return n > 0 ? n * mult : 3_600_000;
+}
+
 /* Scan one symbol and return at most `perSymbolLimit` setups from the newest candles.
  * The scanner looks at the whole array and labels each setup with its own candle time,
  * so the newest `maxAgeBars` matter. */
@@ -66,17 +75,18 @@ export async function scanSymbol(symbol, options, fetchImpl) {
     loadCandles(symbol, opts.interval, opts.limit, fetchImpl),
     loadCandles(symbol, '1d', opts.dailyLimit, fetchImpl).catch(() => []),
   ]);
-  if (candles.length < 120) return { symbol, candles, signals: [], skipped: 'not enough history' };
-  const recent = candles.slice(-50);
-  const quoteVolume24h = recent.reduce((sum, c) => sum + c.close * c.vol, 0);
-  if (quoteVolume24h < opts.minQuoteVolume) {
-    return { symbol, candles, signals: [], skipped: `thin volume (${Math.round(quoteVolume24h).toLocaleString('en-US')} USDT)` };
-  }
+  if (candles.length < 120) return { symbol, candles, closed: [], signals: [], skipped: 'not enough history' };
   /* Binance returns the candle that is still forming. `scanStrategies` evaluates only the
    * last bar of whatever it is given, so the forming bar is dropped and the completed
    * ones are replayed one at a time. A cron that runs a minute late therefore still sees
    * a setup that printed on the previous close. */
   const closed = candles.slice(0, -1);
+  const barsIn24h = Math.max(1, Math.round(86_400_000 / intervalToMs(opts.interval)));
+  const recent = closed.slice(-barsIn24h);
+  const quoteVolume24h = recent.reduce((sum, c) => sum + c.close * c.vol, 0);
+  if (quoteVolume24h < opts.minQuoteVolume) {
+    return { symbol, candles, closed, signals: [], skipped: `thin volume (${Math.round(quoteVolume24h).toLocaleString('en-US')} USDT)` };
+  }
   const lookback = Math.max(1, Math.min(12, opts.lookback || 2));
   const signals = [];
   for (let back = 0; back < lookback; back++) {
@@ -117,7 +127,7 @@ export async function scanSymbols(symbols, options = {}, fetchImpl) {
       try {
         results.push(await scanSymbol(symbol, opts, fetchImpl));
       } catch (error) {
-        results.push({ symbol, candles: [], signals: [], error: String(error && error.message || error).slice(0, 160) });
+        results.push({ symbol, candles: [], closed: [], signals: [], error: String(error && error.message || error).slice(0, 160) });
       }
     }
   });
@@ -198,20 +208,23 @@ export function createSignalLedger(client, table = 'bp_signal_ledger') {
 }
 
 export function metrics(rows) {
-  const decided = (rows || []).filter(r => r.status === 'WIN' || r.status === 'LOSS');
+  const decided = (rows || [])
+    .filter(r => r.status === 'WIN' || r.status === 'LOSS')
+    .slice()
+    .sort((a, b) => {
+      const ta = a.signal_time ? new Date(a.signal_time).getTime() : 0;
+      const tb = b.signal_time ? new Date(b.signal_time).getTime() : 0;
+      return (Number.isFinite(ta) ? ta : 0) - (Number.isFinite(tb) ? tb : 0);
+    });
   const wins = decided.filter(r => r.status === 'WIN');
   const totalR = decided.reduce((sum, r) => sum + Number(r.realized_r || 0), 0);
   const grossWin = wins.reduce((sum, r) => sum + Math.max(0, Number(r.realized_r || 0)), 0);
   const grossLoss = Math.abs(decided.filter(r => r.status !== 'WIN').reduce((sum, r) => sum + Math.min(0, Number(r.realized_r || 0)), 0));
-  let peak = 0, trough = 0;
-  for (const r of decided) {
-    peak += Number(r.realized_r || 0);
-    trough = Math.max(trough, peak);
-  }
-  let running = 0, maxDrawdown = 0;
+  let running = 0, peak = 0, maxDrawdown = 0;
   for (const r of decided) {
     running += Number(r.realized_r || 0);
-    maxDrawdown = Math.max(maxDrawdown, trough - running);
+    peak = Math.max(peak, running);
+    maxDrawdown = Math.max(maxDrawdown, peak - running);
   }
   return {
     decided: decided.length,
@@ -242,10 +255,11 @@ export async function runScan({
   const scan = await scanSymbols(symbols, opts, fetchImpl);
   const report = { scanned: scan.scanned, failed: scan.failed, signals: scan.signals.length, alerted: 0, settled: 0, delivery: {} };
 
-  if (ledger) {
+  if (ledger && !dryRun) {
     for (const result of scan.results) {
-      if (result.error || !result.candles.length) continue;
-      try { report.settled += await ledger.settle(result.symbol, result.candles); } catch { /* ledger is best effort */ }
+      const closedCandles = result.closed && result.closed.length ? result.closed : [];
+      if (result.error || !closedCandles.length) continue;
+      try { report.settled += await ledger.settle(result.symbol, closedCandles); } catch { /* ledger is best effort */ }
     }
     try { await ledger.upsertOpen(scan.signals); } catch { /* same */ }
   }
@@ -255,27 +269,72 @@ export async function runScan({
     return report;
   }
 
-  const sent = deliveryStore ? await deliveryStore.alreadySent(scan.signals.map(s => s.id)).catch(() => new Set()) : new Set();
-  const fresh = selectNewSignals(scan.signals, sent, opts.userFilters || {});
-  if (!fresh.length) {
+  const signalIds = scan.signals.map(s => s.id);
+  const readyChannels = Object.entries(notifier.channels || {})
+    .filter(([, cfg]) => cfg && cfg.ready)
+    .map(([name]) => name);
+
+  if (!readyChannels.length) {
+    const sent = deliveryStore ? await deliveryStore.alreadySent(signalIds).catch(() => new Set()) : new Set();
+    const fresh = selectNewSignals(scan.signals, sent, opts.userFilters || {});
+    if (!fresh.length) {
+      report.skipped = 'every setup was already delivered';
+      return report;
+    }
+    const text = formatDigest(fresh, { title: `BluePeak · ${fresh.length} new setup${fresh.length === 1 ? '' : 's'}` });
+    if (!text) return report;
+    if (dryRun) {
+      report.preview = text;
+      return report;
+    }
+    report.delivery = await notifier.deliver(text);
+    return report;
+  }
+
+  const channelBatches = new Map();
+  const previewSignals = [];
+  const previewSeen = new Set();
+  for (const channel of readyChannels) {
+    const sent = deliveryStore ? await deliveryStore.alreadySent(signalIds, channel).catch(() => new Set()) : new Set();
+    const fresh = selectNewSignals(scan.signals, sent, opts.userFilters || {});
+    if (!fresh.length) continue;
+    for (const signal of fresh) {
+      if (!previewSeen.has(signal.id)) {
+        previewSeen.add(signal.id);
+        previewSignals.push(signal);
+      }
+    }
+    const batchKey = fresh.map(s => s.id).join('\0');
+    if (!channelBatches.has(batchKey)) channelBatches.set(batchKey, { channels: [], fresh });
+    channelBatches.get(batchKey).channels.push(channel);
+  }
+
+  if (!channelBatches.size) {
     report.skipped = 'every setup was already delivered';
     return report;
   }
-  const text = formatDigest(fresh, { title: `BluePeak · ${fresh.length} new setup${fresh.length === 1 ? '' : 's'}` });
-  if (!text) return report;
+
   if (dryRun) {
-    report.preview = text;
+    const previewText = formatDigest(previewSignals, { title: `BluePeak · ${previewSignals.length} new setup${previewSignals.length === 1 ? '' : 's'}` });
+    if (previewText) report.preview = previewText;
     return report;
   }
-  const results = await notifier.deliver(text);
-  report.delivery = results;
-  for (const [channel, outcome] of Object.entries(results)) {
-    if (!outcome.ok || !deliveryStore) continue;
-    for (const signal of fresh) {
-      await deliveryStore.record(signal.id, channel, 'sent').catch(() => {});
+
+  const alertedIds = new Set();
+  for (const { channels, fresh } of channelBatches.values()) {
+    const text = formatDigest(fresh, { title: `BluePeak · ${fresh.length} new setup${fresh.length === 1 ? '' : 's'}` });
+    if (!text) continue;
+    const results = await notifier.deliver(text, channels);
+    for (const [channel, outcome] of Object.entries(results)) {
+      report.delivery[channel] = outcome;
+      if (!outcome.ok) continue;
+      for (const signal of fresh) {
+        if (deliveryStore) await deliveryStore.record(signal.id, channel, 'sent').catch(() => {});
+        alertedIds.add(signal.id);
+      }
     }
-    report.alerted += fresh.length;
   }
+  report.alerted = alertedIds.size;
   return report;
 }
 

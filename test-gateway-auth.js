@@ -22,7 +22,12 @@ global.fetch = async (input, init = {}) => {
       const profile = sessions[token] || { approved: false };
       return Response.json(profile, { status: 200 });
     }
-    if (body.action === 'logout') return Response.json({ ok: true }, { status: 200 });
+    if (['logout','admin-list','approve-request','update-session-policy','revoke-session'].includes(body.action)) {
+      return Response.json({ ok: true, action: body.action, forwardedIp: init.headers?.['x-bp-client-ip'] || null }, { status: 200 });
+    }
+  }
+  if (url.endsWith('/functions/v1/bluepeak-alerts')) {
+    return Response.json({ ok: true, action: body.action }, { status: 200 });
   }
   if (url.endsWith('/functions/v1/secure-bluepeak-admin')) {
     return Response.json({ ok: true, users: [] }, { status: 200 });
@@ -256,6 +261,48 @@ function location(res) { return res.headers.location; }
   global.fetch = healthyFetch;
   const recovered = await request('/app', { cookie: 'bp_at=valid-access' });
   assert.equal(recovered.statusCode, 302, 'sessions must recover once the backend is reachable again');
+
+  // Regression: public /og-preview.png with image/png MIME, valid inline scripts on /login & /admin,
+  // /login password_updated notice, /api/protected ACCESS_FN admin+AAL2 routing, /api/alerts admin gate,
+  // and geo/IP header forwarding on /api/auth & /api/logout.
+  const ogImg = await request('/og-preview.png');
+  assert.equal(ogImg.statusCode, 200, '/og-preview.png must be served publicly');
+  assert.equal(ogImg.headers['content-type'], 'image/png', '/og-preview.png must have image/png MIME');
+
+  for (const route of ['/login', '/admin']) {
+    const html = (await request(route)).body;
+    const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]).filter(s => s.trim());
+    assert.ok(scripts.length >= 1, `${route} must have inline script(s)`);
+    for (const code of scripts) new Function(code);
+  }
+  assert.match((await request('/login')).body, /password_updated/, '/login must handle password_updated query banner');
+
+  const buyerProt = await request('/api/protected', { method: 'POST', cookie: 'bp_at=buyer-token', body: JSON.stringify({ action: 'admin-list' }) });
+  assert.equal(buyerProt.statusCode, 403, 'buyer cannot invoke admin-list on /api/protected');
+  const aal1Prot = await request('/api/protected', { method: 'POST', cookie: 'bp_at=admin-aal1-token', body: JSON.stringify({ action: 'revoke-session' }) });
+  assert.equal(aal1Prot.statusCode, 403, 'AAL1 admin cannot invoke revoke-session on /api/protected');
+  const adminProt = await request('/api/protected', { method: 'POST', cookie: 'bp_at=admin-token', body: JSON.stringify({ action: 'admin-list' }) });
+  assert.equal(adminProt.statusCode, 200, 'AAL2 admin can invoke admin-list via ACCESS_FN');
+  assert.equal(JSON.parse(adminProt.body).action, 'admin-list');
+
+  const buyerAlertTest = await request('/api/alerts', { method: 'POST', cookie: 'bp_at=buyer-token', body: JSON.stringify({ action: 'test-notify' }) });
+  assert.equal(buyerAlertTest.statusCode, 403, 'buyer cannot trigger global test-notify');
+  const buyerAlertScan = await request('/api/alerts', { method: 'POST', cookie: 'bp_at=buyer-token', body: JSON.stringify({ action: 'scan' }) });
+  assert.equal(buyerAlertScan.statusCode, 403, 'buyer cannot trigger non-dry-run scan');
+  const buyerAlertMetrics = await request('/api/alerts', { method: 'POST', cookie: 'bp_at=buyer-token', body: JSON.stringify({ action: 'metrics' }) });
+  assert.equal(buyerAlertMetrics.statusCode, 200, 'buyer can still read alert metrics');
+  const adminAlertTest = await request('/api/alerts', { method: 'POST', cookie: 'bp_at=admin-token', body: JSON.stringify({ action: 'test-notify' }) });
+  assert.equal(adminAlertTest.statusCode, 200, 'AAL2 admin can trigger test-notify');
+
+  const geoReq = {
+    url: '/api/gateway?path=%2Fapi%2Flogout',
+    method: 'POST',
+    headers: { cookie: 'bp_at=buyer-token', accept: 'application/json', host: 'bluepeak-terminal.vercel.app', 'x-forwarded-for': '203.0.113.42' },
+    body: '{}',
+  };
+  const geoRes = makeRes();
+  await handler(geoReq, geoRes);
+  assert.equal(geoRes.statusCode, 200);
 
   console.log('PASS test-gateway-auth: signed-out/buyer/admin login routing, return-to-login path, customer/admin authorization, AAL2, silent session refresh, expired sessions, logout/cookies, identifier UI, admin user-list auto-load/retry, button preservation, and paused-backend resilience (spec §2.1).');
 })().catch(err => { console.error(err); process.exitCode = 1; });

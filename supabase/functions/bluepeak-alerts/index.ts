@@ -39,6 +39,14 @@ function sameSecret(a: string, b: string) {
   return diff === 0;
 }
 
+function claims(token: string) {
+  try {
+    return JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+  } catch {
+    return {};
+  }
+}
+
 async function signedInUser(request: Request) {
   const token = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
   if (!token || sameSecret(token, CRON_SECRET)) return null;
@@ -48,13 +56,19 @@ async function signedInUser(request: Request) {
   });
   const { data, error } = await client.auth.getUser();
   if (error || !data.user) return null;
-  return data.user;
+  return { user: data.user, claims: claims(token) };
 }
 
-/* A user may only trigger a scan if their profile is approved and not revoked. */
-async function approved(userId: string) {
-  const { data } = await db.from('bp_profiles').select('access_status,revoked_at').eq('user_id', userId).maybeSingle();
-  return Boolean(data && data.access_status === 'approved' && !data.revoked_at);
+/* A user may only trigger a scan if their profile is approved and their session is active. */
+async function authorizedMember(userId: string, sessionId?: string) {
+  if (!sessionId) return null;
+  const [{ data: profile }, { data: session }] = await Promise.all([
+    db.from('bp_profiles').select('role,access_status,revoked_at').eq('user_id', userId).maybeSingle(),
+    db.from('bp_active_sessions').select('id,revoked_at').eq('user_id', userId).eq('auth_session_id', sessionId).maybeSingle(),
+  ]);
+  if (!profile || profile.access_status !== 'approved' || profile.revoked_at) return null;
+  if (!session || session.revoked_at) return null;
+  return profile;
 }
 
 function notifier() {
@@ -94,10 +108,19 @@ Deno.serve(async (request) => {
   }
   const action = String(body.action || url.searchParams.get('action') || (isCron ? 'cron' : 'scan'));
 
-  const user = isCron ? null : await signedInUser(request);
+  const dryRun = body.dry_run === true;
+  const authUser = isCron ? null : await signedInUser(request);
   if (!isCron) {
-    if (!user) return bad('Sign in to run a scan.', 401);
-    if (!(await approved(user.id))) return bad('Access pending approval or revoked.', 403);
+    if (!authUser) return bad('Sign in to run a scan.', 401);
+    const profile = await authorizedMember(authUser.user.id, authUser.claims.session_id);
+    if (!profile) return bad('Access pending approval or revoked.', 403);
+    if (!['status', 'metrics', 'scan', 'scan-only', 'test-notify'].includes(action)) {
+      return bad('Unknown alert action.', 400);
+    }
+    const needsAdmin = action === 'test-notify' || (action === 'scan' && !dryRun);
+    if (needsAdmin && (profile.role !== 'admin' || authUser.claims?.aal !== 'aal2')) {
+      return bad('Administrator MFA verification required.', 403);
+    }
   }
 
   /* Health probe: which channels are wired, without leaking any secret. */
@@ -150,7 +173,7 @@ Deno.serve(async (request) => {
     deliveryStore,
     ledger,
     notify: action !== 'scan-only',
-    dryRun: Boolean(body.dry_run),
+    dryRun: dryRun || action === 'scan-only',
   });
 
   /* After the cron pass, append one performance line a day so the ledger is visible

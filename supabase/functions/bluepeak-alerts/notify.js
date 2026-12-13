@@ -157,9 +157,11 @@ export function createNotifier({ fetchImpl, telegramToken, telegramChatId, disco
  * own client and the tests can pass a fake. */
 export function createDeliveryStore(client, table = 'bp_alert_deliveries') {
   return {
-    async alreadySent(signalIds) {
+    async alreadySent(signalIds, channel) {
       if (!signalIds || !signalIds.length) return new Set();
-      const { data, error } = await client.from(table).select('signal_id').in('signal_id', signalIds);
+      let query = client.from(table).select('signal_id').in('signal_id', signalIds);
+      if (channel) query = query.eq('channel', channel);
+      const { data, error } = await query;
       if (error) throw new Error(error.message);
       return new Set((data || []).map(row => row.signal_id));
     },

@@ -129,7 +129,7 @@
       if (!status) status = await call('status');
       const data = await call(action, body);
       if (action === 'test-notify') {
-        const ok = Object.entries(data.delivery || {}).filter(([, v]) => v.ok).map(([k]) => k);
+        const ok = Object.entries(data.delivery || {}).filter(([, v]) => v?.ok).map(([k]) => k);
         out.appendChild(el('p', ok.length ? 'bp-alert-ok' : 'bp-alert-err',
           ok.length ? `Test delivered to ${ok.join(' and ')}.` : 'No channel accepted the test; check the secrets.'));
       } else if (data.report && data.report.preview) {
@@ -156,8 +156,15 @@
     } finally {
       busy = false;
       /* Re-render the controls but keep the output node the caller is looking at. */
-      const previous = out.innerHTML;
-      render(host);
+      renderPreservingOutput(host);
+    }
+  }
+
+  function renderPreservingOutput(host) {
+    const out = host.querySelector('#bp-alert-output');
+    const previous = out ? out.innerHTML : '';
+    render(host);
+    if (previous) {
       const next = host.querySelector('#bp-alert-output');
       if (next) next.innerHTML = previous;
     }
@@ -166,8 +173,13 @@
   function mount(hostSelector = '#bp-alert-host') {
     const host = document.querySelector(hostSelector);
     if (!host) return;
+    if (host.dataset.bpAlertsMounted === '1' && host.querySelector('.bp-alert-card')) return;
+    host.dataset.bpAlertsMounted = '1';
     render(host);
-    call('status').then(s => { status = s; render(host); }).catch(() => { /* stay offline-safe */ });
+    call('status').then(s => {
+      status = s;
+      if (!busy) renderPreservingOutput(host);
+    }).catch(() => { /* stay offline-safe */ });
   }
 
   root.BPServerAlerts = { mount, call, get status() { return status; } };

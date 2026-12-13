@@ -239,11 +239,12 @@
         const result = await task;
         return stamp(result.value, 'live', { savedAt: result.savedAt, source: result.source });
       } catch (error) {
-        inflight.delete(key);
         /* The network failed. A cache inside the hard limit is still better than a blank
          * screen — but it is labelled `stale` so no signal is built on it. */
         if (hit) return stamp(hit.value, 'stale', { savedAt: hit.savedAt, ageMs: hit.ageMs, source: hit.source, error: String(error && error.message || error) });
         throw error;
+      } finally {
+        if (inflight.get(key) === task) inflight.delete(key);
       }
     }
 

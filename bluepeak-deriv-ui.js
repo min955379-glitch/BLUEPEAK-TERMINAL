@@ -10,6 +10,7 @@
 
   const $ = (selector, scope) => (scope || document).querySelector(selector);
   const $$ = (selector, scope) => [...(scope || document).querySelectorAll(selector)];
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   function num(value, digits) {
     if (!Number.isFinite(Number(value))) return '—';
@@ -44,12 +45,12 @@
   /* A provenance pill: the whole point is that no number is ever shown without one. */
   function pill(provenance, labelOverride) {
     const meta = (window.BPData && window.BPData.PROVENANCE[provenance]) || { label: '—', detail: '' };
-    const cls = `bp-prov bp-prov-${provenance || 'stale'}`;
-    return `<span class="${cls}" title="${meta.detail}">${labelOverride || meta.label}</span>`;
+    const cls = `bp-prov bp-prov-${esc(provenance || 'stale')}`;
+    return `<span class="${cls}" title="${esc(meta.detail)}">${esc(labelOverride || meta.label)}</span>`;
   }
 
   function emptyCard(title, body) {
-    return `<article class="bp-card bp-derived-card"><h3>${title}</h3><p class="bp-muted">${body}</p></article>`;
+    return `<article class="bp-card bp-derived-card"><h3>${esc(title)}</h3><p class="bp-muted">${esc(body)}</p></article>`;
   }
 
   /* ------------------------------------------------------------------ derivatives */
@@ -107,10 +108,12 @@
       const body = $('#bp-deriv-body');
       if (!this.state.data) body.innerHTML = `<div class="bp-deriv-loading">Loading derivatives data…</div>`;
       try {
-        const data = await engine.create({ symbol: () => symbol }).snapshot(symbol);
+        const eng = this._engine || (this._engine = engine.create({ symbol: () => this.state.symbol || window.__bpSelectedSymbol?.() || 'BTCUSDT' }));
+        const data = await eng.snapshot(symbol, { forceRefresh: Boolean(force) });
         this.state.data = data;
         this.state.error = null;
         this.render();
+        HealthView.render();
       } catch (error) {
         this.state.error = String((error && error.message) || error);
         body.innerHTML = emptyCard('Derivatives unavailable', 'No public futures feed responded. The panel will retry on the next refresh. Spot data elsewhere is unaffected.');
@@ -270,7 +273,7 @@
           <header><span class="card-kicker">By strategy</span></header>
           ${byStrategy.length ? `<div class="bp-table-scroll"><table class="bp-table">
             <thead><tr><th scope="col">Strategy</th><th scope="col">Decided</th><th scope="col">Win rate</th><th scope="col">Avg R</th><th scope="col">Profit factor</th><th scope="col">Total R</th><th scope="col">Max DD</th></tr></thead>
-            <tbody>${byStrategy.map(row => `<tr><td>${row.name}</td><td>${row.decided}</td><td>${row.winRate == null ? '—' : row.winRate + '%'}</td><td>${fmtR(row.averageR)}</td><td>${row.profitFactor == null ? '—' : row.profitFactor === Infinity ? '∞' : row.profitFactor}</td><td class="${(row.totalR || 0) >= 0 ? 'bp-up' : 'bp-down'}">${fmtR(row.totalR)}</td><td>-${(row.maxDrawdownR || 0).toFixed(2)}R</td></tr>`).join('')}</tbody>
+            <tbody>${byStrategy.map(row => `<tr><td>${esc(row.name)}</td><td>${row.decided}</td><td>${row.winRate == null ? '—' : row.winRate + '%'}</td><td>${fmtR(row.averageR)}</td><td>${row.profitFactor == null ? '—' : row.profitFactor === Infinity ? '∞' : row.profitFactor}</td><td class="${(row.totalR || 0) >= 0 ? 'bp-up' : 'bp-down'}">${fmtR(row.totalR)}</td><td>-${(row.maxDrawdownR || 0).toFixed(2)}R</td></tr>`).join('')}</tbody>
           </table></div>` : '<p class="bp-muted">Not enough settled signals per strategy yet.</p>'}
         </article>
       `;
@@ -339,10 +342,10 @@
       }
       body.innerHTML = rows.length ? rows.map(row => `
         <div class="bp-health-row">
-          <span class="bp-health-name">${row.name}</span>
-          <span class="bp-health-source">${row.source}</span>
+          <span class="bp-health-name">${esc(row.name)}</span>
+          <span class="bp-health-source">${esc(row.source)}</span>
           ${pill(row.provenance)}
-          <span class="bp-health-detail">${row.detail}</span>
+          <span class="bp-health-detail">${esc(row.detail)}</span>
         </div>`).join('') : '<p class="bp-muted">No data fetched in this session yet.</p>';
     },
   };
@@ -369,6 +372,33 @@
     window.addEventListener('bp:symbol-change', event => {
       DerivativesView.setSymbol(event.detail && event.detail.symbol);
     });
+    window.addEventListener('bp:signals-updated', () => {
+      JournalView.render();
+      HealthView.render();
+    });
+    window.addEventListener('storage', event => {
+      if (event.key === 'bp_signal_journal_v1' || event.key === 'bp_signal_history_v1') {
+        JournalView.render();
+      }
+    });
+    const workspace = document.getElementById('view-workspace');
+    if (workspace && typeof MutationObserver === 'function') {
+      let wasActive = workspace.classList.contains('is-active');
+      new MutationObserver(() => {
+        const active = workspace.classList.contains('is-active');
+        if (active && !wasActive) {
+          JournalView.render();
+          HealthView.render();
+          const currentSym = (typeof sym === 'function' && sym()) || DerivativesView.state.symbol || 'BTCUSDT';
+          if (currentSym !== DerivativesView.state.symbol) {
+            DerivativesView.setSymbol(currentSym);
+          } else if (!DerivativesView.state.data || DerivativesView.state.data.symbol !== currentSym || Date.now() - DerivativesView.state.refreshAt > 60000) {
+            DerivativesView.load();
+          }
+        }
+        wasActive = active;
+      }).observe(workspace, { attributes: true, attributeFilter: ['class'] });
+    }
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden && Date.now() - DerivativesView.state.refreshAt > 120000) DerivativesView.load();
     });

@@ -15,6 +15,7 @@
   const ACTIONS = [
     { id: 'view:overview', title: 'Go to Market Overview', hint: 'view', keywords: 'overview home market' },
     { id: 'view:chart', title: 'Go to Chart Studio', hint: 'view', keywords: 'chart studio candles' },
+    { id: 'view:workspace', title: 'Go to Workspace', hint: 'view', keywords: 'workspace board widgets layout' },
     { id: 'view:scanners', title: 'Go to Pattern Scanners', hint: 'view', keywords: 'scanner patterns signals' },
     { id: 'view:backtester', title: 'Go to Backtester', hint: 'view', keywords: 'backtest history' },
     { id: 'view:paper', title: 'Go to Paper Trade', hint: 'view', keywords: 'paper simulation' },
@@ -167,10 +168,37 @@
       return;
     }
     switch (value) {
-      case 'scan':
+      case 'scan': {
         if (typeof window.bpSetPage === 'function') window.bpSetPage('scanners');
-        setTimeout(() => document.querySelector('#bp-run-strategies, #bp-scan')?.click(), 120);
+        const startedAt = Date.now();
+        let tabActivated = false;
+        const attempt = () => {
+          const stratTab = document.querySelector('[data-bp-tab="strategies"]');
+          const stratBtn = document.querySelector('#bp-run-strategies');
+          if (stratTab && stratBtn) {
+            if (!stratTab.classList.contains('is-active')) {
+              stratTab.click();
+              tabActivated = true;
+              requestAnimationFrame(() => {
+                if (!stratTab.classList.contains('is-active')) stratTab.click();
+                stratBtn.click();
+              });
+              return;
+            }
+            if (tabActivated || stratTab.classList.contains('is-active')) {
+              stratBtn.click();
+              return;
+            }
+          }
+          if (Date.now() - startedAt < 3000) {
+            requestAnimationFrame(attempt);
+          } else {
+            document.querySelector('#bp-scan')?.click();
+          }
+        };
+        requestAnimationFrame(attempt);
         break;
+      }
       case 'refresh':
         if (window.BluePeakTerminal && typeof window.BluePeakTerminal.refreshMarketOverview === 'function') window.BluePeakTerminal.refreshMarketOverview();
         break;
@@ -189,10 +217,32 @@
       case 'shortcuts':
         document.querySelector('#shortcuts-dialog')?.showModal?.();
         break;
-      case 'clear-cache':
+      case 'clear-cache': {
+        let cleared = 0;
         try { window.BPData?.createCache({ prefix: 'bp_dl2:' }).clearAll(); window.BPData?.createCache({ prefix: 'bp_deriv2:', session: true }).clearAll(); } catch { /* noop */ }
-        window.dispatchEvent(new CustomEvent('bp:toast', { detail: { message: 'Cached market data cleared. The next load will fetch fresh values.' } }));
+        const cachePrefixes = ['bp_dl2:', 'bp_deriv2:', 'bp_klines_v1:'];
+        const cacheKeys = ['bp_market_overview_cache_v1', 'bp_ticker_24h_cache_v1', 'bp_last_full_scan_snapshot_v2'];
+        for (const storeName of ['localStorage', 'sessionStorage']) {
+          try {
+            const store = window[storeName];
+            if (!store) continue;
+            const keys = [];
+            for (let i = 0; i < store.length; i++) {
+              const k = store.key(i);
+              if (k && (cacheKeys.includes(k) || cachePrefixes.some(p => k.startsWith(p)))) keys.push(k);
+            }
+            for (const k of keys) { store.removeItem(k); cleared++; }
+          } catch { /* storage blocked */ }
+        }
+        const msg = cleared > 0
+          ? `Cleared ${cleared} cached market entr${cleared === 1 ? 'y' : 'ies'}. The next load will fetch fresh values.`
+          : 'Cached market data cleared. The next load will fetch fresh values.';
+        if (window.bpToast && typeof window.bpToast.success === 'function') {
+          window.bpToast.success('Cache cleared', msg);
+        }
+        window.dispatchEvent(new CustomEvent('bp:toast', { detail: { message: msg } }));
         break;
+      }
       default: break;
     }
   }
@@ -203,6 +253,7 @@
     previousFocus = document.activeElement;
     open = true;
     elements.host.hidden = false;
+    elements.host.classList.add('is-open');
     document.documentElement.classList.add('bp-palette-open');
     elements.input.value = '';
     filter('');
@@ -213,6 +264,7 @@
     if (!open) return;
     open = false;
     elements.host.hidden = true;
+    elements.host.classList.remove('is-open');
     document.documentElement.classList.remove('bp-palette-open');
     if (previousFocus && previousFocus.focus) previousFocus.focus();
   }

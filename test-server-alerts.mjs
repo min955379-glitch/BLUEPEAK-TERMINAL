@@ -116,8 +116,48 @@ ok('e2e assigns stable ids', ledgerRows.every(r=>typeof r.id==='string'&&r.id.in
 const second=await runScan({symbols:['BTCUSDT'],options:{minQuoteVolume:0},notifier,deliveryStore:{alreadySent:async ids=>new Set(ids),record:async()=>true},ledger,fetchImpl:e2eFetch});
 ok('e2e rescan does not re-alert', second.alerted===0 && /already delivered/.test(second.skipped||''), second.skipped);
 ok('e2e rescan sent nothing new', sent.length===1, `${sent.length}`);
-const dry=await runScan({symbols:['BTCUSDT'],options:{minQuoteVolume:0},notifier,deliveryStore:{alreadySent:async()=>new Set(),record:async()=>true},dryRun:true,fetchImpl:e2eFetch});
+const dryLedgerCalls = { settle: 0, upsert: 0 };
+const dryLedger = { settle: async () => { dryLedgerCalls.settle++; return 0; }, upsertOpen: async () => { dryLedgerCalls.upsert++; return 0; } };
+const dry=await runScan({symbols:['BTCUSDT'],options:{minQuoteVolume:0},notifier,deliveryStore:{alreadySent:async()=>new Set(),record:async()=>true},ledger:dryLedger,dryRun:true,fetchImpl:e2eFetch});
 ok('e2e dry run previews without sending', !!dry.preview && sent.length===1, `preview=${!!dry.preview} sent=${sent.length}`);
+ok('e2e dry run skips ledger writes', dryLedgerCalls.settle===0 && dryLedgerCalls.upsert===0, JSON.stringify(dryLedgerCalls));
+
+// 9. Regression: chronological maxDrawdownR (-1R then +6R => 1R drawdown, not 6R)
+const ddChron = metrics([
+  { status: 'WIN', realized_r: 6, signal_time: 2000 },
+  { status: 'LOSS', realized_r: -1, signal_time: 1000 },
+]);
+ok('metrics maxDrawdownR uses chronological running peak', ddChron.maxDrawdownR === 1, `got ${ddChron.maxDrawdownR}`);
+
+// 10. Regression: per-channel delivery dedupe & unique report.alerted count + closed-candle settle
+let settledCandleCount = 0;
+const settleLedger = {
+  settle: async (_sym, bars) => { settledCandleCount = bars.length; return 0; },
+  upsertOpen: async s => s.length,
+};
+const sentPerChannel = { telegram: new Set(), discord: new Set() };
+let runIdx = 0;
+const flakyNotifier = {
+  channels: { telegram: { ready: true }, discord: { ready: true } },
+  deliver: async (_text, only = ['telegram', 'discord']) => {
+    runIdx++;
+    const out = {};
+    for (const ch of only) {
+      if (ch === 'discord' && runIdx === 1) out[ch] = { ok: false, error: '500' };
+      else out[ch] = { ok: true };
+    }
+    return out;
+  },
+};
+const perChStore = {
+  alreadySent: async (ids, ch) => new Set(ids.filter(id => sentPerChannel[ch]?.has(id))),
+  record: async (id, ch) => { sentPerChannel[ch]?.add(id); return true; },
+};
+const r1 = await runScan({ symbols: ['BTCUSDT'], options: { minQuoteVolume: 0 }, notifier: flakyNotifier, deliveryStore: perChStore, ledger: settleLedger, fetchImpl: e2eFetch });
+ok('settle uses closed candles only (drops forming bar)', settledCandleCount === pumpBars.length - 1, `settled=${settledCandleCount} total=${pumpBars.length}`);
+ok('alerted counts unique signals (not double-counted per channel)', r1.alerted === r1.signals, `alerted=${r1.alerted} signals=${r1.signals}`);
+const r2 = await runScan({ symbols: ['BTCUSDT'], options: { minQuoteVolume: 0 }, notifier: flakyNotifier, deliveryStore: perChStore, ledger: settleLedger, fetchImpl: e2eFetch });
+ok('per-channel dedupe retries failed discord channel on run 2', r2.alerted === r2.signals && sentPerChannel.discord.size === r1.signals, `r2.alerted=${r2.alerted} discord=${sentPerChannel.discord.size}`);
 
 console.log(fails? `\n${fails} FAILED` : '\nALL PASS');
 process.exit(fails?1:0);

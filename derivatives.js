@@ -30,11 +30,11 @@
     'https://fapi4.binance.com',
   ];
 
-  function hostChain(path, label) {
+  function hostChain(pathOrFn, label) {
     return FUTURES_HOSTS.map((host, index) => ({
       id: `binance-${index + 1}`,
       label: `${label} · Binance futures ${index + 1}`,
-      url: () => host + path,
+      url: ctx => host + (typeof pathOrFn === 'function' ? pathOrFn(ctx) : pathOrFn),
       parse: raw => raw,
     }));
   }
@@ -158,26 +158,29 @@
     const lastErrors = new Map();
 
     function symbolOf(symbol) { return String(symbol || 'BTCUSDT').toUpperCase(); }
+    function resolveSymbol(symbol) {
+      if (symbol) return symbolOf(symbol);
+      const src = opts.symbolFor || opts.symbol;
+      return symbolOf(typeof src === 'function' ? src() : (src || 'BTCUSDT'));
+    }
 
     const chains = {
-      funding: data.createChain('funding', hostChain('/fapi/v1/premiumIndex', 'Funding')),
-      openInterest: data.createChain('openInterest', hostChain('/futures/data/openInterestHist', 'Open interest')),
-      ratio: data.createChain('ratio', hostChain('/futures/data/globalLongShortAccountRatio', 'Long/short')),
-      taker: data.createChain('taker', hostChain('/futures/data/takerlongshortRatio', 'Taker flow')),
-      liquidations: data.createChain('liquidations', hostChain('/fapi/v1/forceOrders', 'Liquidations')),
+      funding: data.createChain('funding', hostChain(ctx => `/fapi/v1/premiumIndex?symbol=${encodeURIComponent(ctx.symbol)}`, 'Funding')),
+      openInterest: data.createChain('openInterest', hostChain(ctx => `/futures/data/openInterestHist?symbol=${encodeURIComponent(ctx.symbol)}&period=1h&limit=48`, 'Open interest')),
+      ratio: data.createChain('ratio', hostChain(ctx => `/futures/data/globalLongShortAccountRatio?symbol=${encodeURIComponent(ctx.symbol)}&period=1h&limit=24`, 'Long/short')),
+      taker: data.createChain('taker', hostChain(ctx => `/futures/data/takerlongshortRatio?symbol=${encodeURIComponent(ctx.symbol)}&period=1h&limit=24`, 'Taker flow')),
+      liquidations: data.createChain('liquidations', hostChain(ctx => `/fapi/v1/forceOrders?symbol=${encodeURIComponent(ctx.symbol)}&limit=100`, 'Liquidations')),
     };
 
     /* Each metric goes through: cache → chain → parse. A failed metric returns null rather
      * than breaking the panel. */
-    async function metric(name, pathFor, parser, timing) {
-      /* callers may pass either `symbolFor()` or a plain `symbol` accessor */
-      const src = opts.symbolFor || opts.symbol;
-      const symbol = symbolOf(typeof src === 'function' ? src() : (src || 'BTCUSDT'));
+    async function metric(name, symbolInput, parser, timing) {
+      const symbol = resolveSymbol(symbolInput);
       const key = `${name}:${symbol}`;
       try {
         const result = await cache.swr(key, async () => {
-          const chain = data.createChain(name, hostChain(pathFor(symbol), name));
-          const outcome = await chain.run({ fetchImpl });
+          const chain = chains[name];
+          const outcome = await chain.run({ fetchImpl, symbol });
           if (!outcome.ok) throw new Error(outcome.attempts.map(a => a.error).filter(Boolean).join(' · ') || `${name} unavailable`);
           const parsed = parser(outcome.value);
           if (!parsed) throw new Error(`${name}: no usable data`);
@@ -191,45 +194,32 @@
       }
     }
 
-    async function funding(symbol) {
-      const s = symbolOf(symbol);
-      return metric('funding', () => `/fapi/v1/premiumIndex?symbol=${encodeURIComponent(s)}`, parseFunding,
-        { softMs: 60000, hardMs: 600000 });
+    async function funding(symbol, timing) {
+      return metric('funding', symbol, parseFunding, Object.assign({ softMs: 60000, hardMs: 600000 }, timing));
     }
 
-    async function openInterest(symbol) {
-      const s = symbolOf(symbol);
-      return metric('openInterest',
-        () => `/futures/data/openInterestHist?symbol=${encodeURIComponent(s)}&period=1h&limit=48`,
-        parseOpenInterest, { softMs: 300000, hardMs: 1800000 });
+    async function openInterest(symbol, timing) {
+      return metric('openInterest', symbol, parseOpenInterest, Object.assign({ softMs: 300000, hardMs: 1800000 }, timing));
     }
 
-    async function longShort(symbol) {
-      const s = symbolOf(symbol);
-      return metric('ratio',
-        () => `/futures/data/globalLongShortAccountRatio?symbol=${encodeURIComponent(s)}&period=1h&limit=24`,
-        parseRatio, { softMs: 300000, hardMs: 1800000 });
+    async function longShort(symbol, timing) {
+      return metric('ratio', symbol, parseRatio, Object.assign({ softMs: 300000, hardMs: 1800000 }, timing));
     }
 
-    async function takerFlow(symbol) {
-      const s = symbolOf(symbol);
-      return metric('taker',
-        () => `/futures/data/takerlongshortRatio?symbol=${encodeURIComponent(s)}&period=1h&limit=24`,
-        parseTaker, { softMs: 300000, hardMs: 1800000 });
+    async function takerFlow(symbol, timing) {
+      return metric('taker', symbol, parseTaker, Object.assign({ softMs: 300000, hardMs: 1800000 }, timing));
     }
 
-    async function liquidations(symbol) {
-      const s = symbolOf(symbol);
-      return metric('liquidations',
-        () => `/fapi/v1/forceOrders?symbol=${encodeURIComponent(s)}&limit=100`,
-        parseLiquidations, { softMs: 60000, hardMs: 300000 });
+    async function liquidations(symbol, timing) {
+      return metric('liquidations', symbol, parseLiquidations, Object.assign({ softMs: 60000, hardMs: 300000 }, timing));
     }
 
     /* Everything at once, for the panel. Never rejects. */
-    async function snapshot(symbol) {
-      const s = symbolOf(symbol);
+    async function snapshot(symbol, snapOpts) {
+      const s = resolveSymbol(symbol);
+      const timing = snapOpts && snapOpts.forceRefresh ? { forceRefresh: true } : undefined;
       const [f, oi, ls, tk, liq] = await Promise.all([
-        funding(s), openInterest(s), longShort(s), takerFlow(s), liquidations(s),
+        funding(s, timing), openInterest(s, timing), longShort(s, timing), takerFlow(s, timing), liquidations(s, timing),
       ]);
       const available = [f, oi, ls, tk, liq].filter(Boolean).length;
       return {

@@ -1,6 +1,0 @@
-node_modules/
-.vercel/
-.env
-.env.*
-*.zip
-BLUEPEAK-TERMINAL-USER-MANAGEMENT-UPDATE.zip

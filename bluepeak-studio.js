@@ -25,7 +25,26 @@
 
   function selected() {
     const api = root.BluePeakTerminal;
-    return (api && typeof api.getSelected === 'function' && api.getSelected()) || root.__bpSelectedSymbol || 'BTCUSDT';
+    return (api && typeof api.getSelected === 'function' && api.getSelected())
+      || (typeof root.__bpSelectedSymbol === 'function' ? root.__bpSelectedSymbol() : root.__bpSelectedSymbol)
+      || 'BTCUSDT';
+  }
+
+  function timeframe() {
+    const api = root.BluePeakTerminal;
+    if (api && typeof api.getInterval === 'function') {
+      const iv = api.getInterval();
+      if (iv) return iv;
+    }
+    const activeBtn = document.querySelector('.tf.active');
+    return (activeBtn && activeBtn.dataset.tf) || '1h';
+  }
+
+  function isDarkTheme() {
+    if (root.BluePeakTheme && typeof root.BluePeakTheme.theme === 'string') {
+      return root.BluePeakTheme.theme !== 'light';
+    }
+    return document.documentElement.getAttribute('data-theme') !== 'light';
   }
 
   /* The two Bollinger bands are one idea for the user, so they share a switch. */
@@ -45,18 +64,29 @@
     for (const part of parts) ctrl.toggle(part, on);
   }
 
+  function syncToggles() {
+    const box = document.getElementById(TOGGLES_ID);
+    if (!box || !ctrl) return;
+    for (const input of box.querySelectorAll('input[data-group]')) {
+      const group = GROUPS.find(g => g.key === input.dataset.group);
+      if (group) setGroup(group.parts, input.checked);
+    }
+  }
+
   function buildToggles() {
     const box = document.getElementById(TOGGLES_ID);
-    if (!box || !root.BPChart || box.childElementCount) return;
-    for (const group of GROUPS) {
-      const label = document.createElement('label');
-      label.className = 'bp-studio-toggle';
-      label.innerHTML = `<input type="checkbox" data-group="${group.key}"${group.on ? ' checked' : ''}><span>${group.label}</span>`;
-      box.appendChild(label);
-      const input = label.querySelector('input');
-      if (group.on) setGroup(group.parts, true);
-      input.addEventListener('change', () => setGroup(group.parts, input.checked));
+    if (!box || !root.BPChart) return;
+    if (!box.childElementCount) {
+      for (const group of GROUPS) {
+        const label = document.createElement('label');
+        label.className = 'bp-studio-toggle';
+        label.innerHTML = `<input type="checkbox" data-group="${group.key}"${group.on ? ' checked' : ''}><span>${group.label}</span>`;
+        box.appendChild(label);
+        const input = label.querySelector('input');
+        input.addEventListener('change', () => setGroup(group.parts, input.checked));
+      }
     }
+    syncToggles();
   }
 
   function ensure() {
@@ -68,7 +98,7 @@
     if (ctrl && hostEl.contains(hostEl.querySelector('canvas'))) return ctrl;
     if (!ctrl || !hostEl.querySelector('canvas')) {
       try {
-        ctrl = root.BPChart.create(hostEl, {});
+        ctrl = root.BPChart.create(hostEl, { isDark: isDarkTheme() });
       } catch {
         ctrl = null;
       }
@@ -85,11 +115,12 @@
     if (!ensure()) return;
     const series = candles();
     const symbol = selected();
+    const tf = timeframe();
     if (!series) {
       if (legendEl) legendEl.textContent = 'Waiting for candle history…';
       return;
     }
-    const key = `${symbol}:${series.length}:${series[series.length - 1].time}`;
+    const key = `${symbol}:${tf}:${series.length}:${series[0].time}:${series[series.length - 1].time}`;
     if (!force && key === lastKey) return;
     lastKey = key;
     try {
@@ -115,6 +146,23 @@
     if (!document.getElementById(HOST_ID)) return;
     refresh(true);
     root.addEventListener('bp:symbol-change', () => setTimeout(() => refresh(true), 300));
+    root.addEventListener('bp:timeframe-change', () => {
+      lastKey = null;
+      setTimeout(() => refresh(true), 300);
+    });
+    document.addEventListener('click', event => {
+      if (event.target && event.target.closest && event.target.closest('.tf[data-tf]')) {
+        lastKey = null;
+        setTimeout(() => refresh(true), 300);
+        setTimeout(() => refresh(false), 1200);
+      }
+    });
+    root.addEventListener('bp-theme-change', event => {
+      const next = event && event.detail && event.detail.theme ? event.detail.theme !== 'light' : isDarkTheme();
+      if (ctrl && typeof ctrl.setTheme === 'function') {
+        try { ctrl.setTheme(next); } catch { /* ignore */ }
+      }
+    });
     setInterval(() => {
       if (document.visibilityState === 'visible') refresh(false);
     }, 5000);

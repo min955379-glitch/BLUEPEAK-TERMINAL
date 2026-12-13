@@ -42,8 +42,8 @@
     /* strict=true (signal scanning) never serves a series whose newest bar is not the latest
        completed bar — a stale cache here would produce a historical "signal". Charts stay lenient. */
     if(strict&&cached?.data?.length&&!candlesFresh(cached.data,interval,now))cached=null;
-    if(cached?.data?.length&&cached.limit>=n&&!forceRefresh&&candlesFresh(cached.data,interval,now)){if(Date.now()-cached.savedAt<CACHE_TTL)return cached.data.slice(-n);if(strict){const fresh=await fetchCandles(symbol,interval,n,fetchImpl,now);return fresh.slice(-n)}if(!inflight.has(key))inflight.set(key,fetchCandles(symbol,interval,n,fetchImpl,now).finally(()=>inflight.delete(key)).catch(()=>{}));return cached.data.slice(-n)}
-    if(inflight.has(key)&&!forceRefresh)return (await inflight.get(key)).slice(-n);
+    if(cached?.data?.length&&cached.limit>=n&&!forceRefresh&&candlesFresh(cached.data,interval,now)){if(Date.now()-cached.savedAt<CACHE_TTL)return cached.data.slice(-n);if(strict){const fresh=await fetchCandles(symbol,interval,n,fetchImpl,now);return fresh.slice(-n)}if(!inflight.has(key)){const bg=fetchCandles(symbol,interval,n,fetchImpl,now).finally(()=>{if(inflight.get(key)===bg)inflight.delete(key)});inflight.set(key,bg);bg.catch(()=>{})}return cached.data.slice(-n)}
+    if(inflight.has(key)&&!forceRefresh){const rows=await inflight.get(key);if(Array.isArray(rows))return rows.slice(-n);return []}
     const task=(async()=>{
       try{ return await fetchCandles(symbol,interval,n,fetchImpl,now); }
       catch(primaryError){
@@ -62,7 +62,7 @@
         return data;
       }
     })();
-    inflight.set(key,task);try{return (await task).slice(-n)}finally{inflight.delete(key)}
+    inflight.set(key,task);try{const rows=await task;return Array.isArray(rows)?rows.slice(-n):[]}finally{if(inflight.get(key)===task)inflight.delete(key)}
   }
   async function load24hQuoteVolume(symbol,{fetchImpl=fetch}={}){
     const data=await fetchBinanceJson(`${TICKER}?symbol=${encodeURIComponent(symbol)}`,{fetchImpl});const value=Number(data.quoteVolume);
@@ -71,8 +71,8 @@
   async function refreshTickers(symbols,fetchImpl){const rows=await fetchBinanceJson(TICKER,{fetchImpl});if(!Array.isArray(rows))throw new Error('24h ticker snapshot unavailable');const mapped=mapTickers(rows,symbols),value={savedAt:Date.now(),rows:[...mapped.values()]};cacheWrite('bp_ticker_24h_cache_v1',value,{session:false});try{storage('sessionStorage')?.setItem('bp_ticker_24h_cache_v1',JSON.stringify(value))}catch{}return mapped}
   async function loadAllTickers({fetchImpl=fetch,symbols=null,forceRefresh=false}={}){
     const key='bp_ticker_24h_cache_v1',cached=cacheRead(key),wanted=symbols?new Set(symbols):null,filtered=rows=>mapTickers(rows,wanted? [...wanted]:null);
-    if(cached?.rows?.length&&!forceRefresh){const result=filtered(cached.rows);if(Date.now()-cached.savedAt<CACHE_TTL)return result;if(!inflight.has(key))inflight.set(key,refreshTickers(symbols,fetchImpl).finally(()=>inflight.delete(key)).catch(()=>{}));return result}
-    if(inflight.has(key)&&!forceRefresh)return filtered(await inflight.get(key));const task=refreshTickers(symbols,fetchImpl);inflight.set(key,task);try{return await task}finally{inflight.delete(key)}
+    if(cached?.rows?.length&&!forceRefresh){const result=filtered(cached.rows);if(Date.now()-cached.savedAt<CACHE_TTL)return result;if(!inflight.has(key)){const bg=refreshTickers(symbols,fetchImpl).finally(()=>{if(inflight.get(key)===bg)inflight.delete(key)});inflight.set(key,bg);bg.catch(()=>{})}return result}
+    if(inflight.has(key)&&!forceRefresh){const res=await inflight.get(key);if(res instanceof Map)return filtered([...res.values()]);return Array.isArray(res)?filtered(res):new Map()}const task=refreshTickers(symbols,fetchImpl);inflight.set(key,task);try{return await task}finally{if(inflight.get(key)===task)inflight.delete(key)}
   }
   function momentumScore(candles,ticker={}){
     const data=(candles||[]).filter(c=>Number.isFinite(c.close)),last=data.at(-1);if(data.length<15||!last)return{score:null,rsi:null,rangePosition:null,volumeExpansion:null,components:null};

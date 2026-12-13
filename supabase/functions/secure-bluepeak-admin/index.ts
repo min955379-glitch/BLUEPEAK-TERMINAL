@@ -73,7 +73,7 @@ function warningResult(messages: Array<string | null>) {
 }
 
 Deno.serve(async request => {
-  if (request.method === 'OPTIONS') return new Response('ok');
+  if (request.method === 'OPTIONS') return new Response('ok', { headers });
   if (request.method !== 'POST') return bad('POST required.', 405);
 
   let body: Record<string, unknown>;

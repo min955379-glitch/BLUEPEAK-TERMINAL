@@ -239,12 +239,13 @@
     const lib = (typeof globalThis !== 'undefined' && globalThis.LightweightCharts) || null;
     if (!lib) return null;
 
+    const isDark = opts.isDark !== false;
     const palette = opts.palette || {};
     const theme = {
-      bg: palette.bg || '#121210',
-      text: palette.text || '#c9c7c3',
-      grid: palette.grid || 'rgba(244,239,230,.08)',
-      border: palette.border || 'rgba(244,239,230,.16)',
+      bg: palette.bg || (isDark ? '#121210' : '#FFFFFF'),
+      text: palette.text || (isDark ? '#c9c7c3' : '#545047'),
+      grid: palette.grid || (isDark ? 'rgba(244,239,230,.08)' : 'rgba(16,43,78,.10)'),
+      border: palette.border || (isDark ? 'rgba(244,239,230,.16)' : 'rgba(16,43,78,.18)'),
       bullish: palette.bullish || '#60A5FA',
       bearish: palette.bearish || '#F87171',
     };
@@ -317,6 +318,25 @@
       rsiSeries.createPriceLine({ price: 30, color: 'rgba(52,211,153,.45)', lineWidth: 1, lineStyle: 3, axisLabelVisible: false });
       rsiPane.setHeight(rsiPaneHeight());
     }
+    function dropRsi() {
+      if (!rsiSeries && !rsiPane) return;
+      if (typeof chart.removePane === 'function') {
+        if (rsiSeries && typeof chart.removeSeries === 'function') {
+          try { chart.removeSeries(rsiSeries); } catch { /* ignore */ }
+        }
+        if (rsiPane) {
+          try {
+            const idx = typeof rsiPane.paneIndex === 'function' ? rsiPane.paneIndex() : -1;
+            if (idx > 0) chart.removePane(idx);
+          } catch { /* ignore */ }
+        }
+        rsiSeries = null;
+        rsiPane = null;
+      } else {
+        if (rsiSeries) rsiSeries.applyOptions({ visible: false });
+        try { if (rsiPane && typeof rsiPane.setHeight === 'function') rsiPane.setHeight(0); } catch { /* ignore */ }
+      }
+    }
     function ensureMacd() {
       if (macdLine) return;
       macdPane = chart.addPane();
@@ -324,6 +344,31 @@
       macdLine = chart.addSeries(lib.LineSeries, { color: '#64A8FF', lineWidth: 1, priceLineVisible: false, lastValueVisible: false }, macdPane.paneIndex());
       macdSignal = chart.addSeries(lib.LineSeries, { color: '#F0C36D', lineWidth: 1, priceLineVisible: false, lastValueVisible: false }, macdPane.paneIndex());
       macdPane.setHeight(paneHeight());
+    }
+    function dropMacd() {
+      if (!macdLine && !macdPane) return;
+      if (typeof chart.removePane === 'function') {
+        for (const s of [macdHist, macdLine, macdSignal]) {
+          if (s && typeof chart.removeSeries === 'function') {
+            try { chart.removeSeries(s); } catch { /* ignore */ }
+          }
+        }
+        if (macdPane) {
+          try {
+            const idx = typeof macdPane.paneIndex === 'function' ? macdPane.paneIndex() : -1;
+            if (idx > 0) chart.removePane(idx);
+          } catch { /* ignore */ }
+        }
+        macdHist = null;
+        macdLine = null;
+        macdSignal = null;
+        macdPane = null;
+      } else {
+        if (macdLine) macdLine.applyOptions({ visible: false });
+        if (macdSignal) macdSignal.applyOptions({ visible: false });
+        if (macdHist) macdHist.applyOptions({ visible: false });
+        try { if (macdPane && typeof macdPane.setHeight === 'function') macdPane.setHeight(0); } catch { /* ignore */ }
+      }
     }
 
     const state = {
@@ -372,6 +417,35 @@
       paintLegend();
     });
 
+    function populateIndicators() {
+      const clean = state.candles;
+      const ind = state.indicators;
+      if (!ind || !clean.length) return;
+      const toLine = arr => (arr || []).map((value, i) => (value == null || !clean[i] ? null : { time: Math.floor(clean[i].time / 1000), value })).filter(Boolean);
+      for (const def of INDICATOR_DEFS.filter(d => d.kind === 'line')) {
+        const values = def.key === 'bollingerUpper' ? ind.bollinger && ind.bollinger.upper
+          : def.key === 'bollingerLower' ? ind.bollinger && ind.bollinger.lower
+            : ind[def.key];
+        if (values && lines[def.key]) lines[def.key].setData(toLine(values));
+      }
+      if (state.active.rsi || state.active.rsi14) {
+        ensureRsi();
+        if (rsiSeries) rsiSeries.setData(toLine(ind.rsi14));
+      }
+      if (state.active.macd) {
+        ensureMacd();
+        if (macdLine) macdLine.setData(toLine(ind.macd.line));
+        if (macdSignal) macdSignal.setData(toLine(ind.macd.signal));
+        if (macdHist) {
+          macdHist.setData((ind.macd.histogram || []).map((value, i) => (value == null || !clean[i] ? null : {
+            time: Math.floor(clean[i].time / 1000),
+            value,
+            color: value >= 0 ? theme.bullish + '77' : theme.bearish + '77',
+          })).filter(Boolean));
+        }
+      }
+    }
+
     const api = {
       chart,
       setData(candles, indicators) {
@@ -393,52 +467,47 @@
           value: c.vol || 0,
           color: c.close >= c.open ? theme.bullish + '55' : theme.bearish + '55',
         })));
-        if (ind) {
-          const toLine = arr => (arr || []).map((value, i) => (value == null || !clean[i] ? null : { time: Math.floor(clean[i].time / 1000), value })).filter(Boolean);
-          for (const def of INDICATOR_DEFS.filter(d => d.kind === 'line')) {
-            const values = def.key === 'bollingerUpper' ? ind.bollinger && ind.bollinger.upper
-              : def.key === 'bollingerLower' ? ind.bollinger && ind.bollinger.lower
-                : ind[def.key];
-            if (values && lines[def.key]) lines[def.key].setData(toLine(values));
-          }
-          if (state.active.rsi || state.active.rsi14) { ensureRsi(); rsiSeries.setData(toLine(ind.rsi14)); }
-          if (state.active.macd) {
-            ensureMacd();
-            macdLine.setData(toLine(ind.macd.line));
-            macdSignal.setData(toLine(ind.macd.signal));
-            macdHist.setData((ind.macd.histogram || []).map((value, i) => (value == null || !clean[i] ? null : {
-              time: Math.floor(clean[i].time / 1000),
-              value,
-              color: value >= 0 ? theme.bullish + '77' : theme.bearish + '77',
-            })).filter(Boolean));
-          }
-        }
+        populateIndicators();
         chart.timeScale().fitContent();
         paintLegend();
       },
       toggle(key, on) {
         /* `rsi14` is the indicator key, `rsi` the legacy alias; accept both. */
         const k = key === 'rsi14' ? 'rsi' : key;
-        state.active[key] = !!on;
-        state.active[k] = !!on;
+        const enabled = !!on;
+        let visibleRange = null;
+        try { visibleRange = chart.timeScale().getVisibleLogicalRange(); } catch { /* ignore */ }
+        state.active[key] = enabled;
+        state.active[k] = enabled;
         if (k === 'rsi') {
-          if (on) ensureRsi();
-          if (rsiSeries) rsiSeries.applyOptions({ visible: !!on });
+          if (enabled) {
+            ensureRsi();
+            if (rsiSeries) rsiSeries.applyOptions({ visible: true });
+          } else {
+            dropRsi();
+          }
         } else if (k === 'macd') {
-          if (on) ensureMacd();
-          if (macdLine) {
-            macdLine.applyOptions({ visible: !!on });
-            macdSignal.applyOptions({ visible: !!on });
-            macdHist.applyOptions({ visible: !!on });
+          if (enabled) {
+            ensureMacd();
+            if (macdLine) {
+              macdLine.applyOptions({ visible: true });
+              macdSignal.applyOptions({ visible: true });
+              macdHist.applyOptions({ visible: true });
+            }
+          } else {
+            dropMacd();
           }
         } else if (k === 'bollinger') {
-          lines.bollingerUpper.applyOptions({ visible: !!on });
-          lines.bollingerLower.applyOptions({ visible: !!on });
+          lines.bollingerUpper.applyOptions({ visible: enabled });
+          lines.bollingerLower.applyOptions({ visible: enabled });
         } else if (lines[k]) {
-          lines[k].applyOptions({ visible: !!on });
+          lines[k].applyOptions({ visible: enabled });
         }
-        if (state.indicators) api.setData(state.candles, state.indicators);
+        if (state.indicators) populateIndicators();
         resizePanes();
+        if (visibleRange) {
+          try { chart.timeScale().setVisibleLogicalRange(visibleRange); } catch { /* ignore */ }
+        }
         paintLegend();
       },
       active() { return Object.assign({}, state.active); },
@@ -462,18 +531,27 @@
       },
       setLegend(el) { state.legend = el; paintLegend(); },
       setTheme(isDark, nextPalette) {
+        const dark = isDark !== false;
+        state.isDark = dark;
         const p = nextPalette || {};
         const t = {
-          bg: p.bg || (isDark ? '#121210' : '#FFFFFF'),
-          text: p.text || (isDark ? '#c9c7c3' : '#545047'),
-          grid: p.grid || (isDark ? 'rgba(244,239,230,.08)' : 'rgba(16,43,78,.10)'),
-          border: p.border || (isDark ? 'rgba(244,239,230,.16)' : 'rgba(16,43,78,.18)'),
+          bg: p.bg || (dark ? '#121210' : '#FFFFFF'),
+          text: p.text || (dark ? '#c9c7c3' : '#545047'),
+          grid: p.grid || (dark ? 'rgba(244,239,230,.08)' : 'rgba(16,43,78,.10)'),
+          border: p.border || (dark ? 'rgba(244,239,230,.16)' : 'rgba(16,43,78,.18)'),
         };
         chart.applyOptions({
-          layout: { background: { color: t.bg }, textColor: t.text },
+          layout: {
+            background: { type: lib.ColorType ? lib.ColorType.Solid : 'solid', color: t.bg },
+            textColor: t.text,
+          },
           grid: { vertLines: { color: t.grid }, horzLines: { color: t.grid } },
           rightPriceScale: { borderColor: t.border },
           timeScale: { borderColor: t.border },
+          crosshair: {
+            vertLine: { color: t.border },
+            horzLine: { color: t.border },
+          },
         });
       },
       resize() { resizePanes(); },

@@ -4,6 +4,6 @@
   "private": true,
   "engines": { "node": ">=20" },
   "scripts": {
-    "undo-redesign": "bash undo-redesign.sh"
+    "test": "node -e \"const fs=require('fs'),{execFileSync}=require('child_process');const tests=fs.readdirSync('.').filter(f=>/^test-.*\\.(js|mjs)$/.test(f)).sort();if(!tests.length)process.exit(1);for(const t of tests){console.log('=== '+t+' ===');execFileSync(process.execPath,[t],{stdio:'inherit'})}\""
   }
 }

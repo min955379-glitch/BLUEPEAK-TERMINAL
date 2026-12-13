@@ -337,4 +337,37 @@ check('indicator definitions cover the eight required studies', () => {
   }
 });
 
+check('SWR cache clears inflight on success so subsequent forceRefresh calls reload', async () => {
+  const cache = BPData.createCache('swr-inflight-test');
+  let calls = 0;
+  const loader = async () => ({ value: { v: ++calls }, source: 'test' });
+  const first = await cache.swr('k1', loader, { softMs: 1000, hardMs: 5000 });
+  assert.equal(first.value.v, 1);
+  const second = await cache.swr('k1', loader, { softMs: 1000, hardMs: 5000, forceRefresh: true });
+  assert.equal(second.value.v, 2, 'forceRefresh must invoke loader again instead of returning stale inflight promise');
+  assert.equal(calls, 2);
+});
+
+check('derivatives engine caches independently per symbol and records chainStats', async () => {
+  const engine = BPDerivatives.create({
+    symbol: () => 'BTCUSDT',
+    fetchImpl: async url => {
+      const m = /symbol=([A-Z0-9]+)/.exec(url);
+      const sym = m ? m[1] : 'BTCUSDT';
+      return {
+        ok: true,
+        json: async () => (/premiumIndex/.test(url)
+          ? { symbol: sym, lastFundingRate: sym === 'ETHUSDT' ? '0.0002' : '0.0001', markPrice: sym === 'ETHUSDT' ? '3200' : '100000', indexPrice: sym === 'ETHUSDT' ? '3199' : '99990', nextFundingTime: '1796900000000' }
+          : []),
+      };
+    },
+  });
+  const btc = await engine.funding('BTCUSDT');
+  const eth = await engine.funding('ETHUSDT');
+  assert.equal(btc.value.markPrice, 100000);
+  assert.equal(eth.value.markPrice, 3200, 'ETHUSDT must not return BTCUSDT cached funding');
+  const snap = await engine.snapshot('BTCUSDT');
+  assert.ok(snap.chainStats && snap.chainStats.funding && Object.values(snap.chainStats.funding).some(s => s.ok > 0), 'chainStats reflects completed provider requests');
+});
+
 console.log(`\n${checks} check groups passed`);
