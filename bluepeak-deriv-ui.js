@@ -138,7 +138,7 @@
 
       cards.push(f ? `
         <article class="bp-card bp-derived-card">
-          <header><span class="card-kicker">Funding rate</span>${pill(f.provenance)}</header>
+          <header><span class="card-kicker" title="Periodic fee paid between perpetual futures longs and shorts; positive means longs pay shorts">Funding rate</span>${pill(f.provenance)}</header>
           <b class="bp-metric ${f.value.ratePct >= 0 ? 'bp-up' : 'bp-down'}">${pct(f.value.ratePct, 4)}</b>
           <p class="bp-muted">${f.value.ratePct >= 0 ? 'Longs pay shorts' : 'Shorts pay longs'} · annualised ${pct(f.value.annualisedPct, 1)}</p>
           <dl class="bp-mini-stats">
@@ -150,7 +150,7 @@
 
       cards.push(oi ? `
         <article class="bp-card bp-derived-card">
-          <header><span class="card-kicker">Open interest</span>${pill(oi.provenance)}</header>
+          <header><span class="card-kicker" title="Total active perpetual futures contracts currently open; rising OI means new money entering">Open interest</span>${pill(oi.provenance)}</header>
           <b class="bp-metric">${compact(oi.value.current)}</b>
           <p class="bp-muted ${oi.value.changePct >= 0 ? 'bp-up' : 'bp-down'}">${pct(oi.value.changePct)} over the last ${Math.round((oi.value.spanMs || 0) / 3600000)}h · ${compact(oi.value.currentValue)} USDT notional</p>
           ${sparkline(oi.value.series.map(x => x.oi), oi.value.changePct >= 0)}
@@ -158,7 +158,7 @@
 
       cards.push(ls ? `
         <article class="bp-card bp-derived-card">
-          <header><span class="card-kicker">Account long / short</span>${pill(ls.provenance)}</header>
+          <header><span class="card-kicker" title="Ratio of trader accounts positioned long versus short on perpetual futures">Account long / short</span>${pill(ls.provenance)}</header>
           <b class="bp-metric">${num(ls.value.current, 2)}</b>
           <p class="bp-muted">${(ls.value.currentLong != null ? (ls.value.currentLong * 100).toFixed(1) + '% long / ' + (ls.value.currentShort * 100).toFixed(1) + '% short' : 'Retail positioning')} · ${pct(ls.value.changePct)} vs 24h ago</p>
           <div class="bp-ls-bar" role="img" aria-label="Long versus short account share">
@@ -168,7 +168,7 @@
 
       cards.push(tk ? `
         <article class="bp-card bp-derived-card">
-          <header><span class="card-kicker">Taker flow (CVD)</span>${pill(tk.provenance)}</header>
+          <header><span class="card-kicker" title="Cumulative Volume Delta — net aggressive market buys minus aggressive market sells">Taker flow (CVD)</span>${pill(tk.provenance)}</header>
           <b class="bp-metric ${(tk.value.deltaPct || 0) >= 0 ? 'bp-up' : 'bp-down'}">${pct(tk.value.deltaPct)}</b>
           <p class="bp-muted">Buy ${compact(tk.value.buy)} vs sell ${compact(tk.value.sell)} in the last hour · cumulative delta ${compact(tk.value.delta)}</p>
           ${sparkline(tk.value.series.map(x => x.ratio), (tk.value.deltaPct || 0) >= 0)}
@@ -176,7 +176,7 @@
 
       cards.push(liq ? `
         <article class="bp-card bp-derived-card">
-          <header><span class="card-kicker">Recent liquidations</span>${pill(liq.provenance)}</header>
+          <header><span class="card-kicker" title="Recently force-closed leveraged positions reported by the public futures feed">Recent liquidations</span>${pill(liq.provenance)}</header>
           <b class="bp-metric">${compact(liq.value.total)} USDT</b>
           <p class="bp-muted">${compact(liq.value.longs)} longs · ${compact(liq.value.shorts)} shorts across ${liq.value.trades.length} public force orders</p>
           <ul class="bp-liq-list">
@@ -255,12 +255,12 @@
       const fmtR = v => (v == null ? '—' : (v > 0 ? '+' : '') + Number(v).toFixed(2) + 'R');
 
       const cards = `
-        <article class="bp-card bp-derived-card"><header><span class="card-kicker">Decided trades</span></header><b class="bp-metric">${m.decided}</b><p class="bp-muted">${m.open} still open · ${m.expired} expired · ${m.total} recorded</p></article>
-        <article class="bp-card bp-derived-card"><header><span class="card-kicker">Win rate</span></header><b class="bp-metric">${m.winRate == null ? '—' : m.winRate + '%'}</b><p class="bp-muted">${m.wins} wins · ${m.losses} losses</p></article>
-        <article class="bp-card bp-derived-card"><header><span class="card-kicker">Average R</span></header><b class="bp-metric ${(m.averageR || 0) >= 0 ? 'bp-up' : 'bp-down'}">${fmtR(m.averageR)}</b><p class="bp-muted">Expectancy per decided trade</p></article>
-        <article class="bp-card bp-derived-card"><header><span class="card-kicker">Profit factor</span></header><b class="bp-metric">${m.profitFactor == null ? '—' : m.profitFactor === Infinity ? '∞' : m.profitFactor}</b><p class="bp-muted">${fmtR(m.grossProfitR)} gained vs ${fmtR(-m.grossLossR)} given back</p></article>
-        <article class="bp-card bp-derived-card"><header><span class="card-kicker">Max drawdown</span></header><b class="bp-metric bp-down">-${(m.maxDrawdownR || 0).toFixed(2)}R</b><p class="bp-muted">Largest peak-to-trough fall</p></article>
-        <article class="bp-card bp-derived-card"><header><span class="card-kicker">Total R</span></header><b class="bp-metric ${(m.totalR || 0) >= 0 ? 'bp-up' : 'bp-down'}">${fmtR(m.totalR)}</b><p class="bp-muted">Best ${fmtR(m.bestR)} · worst ${fmtR(m.worstR)} · streak ${m.streak > 0 ? m.streak + 'W' : m.streak < 0 ? (-m.streak) + 'L' : '—'}</p></article>
+        <article class="bp-card bp-derived-card"><header><span class="card-kicker" title="Count of resolved setups (wins plus losses) settled by subsequent price action">Decided trades</span></header><b class="bp-metric">${m.decided}</b><p class="bp-muted">${m.open} still open · ${m.expired} expired · ${m.total} recorded</p></article>
+        <article class="bp-card bp-derived-card"><header><span class="card-kicker" title="Percentage of decided setups that reached target before stop loss">Win rate</span></header><b class="bp-metric">${m.winRate == null ? '—' : m.winRate + '%'}</b><p class="bp-muted">${m.wins} wins · ${m.losses} losses</p></article>
+        <article class="bp-card bp-derived-card"><header><span class="card-kicker" title="Mean return per decided setup measured in units of initial risk (R)">Average R</span></header><b class="bp-metric ${(m.averageR || 0) >= 0 ? 'bp-up' : 'bp-down'}">${fmtR(m.averageR)}</b><p class="bp-muted">Expectancy per decided trade</p></article>
+        <article class="bp-card bp-derived-card"><header><span class="card-kicker" title="Gross winning R divided by gross losing R; above 1.0 means gains exceed losses">Profit factor</span></header><b class="bp-metric">${m.profitFactor == null ? '—' : m.profitFactor === Infinity ? '∞' : m.profitFactor}</b><p class="bp-muted">${fmtR(m.grossProfitR)} gained vs ${fmtR(-m.grossLossR)} given back</p></article>
+        <article class="bp-card bp-derived-card"><header><span class="card-kicker" title="Largest peak-to-trough drop in cumulative R across settled setups">Max drawdown</span></header><b class="bp-metric bp-down">-${(m.maxDrawdownR || 0).toFixed(2)}R</b><p class="bp-muted">Largest peak-to-trough fall</p></article>
+        <article class="bp-card bp-derived-card"><header><span class="card-kicker" title="Net cumulative return in R-multiples across all decided setups">Total R</span></header><b class="bp-metric ${(m.totalR || 0) >= 0 ? 'bp-up' : 'bp-down'}">${fmtR(m.totalR)}</b><p class="bp-muted">Best ${fmtR(m.bestR)} · worst ${fmtR(m.worstR)} · streak ${m.streak > 0 ? m.streak + 'W' : m.streak < 0 ? (-m.streak) + 'L' : '—'}</p></article>
       `;
 
       const curve = equityCurve(m.equity);

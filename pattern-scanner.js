@@ -76,11 +76,25 @@
       const first = data[0], last = data.at(-1), type = last.close >= first.close ? 'low' : 'high';
       pivots.push({ index: 0, type, value: type === 'low' ? first.low : first.high, confirmed: true });
     }
-    const anchor = pivots.at(-1), from = Math.min(data.length - 1, anchor.index + 1);
+    let anchor = pivots.at(-1);
+    const from = Math.min(data.length, anchor.index + 1);
     let extreme = null;
     for (let i = from; i < data.length; i++) {
-      const type = anchor.type === 'high' ? 'low' : 'high', value = type === 'high' ? data[i].high : data[i].low;
-      if (!extreme || (type === 'high' ? value > extreme.value : value < extreme.value)) extreme = { index: i, type, value, confirmed: false };
+      const sameVal = anchor.type === 'high' ? data[i].high : data[i].low;
+      const oppType = anchor.type === 'high' ? 'low' : 'high';
+      const oppVal = oppType === 'high' ? data[i].high : data[i].low;
+      const extendsSame = anchor.type === 'high' ? sameVal > anchor.value : sameVal < anchor.value;
+      const swingExtreme = extreme
+        ? Math.abs(extreme.value - anchor.value) / Math.max(Math.abs(anchor.value), 1e-12) * 100
+        : 0;
+      if (extendsSame && (!extreme || swingExtreme < threshold)) {
+        anchor = { index: i, type: anchor.type, value: sameVal, confirmed: false };
+        pivots[pivots.length - 1] = anchor;
+        extreme = null;
+      }
+      if (!extreme || (oppType === 'high' ? oppVal > extreme.value : oppVal < extreme.value)) {
+        extreme = { index: i, type: oppType, value: oppVal, confirmed: false };
+      }
     }
     if (extreme && extreme.index !== anchor.index) {
       const swing = Math.abs(extreme.value - anchor.value) / Math.max(Math.abs(anchor.value), 1e-12) * 100;
@@ -104,12 +118,12 @@
       if (d > 0) gain += d; else loss -= d;
     }
     let ag = gain / period, al = loss / period;
-    out[period] = al === 0 ? 100 : 100 - 100 / (1 + ag / al);
+    out[period] = al === 0 ? (ag === 0 ? 50 : 100) : 100 - 100 / (1 + ag / al);
     for (let i = period + 1; i < candles.length; i++) {
       const d = candles[i].close - candles[i - 1].close;
       ag = (ag * (period - 1) + Math.max(0, d)) / period;
       al = (al * (period - 1) + Math.max(0, -d)) / period;
-      out[i] = al === 0 ? 100 : 100 - 100 / (1 + ag / al);
+      out[i] = al === 0 ? (ag === 0 ? 50 : 100) : 100 - 100 / (1 + ag / al);
     }
     return out;
   }

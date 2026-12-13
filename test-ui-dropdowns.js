@@ -322,4 +322,21 @@ assert.match(dsCss, /\.top\s+\.bp-theme-toggle[^{]*\{[^}]*position:\s*static/, '
 assert.match(dsCss, /\.bp-widget\.is-dragging[^{]*\{[^}]*pointer-events:\s*none/, 'dragging widget must have pointer-events:none for elementFromPoint drop detection');
 assert.match(termCss, /\.monitor-controls\s+\.bp-field\s*>\s*\.bp-select-wrap/, 'monitor-controls select wrap selector must out-specify .bp-field>.bp-select-wrap');
 
-console.log('PASS test-ui-dropdowns: .bp-field wrapping, .setting-row extraction, trailing inputs, label forwarding, programmatic .value sync, Top-Layer showPopover, keyboard focus restore, workspace menus, and CSS contracts.');
+// 4. Verify Market Watch renderCoins() reconciles rows in-place with delegated clicks (never wipes innerHTML on live ticks)
+const marketCore = fs.readFileSync(path.join(__dirname, 'market-core.js'), 'utf8');
+const indexHtml = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+assert.match(marketCore, /function bindCoinListDelegation\(/, 'Market Watch must use delegated click handling on #coin-list');
+assert.match(marketCore, /function updateCoinRow\(/, 'Market Watch must update existing .coinrow nodes in-place during live ticks');
+assert.doesNotMatch(marketCore, /function renderCoins[\s\S]{0,600}\$\('#coin-list'\)\.innerHTML=list\.map/, 'renderCoins must not destroy and recreate all .coinrow nodes via innerHTML on every tick');
+
+// 5. Verify unified indicator math, Chart Studio mode switcher, Workspace menu button, beginner UX & 5-screen responsive CSS
+assert.match(marketCore, /function calcEMA\(values,period\)/, 'Canvas chart must use shared SMA-seeded calcEMA');
+assert.match(marketCore, /bp:timeframe-change/, 'setTimeframe must dispatch bp:timeframe-change for Pro Chart sync');
+assert.match(marketCore, /bp:candles-updated/, 'live kline updates must dispatch bp:candles-updated for Pro Chart live ticks');
+assert.match(indexHtml, /id="bp-cs-mode-bar"/, 'Chart Studio must provide unified Pro / Drawing mode switcher');
+assert.match(ws, /bp-widget-menu-btn/, 'Workspace widgets must expose a visible menu trigger button');
+assert.match(dsCss, /\.bp-health-dot\s*\{/, 'Server alerts health dot must be styled');
+assert.match(termCss, /max-width:\s*1920px/, 'Big-screen ultrawide container max-width must be defined');
+assert.match(termCss, /max-height:\s*500px/, 'Landscape mobile compact sticky header media query must be defined');
+
+console.log('PASS test-ui-dropdowns: .bp-field wrapping, .setting-row extraction, trailing inputs, label forwarding, programmatic .value sync, Top-Layer showPopover, keyboard focus restore, workspace menus, Market Watch in-place updates, unified charts/indicators, and 5-screen responsive CSS contracts.');

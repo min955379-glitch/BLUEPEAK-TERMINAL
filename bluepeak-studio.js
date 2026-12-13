@@ -11,10 +11,45 @@
   const HOST_ID = 'bp-studio-host';
   const LEGEND_ID = 'bp-studio-legend';
   const TOGGLES_ID = 'bp-studio-toggles';
+  const SLOT_ID = 'cs-chart-slot';
+  const MODE_BAR_ID = 'bp-cs-mode-bar';
+  const MODE_KEY = 'bp-cs-mode';
+  const INDICATORS_KEY = 'bp-studio-indicators';
 
   let ctrl = null;
   let lastKey = null;
+  let lastSymbolTf = null;
+  let rafId = 0;
   let legendEl = null;
+  let currentMode = loadMode();
+
+  function loadMode() {
+    try {
+      const m = localStorage.getItem(MODE_KEY);
+      return m === 'canvas' ? 'canvas' : 'pro';
+    } catch {
+      return 'pro';
+    }
+  }
+
+  function loadSavedIndicators() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(INDICATORS_KEY) || 'null');
+      return raw && typeof raw === 'object' ? raw : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function saveIndicators() {
+    const box = document.getElementById(TOGGLES_ID);
+    if (!box) return;
+    const out = {};
+    for (const input of box.querySelectorAll('input[data-group]')) {
+      out[input.dataset.group] = !!input.checked;
+    }
+    try { localStorage.setItem(INDICATORS_KEY, JSON.stringify(out)); } catch { /* ignore */ }
+  }
 
   function candles() {
     const api = root.BluePeakTerminal;
@@ -47,16 +82,16 @@
     return document.documentElement.getAttribute('data-theme') !== 'light';
   }
 
-  /* The two Bollinger bands are one idea for the user, so they share a switch. */
+  /* The Bollinger bands (upper, middle basis, lower) are one study for the user. */
   const GROUPS = [
-    { key: 'sma50', label: 'SMA 50', parts: ['sma50'], on: true },
-    { key: 'sma200', label: 'SMA 200', parts: ['sma200'], on: true },
-    { key: 'ema21', label: 'EMA 21', parts: ['ema21'], on: false },
-    { key: 'ema50', label: 'EMA 50', parts: ['ema50'], on: false },
-    { key: 'vwap', label: 'VWAP', parts: ['vwap'], on: false },
-    { key: 'bollinger', label: 'Bollinger', parts: ['bollingerUpper', 'bollingerLower'], on: false },
-    { key: 'rsi14', label: 'RSI 14', parts: ['rsi14'], on: false },
-    { key: 'macd', label: 'MACD', parts: ['macd'], on: false },
+    { key: 'sma50', label: 'SMA 50', parts: ['sma50'], on: true, color: '#60A5FA', lightColor: '#1D4ED8', title: '50-candle Simple Moving Average — shows the medium-term price trend' },
+    { key: 'sma200', label: 'SMA 200', parts: ['sma200'], on: true, color: '#F472B6', lightColor: '#BE185D', title: '200-candle Simple Moving Average — shows the long-term price trend' },
+    { key: 'ema21', label: 'EMA 21', parts: ['ema21'], on: false, color: '#F59E0B', lightColor: '#B45309', title: '21-candle Exponential Moving Average — reacts quickly to recent price moves' },
+    { key: 'ema50', label: 'EMA 50', parts: ['ema50'], on: false, color: '#A855F7', lightColor: '#7E22CE', title: '50-candle Exponential Moving Average — tracks medium-term momentum' },
+    { key: 'vwap', label: 'VWAP', parts: ['vwap'], on: false, color: '#38BDF8', lightColor: '#0369A1', title: 'Volume-Weighted Average Price — average price weighted by volume' },
+    { key: 'bollinger', label: 'Bollinger (20, 2)', parts: ['bollingerUpper', 'bollingerMiddle', 'bollingerLower'], on: false, color: '#94A3B8', lightColor: '#475569', title: 'Bollinger Bands (20, 2) — volatility envelope around the 20-candle average' },
+    { key: 'rsi14', label: 'RSI 14', parts: ['rsi14'], on: false, color: '#C4A7FF', lightColor: '#6D28D9', title: 'Relative Strength Index (14) — momentum gauge from 0 to 100 (70+ overbought, 30- oversold)' },
+    { key: 'macd', label: 'MACD', parts: ['macd'], on: false, color: '#60A5FA', lightColor: '#1D4ED8', title: 'MACD (12, 26, 9) — compares fast and slow moving averages to spot momentum shifts' },
   ];
 
   function setGroup(parts, on) {
@@ -73,19 +108,40 @@
     }
   }
 
+  function updateToggleSwatches() {
+    const box = document.getElementById(TOGGLES_ID);
+    if (!box) return;
+    const dark = isDarkTheme();
+    for (const group of GROUPS) {
+      const dot = box.querySelector(`input[data-group="${group.key}"]`)?.parentElement?.querySelector('.bp-swatch');
+      if (dot) dot.style.background = dark ? group.color : (group.lightColor || group.color);
+    }
+  }
+
   function buildToggles() {
     const box = document.getElementById(TOGGLES_ID);
     if (!box || !root.BPChart) return;
     if (!box.childElementCount) {
+      const saved = loadSavedIndicators();
+      const dark = isDarkTheme();
       for (const group of GROUPS) {
+        const checked = saved && Object.prototype.hasOwnProperty.call(saved, group.key)
+          ? !!saved[group.key]
+          : group.on;
         const label = document.createElement('label');
         label.className = 'bp-studio-toggle';
-        label.innerHTML = `<input type="checkbox" data-group="${group.key}"${group.on ? ' checked' : ''}><span>${group.label}</span>`;
+        label.title = group.title;
+        const swatch = dark ? group.color : (group.lightColor || group.color);
+        label.innerHTML = `<input type="checkbox" data-group="${group.key}"${checked ? ' checked' : ''}><i class="bp-swatch" style="background:${swatch}" aria-hidden="true"></i><span>${group.label}</span>`;
         box.appendChild(label);
         const input = label.querySelector('input');
-        input.addEventListener('change', () => setGroup(group.parts, input.checked));
+        input.addEventListener('change', () => {
+          setGroup(group.parts, input.checked);
+          saveIndicators();
+        });
       }
     }
+    updateToggleSwatches();
     syncToggles();
   }
 
@@ -107,6 +163,7 @@
       if (legendEl) ctrl.setLegend(legendEl);
       buildToggles();
       lastKey = null;
+      lastSymbolTf = null;
     }
     return ctrl;
   }
@@ -120,14 +177,65 @@
       if (legendEl) legendEl.textContent = 'Waiting for candle history…';
       return;
     }
-    const key = `${symbol}:${tf}:${series.length}:${series[0].time}:${series[series.length - 1].time}`;
+    const last = series[series.length - 1];
+    const symbolTf = `${symbol}:${tf}`;
+    const key = `${symbolTf}:${series.length}:${series[0].time}:${last.time}:${last.open}:${last.high}:${last.low}:${last.close}:${last.vol}`;
     if (!force && key === lastKey) return;
+    const sameSymbolAndTf = lastSymbolTf === symbolTf;
     lastKey = key;
+    lastSymbolTf = symbolTf;
     try {
-      ctrl.setData(series, root.BPChart.computeAll(series));
+      ctrl.setData(series, root.BPChart.computeAll(series), { preserveRange: sameSymbolAndTf });
     } catch {
       /* a partial series simply redraws on the next tick */
     }
+  }
+
+  function scheduleLiveRefresh() {
+    if (rafId) return;
+    rafId = requestAnimationFrame(() => {
+      rafId = 0;
+      refresh(false);
+    });
+  }
+
+  function applyModeUI(mode) {
+    const slot = document.getElementById(SLOT_ID);
+    if (slot) {
+      slot.classList.toggle('is-cs-mode-pro', mode === 'pro');
+      slot.classList.toggle('is-cs-mode-canvas', mode === 'canvas');
+    }
+    const bar = document.getElementById(MODE_BAR_ID);
+    if (bar) {
+      for (const btn of bar.querySelectorAll('[data-cs-mode]')) {
+        const active = btn.dataset.csMode === mode;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', String(active));
+      }
+    }
+  }
+
+  function getMode() {
+    return currentMode;
+  }
+
+  function setMode(mode) {
+    const next = mode === 'canvas' ? 'canvas' : 'pro';
+    currentMode = next;
+    try { localStorage.setItem(MODE_KEY, next); } catch { /* ignore */ }
+    applyModeUI(next);
+    const view = document.getElementById('view-chart-studio');
+    const studioActive = !view || view.classList.contains('is-active');
+    if (next === 'pro') {
+      show(studioActive);
+    } else {
+      show(false);
+      try { root.dispatchEvent(new CustomEvent('bp:cs-mode-change', { detail: { mode: next } })); } catch { /* ignore */ }
+      requestAnimationFrame(() => {
+        try { root.dispatchEvent(new Event('resize')); } catch { /* ignore */ }
+      });
+    }
+    return next;
   }
 
   function show(visible) {
@@ -142,47 +250,96 @@
     }
   }
 
+  function syncTimeframePills() {
+    const tf = timeframe();
+    const wrap = document.querySelector('#bp-studio-chart .bp-studio-tfs');
+    if (!wrap) return;
+    for (const btn of wrap.querySelectorAll('.tf[data-tf]')) {
+      const active = btn.dataset.tf === tf;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    }
+  }
+
   function boot() {
     if (!document.getElementById(HOST_ID)) return;
+    applyModeUI(currentMode);
+    buildToggles();
+    syncTimeframePills();
+
+    const modeBar = document.getElementById(MODE_BAR_ID);
+    if (modeBar && !modeBar.dataset.bound) {
+      modeBar.dataset.bound = '1';
+      modeBar.addEventListener('click', event => {
+        const btn = event.target && event.target.closest && event.target.closest('[data-cs-mode]');
+        if (btn) setMode(btn.dataset.csMode);
+      });
+    }
+
+    const resetBtn = document.getElementById('bp-studio-reset-zoom');
+    if (resetBtn && !resetBtn.dataset.bound) {
+      resetBtn.dataset.bound = '1';
+      resetBtn.addEventListener('click', () => {
+        if (ctrl && ctrl.chart && typeof ctrl.chart.timeScale === 'function') {
+          try { ctrl.chart.timeScale().fitContent(); } catch { /* ignore */ }
+        } else {
+          refresh(true);
+        }
+      });
+    }
+
     refresh(true);
-    root.addEventListener('bp:symbol-change', () => setTimeout(() => refresh(true), 300));
-    root.addEventListener('bp:timeframe-change', () => {
+    root.addEventListener('bp:symbol-change', () => {
       lastKey = null;
+      lastSymbolTf = null;
       setTimeout(() => refresh(true), 300);
     });
+    root.addEventListener('bp:timeframe-change', () => {
+      lastKey = null;
+      lastSymbolTf = null;
+      syncTimeframePills();
+      setTimeout(() => refresh(true), 300);
+    });
+    root.addEventListener('bp:candles-updated', event => {
+      if (event && event.detail && event.detail.liveTick) scheduleLiveRefresh();
+      else refresh(false);
+    });
+    root.addEventListener('bp:precision-change', () => refresh(true));
     document.addEventListener('click', event => {
       if (event.target && event.target.closest && event.target.closest('.tf[data-tf]')) {
         lastKey = null;
+        lastSymbolTf = null;
         setTimeout(() => refresh(true), 300);
         setTimeout(() => refresh(false), 1200);
       }
     });
     root.addEventListener('bp-theme-change', event => {
       const next = event && event.detail && event.detail.theme ? event.detail.theme !== 'light' : isDarkTheme();
+      updateToggleSwatches();
       if (ctrl && typeof ctrl.setTheme === 'function') {
         try { ctrl.setTheme(next); } catch { /* ignore */ }
       }
     });
     setInterval(() => {
-      if (document.visibilityState === 'visible') refresh(false);
+      if (document.visibilityState === 'visible' && currentMode === 'pro') refresh(false);
     }, 5000);
     root.addEventListener('resize', () => {
-      if (!ctrl) return;
+      if (!ctrl || currentMode !== 'pro') return;
       try { ctrl.resize(); } catch { /* ignore */ }
     });
     const view = document.getElementById('view-chart-studio');
     if (view) {
       const observer = new MutationObserver(() => {
-        if (view.classList.contains('is-active')) { show(true); return; }
+        if (view.classList.contains('is-active')) { setMode(currentMode); return; }
         /* hidden view: drop the instance rather than let it paint at zero size */
-        if (ctrl) { try { ctrl.destroy(); } catch { /* already gone */ } ctrl = null; lastKey = null; }
+        if (ctrl) { try { ctrl.destroy(); } catch { /* already gone */ } ctrl = null; lastKey = null; lastSymbolTf = null; }
       });
       observer.observe(view, { attributes: true, attributeFilter: ['class'] });
-      if (view.classList.contains('is-active')) show(true);
+      if (view.classList.contains('is-active')) setMode(currentMode);
     }
   }
 
-  root.BPStudio = { boot, refresh, show, get chart() { return ctrl; } };
+  root.BPStudio = { boot, refresh, show, setMode, getMode, get chart() { return ctrl; } };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();

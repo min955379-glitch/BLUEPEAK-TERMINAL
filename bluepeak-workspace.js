@@ -87,6 +87,7 @@
       try { proChart.destroy(); } catch { /* already gone */ }
       proChart = null;
       chartSymbol = null;
+      chartSymbolTf = null;
     }
   }
 
@@ -107,7 +108,7 @@
         </div>
       </div>
       <div class="bp-workspace-grid" id="bp-ws-grid"></div>
-      <p class="bp-muted bp-ws-hint">Drag a widget by its header to reorder it, or drag its bottom-right corner to resize. Everything is also reachable from the keyboard: focus a widget header and press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd>.</p>
+      <p class="bp-muted bp-ws-hint">Drag a widget by its header to reorder it, or drag its bottom-right corner to resize. Click <b>⋮</b> on any widget (or focus it and press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd>) to move, resize, or hide it.</p>
       <ul class="bp-ws-menu" id="bp-ws-menu" role="menu" hidden></ul>
     `;
     anchor.append(host);
@@ -133,7 +134,8 @@
             <span class="bp-widget-grip" aria-hidden="true">⠿</span>
             <h3>${meta.title}</h3>
             <span class="bp-widget-tools">
-              ${meta.removable ? `<button type="button" class="bp-widget-btn" data-widget-hide="${id}" aria-label="Hide ${meta.title} widget">×</button>` : ''}
+              <button type="button" class="bp-widget-btn bp-widget-menu-btn" data-action="menu" aria-label="Widget layout menu" title="Move or resize widget (Ctrl+Shift+M)">⋮</button>
+              ${meta.removable ? `<button type="button" class="bp-widget-btn" data-widget-hide="${id}" aria-label="Hide ${meta.title} widget" title="Hide ${meta.title} widget">×</button>` : ''}
             </span>
           </header>
           <div class="bp-widget-body" data-widget-body="${id}">
@@ -179,17 +181,100 @@
     const chartBody = host.querySelector('[data-widget-body="chart"]');
     if (chartBody && !host.querySelector('#bp-widget-chart-host')) {
       chartBody.style.padding = '0';
+      chartBody.classList.add('bp-ws-chart-body');
+      const wsInd = loadWsIndicators();
+      const dark = isDarkTheme();
+      const currentTf = (window.BluePeakTerminal && typeof window.BluePeakTerminal.getInterval === 'function' && window.BluePeakTerminal.getInterval()) || '1h';
+      const tfHtml = ['1m', '5m', '15m', '1h', '4h', '1d'].map(tf => {
+        const active = tf === currentTf;
+        return `<button type="button" class="bp-ws-tf tf${active ? ' active' : ''}" data-ws-tf="${tf}" data-tf="${tf}" aria-pressed="${active}">${tf === '1d' ? '1D' : tf}</button>`;
+      }).join('');
+      const toggleHtml = WS_STUDIES.map(s => {
+        const checked = !!wsInd[s.key];
+        const color = dark ? s.color : (s.lightColor || s.color);
+        return `<label class="bp-studio-toggle bp-ws-toggle" title="${s.title}"><input type="checkbox" data-ws-ind="${s.key}"${checked ? ' checked' : ''}><i class="bp-swatch" style="background:${color}" aria-hidden="true"></i><span>${s.label}</span></label>`;
+      }).join('');
       chartBody.innerHTML = `
+        <div class="bp-ws-chart-bar" id="bp-ws-chart-bar">
+          <div class="bp-ws-chart-tfs" role="group" aria-label="Workspace chart timeframe">${tfHtml}</div>
+          <div class="bp-ws-chart-toggles" role="group" aria-label="Workspace chart indicators">${toggleHtml}</div>
+        </div>
         <div id="bp-widget-chart-host" class="bp-prochart"><div class="bp-prochart-legend" id="bp-widget-chart-legend">Loading chart…</div></div>`;
+      wireWorkspaceChartControls(chartBody);
     }
     mountProChart();
     window.dispatchEvent(new CustomEvent('bp:workspace-ready'));
+  }
+
+  const WS_INDICATORS_KEY = 'bp-ws-indicators';
+  const WS_STUDIES = [
+    { key: 'sma50', label: 'SMA 50', color: '#60A5FA', lightColor: '#1D4ED8', defaultOn: true, title: '50-candle Simple Moving Average — medium-term trend' },
+    { key: 'sma200', label: 'SMA 200', color: '#F472B6', lightColor: '#BE185D', defaultOn: true, title: '200-candle Simple Moving Average — long-term trend' },
+    { key: 'ema21', label: 'EMA 21', color: '#F59E0B', lightColor: '#B45309', defaultOn: false, title: '21-candle Exponential Moving Average — fast short-term trend' },
+    { key: 'vwap', label: 'VWAP', color: '#38BDF8', lightColor: '#0369A1', defaultOn: false, title: 'Volume-Weighted Average Price — average price weighted by volume' },
+    { key: 'rsi14', label: 'RSI', color: '#C4A7FF', lightColor: '#6D28D9', defaultOn: false, title: 'Relative Strength Index (14) — momentum from 0 to 100 (70+ overbought, 30- oversold)' },
+    { key: 'macd', label: 'MACD', color: '#60A5FA', lightColor: '#1D4ED8', defaultOn: false, title: 'MACD (12, 26, 9) — trend momentum and signal crossover' },
+  ];
+
+  function loadWsIndicators() {
+    const out = {};
+    for (const s of WS_STUDIES) out[s.key] = s.defaultOn;
+    try {
+      const raw = JSON.parse(localStorage.getItem(WS_INDICATORS_KEY) || 'null');
+      if (raw && typeof raw === 'object') {
+        for (const s of WS_STUDIES) {
+          if (Object.prototype.hasOwnProperty.call(raw, s.key)) out[s.key] = !!raw[s.key];
+        }
+      }
+    } catch { /* ignore */ }
+    return out;
+  }
+
+  function saveWsIndicators(map) {
+    try { localStorage.setItem(WS_INDICATORS_KEY, JSON.stringify(map)); } catch { /* ignore */ }
+  }
+
+  function syncWorkspaceTimeframePills() {
+    if (!host) return;
+    const currentTf = (window.BluePeakTerminal && typeof window.BluePeakTerminal.getInterval === 'function' && window.BluePeakTerminal.getInterval()) || '1h';
+    for (const btn of host.querySelectorAll('[data-ws-tf]')) {
+      const active = btn.dataset.wsTf === currentTf;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    }
+  }
+
+  function wireWorkspaceChartControls(chartBody) {
+    const bar = chartBody.querySelector('#bp-ws-chart-bar');
+    if (!bar || bar.dataset.bound) return;
+    bar.dataset.bound = '1';
+    bar.addEventListener('click', event => {
+      const tfBtn = event.target && event.target.closest && event.target.closest('[data-ws-tf]');
+      if (!tfBtn) return;
+      const tf = tfBtn.dataset.wsTf;
+      if (window.BluePeakTerminal && typeof window.BluePeakTerminal.setTimeframe === 'function') {
+        window.BluePeakTerminal.setTimeframe(tf);
+      } else {
+        document.querySelector(`.panel.center .tf[data-tf="${tf}"]`)?.click();
+      }
+      syncWorkspaceTimeframePills();
+    });
+    bar.addEventListener('change', event => {
+      const input = event.target && event.target.closest && event.target.closest('input[data-ws-ind]');
+      if (!input) return;
+      const map = loadWsIndicators();
+      map[input.dataset.wsInd] = !!input.checked;
+      saveWsIndicators(map);
+      if (proChart) proChart.toggle(input.dataset.wsInd, !!input.checked);
+    });
   }
 
   /* The pro chart lives in the workspace widget: it reads the candle series that
    * market-core already loaded, so there is one data path and no duplicate fetch. */
   let proChart = null;
   let chartSymbol = null;
+  let chartSymbolTf = null;
+  let chartRaf = 0;
 
   function mountProChart() {
     const hostEl = host && host.querySelector('#bp-widget-chart-host');
@@ -201,15 +286,19 @@
       proChart = window.BPChart.create(hostEl, { isDark: isDarkTheme() });
       if (!proChart) return;
       proChart.setLegend(host.querySelector('#bp-widget-chart-legend'));
+      const wsInd = loadWsIndicators();
       for (const def of window.BPChart.INDICATOR_DEFS) {
-        proChart.toggle(def.key, def.key === 'sma50' || def.key === 'sma200');
+        const key = def.key;
+        proChart.toggle(key, !!wsInd[key]);
       }
+      chartSymbol = null;
+      chartSymbolTf = null;
     }
     refreshProChart();
     requestAnimationFrame(() => { try { proChart && proChart.resize(); } catch { /* ignore */ } });
   }
 
-  function refreshProChart() {
+  function refreshProChart(force) {
     if (!proChart || !window.BluePeakTerminal) return;
     const candles = typeof window.BluePeakTerminal.getKlines === 'function' ? window.BluePeakTerminal.getKlines() : null;
     const symbol = typeof window.BluePeakTerminal.getSelected === 'function' ? window.BluePeakTerminal.getSelected() : null;
@@ -219,17 +308,50 @@
       if (legend) legend.textContent = 'Waiting for candle history…';
       return;
     }
-    const key = `${symbol}:${tf}:${candles.length}:${candles[0].time}:${candles[candles.length - 1].time}`;
-    if (key === chartSymbol) return;
+    const last = candles[candles.length - 1];
+    const symbolTf = `${symbol}:${tf}`;
+    const key = `${symbolTf}:${candles.length}:${candles[0].time}:${last.time}:${last.open}:${last.high}:${last.low}:${last.close}:${last.vol}`;
+    if (!force && key === chartSymbol) return;
+    const sameSymbolAndTf = chartSymbolTf === symbolTf;
     chartSymbol = key;
+    chartSymbolTf = symbolTf;
     try {
-      proChart.setData(candles, window.BPChart.computeAll(candles));
+      proChart.setData(candles, window.BPChart.computeAll(candles), { preserveRange: sameSymbolAndTf });
     } catch { /* a partially built series simply redraws on the next tick */ }
   }
 
-  window.addEventListener('bp:symbol-change', () => setTimeout(refreshProChart, 400));
+  function scheduleProChartRefresh() {
+    if (chartRaf) return;
+    chartRaf = requestAnimationFrame(() => {
+      chartRaf = 0;
+      refreshProChart();
+    });
+  }
+
+  window.addEventListener('bp:symbol-change', () => {
+    chartSymbol = null;
+    chartSymbolTf = null;
+    setTimeout(refreshProChart, 400);
+  });
+  window.addEventListener('bp:timeframe-change', () => {
+    chartSymbol = null;
+    chartSymbolTf = null;
+    syncWorkspaceTimeframePills();
+    setTimeout(refreshProChart, 300);
+  });
+  window.addEventListener('bp:candles-updated', event => {
+    if (event && event.detail && event.detail.liveTick) scheduleProChartRefresh();
+    else refreshProChart();
+  });
+  window.addEventListener('bp:precision-change', () => refreshProChart(true));
   window.addEventListener('bp-theme-change', event => {
     const next = event && event.detail && event.detail.theme ? event.detail.theme !== 'light' : isDarkTheme();
+    if (host) {
+      for (const s of WS_STUDIES) {
+        const dot = host.querySelector(`input[data-ws-ind="${s.key}"]`)?.parentElement?.querySelector('.bp-swatch');
+        if (dot) dot.style.background = next ? s.color : (s.lightColor || s.color);
+      }
+    }
     if (proChart && typeof proChart.setTheme === 'function') {
       try { proChart.setTheme(next); } catch { /* ignore */ }
     }
@@ -237,6 +359,7 @@
   document.addEventListener('click', event => {
     if (event.target && event.target.closest && event.target.closest('.tf[data-tf]')) {
       chartSymbol = null;
+      chartSymbolTf = null;
       setTimeout(refreshProChart, 300);
       setTimeout(refreshProChart, 1200);
     }
@@ -255,6 +378,7 @@
           try { proChart.destroy(); } catch { /* already gone */ }
           proChart = null;
           chartSymbol = null;
+          chartSymbolTf = null;
         }
         return;
       }
@@ -274,6 +398,12 @@
     }
     for (const button of host.querySelectorAll('[data-widget-hide]')) {
       button.addEventListener('click', () => hide(button.dataset.widgetHide));
+    }
+    for (const btn of host.querySelectorAll('[data-action="menu"]')) {
+      btn.addEventListener('click', () => {
+        const widget = btn.closest('.bp-widget');
+        if (widget) openMenu(widget, btn);
+      });
     }
   }
 
@@ -584,7 +714,7 @@
   function mount() {
     /* the host node is created once; re-mounting after a view switch re-attaches the chart
      * because the canvas lives inside that same node */
-    if (proChart && host && !host.isConnected) { proChart = null; chartSymbol = null; }
+    if (proChart && host && !host.isConnected) { proChart = null; chartSymbol = null; chartSymbolTf = null; }
     if (!ensureHost()) return;
   }
 

@@ -332,9 +332,38 @@ check('a symbol switch does not leave a discontinuous price series', () => {
 
 check('indicator definitions cover the eight required studies', () => {
   const keys = BPChart.INDICATOR_DEFS.map(d => d.key);
-  for (const key of ['sma50', 'sma200', 'ema21', 'ema50', 'vwap', 'bollingerUpper', 'bollingerLower', 'rsi14', 'macd']) {
+  for (const key of ['sma50', 'sma200', 'ema21', 'ema50', 'vwap', 'bollingerUpper', 'bollingerMiddle', 'bollingerLower', 'rsi14', 'macd']) {
     assert.ok(keys.includes(key), `${key} is toggleable`);
   }
+});
+
+check('flat-market RSI returns neutral 50 instead of 100', () => {
+  const flat = Array.from({ length: 30 }, () => 100);
+  assert.equal(BPChart.rsi(flat, 14).at(-1), 50);
+});
+
+check('daily VWAP anchors by UTC month instead of single-bar typical price', () => {
+  const day = 86_400_000;
+  const start = Date.UTC(2026, 2, 1); // March 1, 2026
+  const bars = [
+    { time: start, open: 100, high: 102, low: 98, close: 100, vol: 1000 },
+    { time: start + day, open: 110, high: 112, low: 108, close: 110, vol: 1000 },
+    { time: start + 2 * day, open: 120, high: 122, low: 118, close: 120, vol: 1000 },
+  ];
+  const v = BPChart.vwap(bars);
+  assert.ok(Math.abs(v[2] - 110) < 0.01, `expected cumulative monthly VWAP ~110, got ${v[2]}`);
+});
+
+check('toBars tolerates a 2-bar maintenance gap without discarding earlier history', () => {
+  const H = 3_600_000;
+  const base = Date.UTC(2026, 0, 1);
+  const series = [];
+  for (let i = 0; i < 20; i++) {
+    const gapShift = i >= 10 ? 3 * H : 0; // 3-hour maintenance gap
+    series.push({ time: base + i * H + gapShift, open: 100 + i * 0.1, high: 101 + i * 0.1, low: 99 + i * 0.1, close: 100 + i * 0.1, vol: 50 });
+  }
+  const bars = BPChart.toBars(series);
+  assert.equal(bars.length, 20, 'short exchange maintenance gap must not truncate prior candles');
 });
 
 check('SWR cache clears inflight on success so subsequent forceRefresh calls reload', async () => {

@@ -15,6 +15,7 @@
   const ENDPOINT = '/api/alerts';
 
   let status = null;
+  let accessProfile = null;
   let busy = false;
 
   async function call(action, body = {}) {
@@ -27,6 +28,45 @@
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
     return data;
+  }
+
+  function getProfile() {
+    return root.BluePeakAccessProfile || accessProfile || null;
+  }
+
+  function isAdminAal2() {
+    const p = getProfile();
+    const role = (p && p.role) || (status && status.role) || '';
+    if (role !== 'admin') return false;
+    if (p && p.aal2 === false) return false;
+    if (status && status.aal2 === false) return false;
+    const aal = (p && (p.aal || p.current_aal)) || (status && status.aal) || '';
+    if (aal && aal !== 'aal2') return false;
+    return true;
+  }
+
+  async function loadAccessProfile() {
+    if (root.BluePeakAccessProfile) {
+      accessProfile = root.BluePeakAccessProfile;
+      return accessProfile;
+    }
+    try {
+      const res = await fetch('/api/protected', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ action: 'status' }),
+      });
+      if (!res.ok) return null;
+      const data = await res.json().catch(() => null);
+      if (data && typeof data === 'object') {
+        accessProfile = data;
+        if (!root.BluePeakAccessProfile) root.BluePeakAccessProfile = data;
+      }
+      return accessProfile;
+    } catch {
+      return null;
+    }
   }
 
   function el(tag, className, text) {
@@ -50,11 +90,13 @@
 
   function render(host) {
     host.innerHTML = '';
+    const admin = isAdminAal2();
     const card = el('section', 'bp-card bp-alert-card');
     const head = el('div', 'bp-alert-head');
     head.appendChild(el('h3', null, 'Server-side alerts'));
     const badge = el('span', 'bp-prov bp-prov-live');
-    badge.textContent = status && status.channels && (status.channels.telegram || status.channels.discord) ? 'READY' : 'SETUP NEEDED';
+    const anyChannel = !!(status && status.channels && (status.channels.telegram || status.channels.discord));
+    badge.textContent = anyChannel ? 'READY' : (admin ? 'SETUP NEEDED' : 'PREVIEW READY');
     head.appendChild(badge);
     card.appendChild(head);
 
@@ -63,29 +105,34 @@
 
     const channels = el('div', 'bp-alert-channels');
     const c = (status && status.channels) || {};
-    channels.appendChild(channelRow('Telegram', !!c.telegram, 'Add BLUEPEAK_TELEGRAM_TOKEN and BLUEPEAK_TELEGRAM_CHAT_ID'));
-    channels.appendChild(channelRow('Discord', !!c.discord, 'Add BLUEPEAK_DISCORD_WEBHOOK'));
-    channels.appendChild(channelRow('Cron schedule', !!c.cron, 'Add BLUEPEAK_CRON_SECRET and a pg_cron job'));
+    channels.appendChild(channelRow('Telegram', !!c.telegram, admin ? 'Add BLUEPEAK_TELEGRAM_TOKEN and BLUEPEAK_TELEGRAM_CHAT_ID' : 'Managed by workspace admin (not configured)'));
+    channels.appendChild(channelRow('Discord', !!c.discord, admin ? 'Add BLUEPEAK_DISCORD_WEBHOOK' : 'Managed by workspace admin (not configured)'));
+    channels.appendChild(channelRow('Cron schedule', !!c.cron, admin ? 'Add BLUEPEAK_CRON_SECRET and a pg_cron job' : 'Managed by workspace admin (not configured)'));
     card.appendChild(channels);
 
     const actions = el('div', 'bp-alert-actions');
-    const scanBtn = el("button", "toolbtn bp-btn-primary", busy ? "Scanning…" : "Scan now");
-    scanBtn.type = 'button';
-    scanBtn.disabled = busy;
-    scanBtn.addEventListener('click', () => run(host, 'scan', {}));
-    actions.appendChild(scanBtn);
+    if (admin) {
+      const scanBtn = el('button', 'toolbtn bp-btn-primary', busy ? 'Scanning…' : 'Scan now');
+      scanBtn.type = 'button';
+      scanBtn.disabled = busy;
+      scanBtn.addEventListener('click', () => run(host, 'scan', {}));
+      actions.appendChild(scanBtn);
+    }
 
-    const previewBtn = el('button', 'toolbtn', 'Preview message');
+    const previewBtn = el('button', admin ? 'toolbtn' : 'toolbtn bp-btn-primary', busy && !admin ? 'Previewing…' : 'Preview digest');
     previewBtn.type = 'button';
     previewBtn.disabled = busy;
+    previewBtn.title = 'Generate a read-only digest preview without sending messages';
     previewBtn.addEventListener('click', () => run(host, 'scan', { dry_run: true }));
     actions.appendChild(previewBtn);
 
-    const testBtn = el('button', 'toolbtn', 'Send test');
-    testBtn.type = 'button';
-    testBtn.disabled = busy || !((c.telegram) || (c.discord));
-    testBtn.addEventListener('click', () => run(host, 'test-notify', {}));
-    actions.appendChild(testBtn);
+    if (admin) {
+      const testBtn = el('button', 'toolbtn', 'Send test');
+      testBtn.type = 'button';
+      testBtn.disabled = busy || !((c.telegram) || (c.discord));
+      testBtn.addEventListener('click', () => run(host, 'test-notify', {}));
+      actions.appendChild(testBtn);
+    }
     card.appendChild(actions);
 
     const output = el('div', 'bp-alert-output');
@@ -95,7 +142,12 @@
     card.appendChild(output);
     host.appendChild(card);
 
-    renderSetup(card);
+    if (admin) {
+      renderSetup(card);
+    } else {
+      card.appendChild(el('p', 'bp-muted bp-alert-disclaimer',
+        'Nothing is ever bought or sold. Server-side alert delivery is managed by your workspace admin; you can preview the latest setup digest anytime.'));
+    }
   }
 
   function renderSetup(card) {
@@ -175,11 +227,19 @@
     if (!host) return;
     if (host.dataset.bpAlertsMounted === '1' && host.querySelector('.bp-alert-card')) return;
     host.dataset.bpAlertsMounted = '1';
+    if (!host.dataset.bpProfileBound) {
+      host.dataset.bpProfileBound = '1';
+      window.addEventListener('bp:access-profile', () => {
+        if (!busy && host.isConnected) renderPreservingOutput(host);
+      });
+    }
     render(host);
-    call('status').then(s => {
-      status = s;
-      if (!busy) renderPreservingOutput(host);
-    }).catch(() => { /* stay offline-safe */ });
+    Promise.all([
+      call('status').then(s => { status = s; }).catch(() => null),
+      loadAccessProfile(),
+    ]).then(() => {
+      if (!busy && host.isConnected) renderPreservingOutput(host);
+    });
   }
 
   root.BPServerAlerts = { mount, call, get status() { return status; } };
