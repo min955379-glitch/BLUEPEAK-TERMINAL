@@ -342,7 +342,14 @@
       },
       grid: { vertLines: { color: theme.grid }, horzLines: { color: theme.grid } },
       rightPriceScale: { borderColor: theme.border, scaleMargins: { top: 0.08, bottom: 0.26 } },
-      timeScale: { borderColor: theme.border, timeVisible: true, secondsVisible: false, rightOffset: 4 },
+      timeScale: {
+        borderColor: theme.border,
+        timeVisible: true,
+        secondsVisible: false,
+        rightOffset: 4,
+        fixLeftEdge: true,
+        lockVisibleTimeRangeOnResize: false,
+      },
       crosshair: {
         mode: lib.CrosshairMode ? lib.CrosshairMode.Normal : 0,
         vertLine: { color: theme.border, width: 1, style: 3, labelBackgroundColor: theme.crosshairLabel },
@@ -483,12 +490,16 @@
 
     function paintLegend() {
       if (!state.legend) return;
+      if (!state.candles.length) {
+        state.legend.textContent = 'Waiting for candle history…';
+        return;
+      }
       const clock = state.candles.map(c => Math.floor(Number(c.time) / 1000));
       let index = state.lastCrosshair == null ? state.candles.length - 1 : clock.indexOf(state.lastCrosshair);
       if (index < 0) index = state.candles.length - 1;
       const candle = state.candles[index];
-      if (!candle) { state.legend.textContent = ''; return; }
-      const digits = Math.max(6, state.priceFormat ? state.priceFormat.precision : 6);
+      if (!candle) { state.legend.textContent = 'Waiting for candle history…'; return; }
+      const digits = state.priceFormat ? state.priceFormat.precision : 2;
       const fmt = n => (Number.isFinite(Number(n)) ? Number(n).toLocaleString('en-US', { maximumFractionDigits: digits }) : '—');
       const fmtSigned = (n, d) => {
         const num = Number(n);
@@ -543,10 +554,129 @@
       state.legend.innerHTML = parts.join('');
     }
 
-    chart.subscribeCrosshairMove(param => {
+    let pendingFit = false;
+    let isProgrammaticRange = false;
+    let hasUserZoomedOrPanned = false;
+    let userGestureActive = false;
+    let lastUserGestureAt = 0;
+    let fitTimer = null;
+    let programmaticTimer = null;
+    let resizeObs = null;
+    let resizeTimer = null;
+    let destroyed = false;
+
+    function scheduleFrame(fn) {
+      if (typeof requestAnimationFrame === 'function') {
+        return { id: requestAnimationFrame(fn), raf: true };
+      }
+      return { id: setTimeout(fn, 0), raf: false };
+    }
+    function cancelFrame(handle) {
+      if (!handle) return;
+      if (handle.raf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(handle.id);
+      else clearTimeout(handle.id);
+    }
+
+    function fit() {
+      if (destroyed) return;
+      hasUserZoomedOrPanned = false;
+      pendingFit = true;
+      isProgrammaticRange = true;
+      cancelFrame(fitTimer);
+      cancelFrame(programmaticTimer);
+      programmaticTimer = null;
+      try { chart.timeScale().fitContent(); } catch { /* ignore */ }
+      fitTimer = scheduleFrame(() => {
+        fitTimer = null;
+        pendingFit = false;
+        isProgrammaticRange = false;
+      });
+    }
+
+    function applyLogicalRange(range) {
+      if (destroyed || !range) return;
+      isProgrammaticRange = true;
+      cancelFrame(programmaticTimer);
+      try { chart.timeScale().setVisibleLogicalRange(range); } catch { /* ignore */ }
+      programmaticTimer = scheduleFrame(() => {
+        programmaticTimer = null;
+        isProgrammaticRange = false;
+      });
+    }
+
+    function clearIndicatorSeries() {
+      for (const def of INDICATOR_DEFS.filter(d => d.kind === 'line')) {
+        if (lines[def.key]) lines[def.key].setData([]);
+      }
+      if (rsiSeries) rsiSeries.setData([]);
+      if (macdLine) macdLine.setData([]);
+      if (macdSignal) macdSignal.setData([]);
+      if (macdHist) macdHist.setData([]);
+    }
+
+    const onCrosshairMove = param => {
+      if (destroyed) return;
       state.lastCrosshair = param && param.time != null ? param.time : null;
       paintLegend();
-    });
+    };
+    chart.subscribeCrosshairMove(onCrosshairMove);
+
+    const onLogicalRangeChange = () => {
+      if (destroyed) return;
+      if (isProgrammaticRange || pendingFit) return;
+      if (userGestureActive || (Date.now() - lastUserGestureAt) < 350) {
+        hasUserZoomedOrPanned = true;
+      }
+    };
+    const timeScaleApi = chart.timeScale();
+    if (timeScaleApi && typeof timeScaleApi.subscribeVisibleLogicalRangeChange === 'function') {
+      timeScaleApi.subscribeVisibleLogicalRangeChange(onLogicalRangeChange);
+    }
+
+    const markUserGestureStart = () => {
+      userGestureActive = true;
+      lastUserGestureAt = Date.now();
+      if (pendingFit) {
+        pendingFit = false;
+        isProgrammaticRange = false;
+        cancelFrame(fitTimer);
+        fitTimer = null;
+      }
+    };
+    const markUserGestureEnd = () => {
+      userGestureActive = false;
+      lastUserGestureAt = Date.now();
+    };
+    const markUserWheel = () => {
+      lastUserGestureAt = Date.now();
+      if (pendingFit) {
+        pendingFit = false;
+        isProgrammaticRange = false;
+        cancelFrame(fitTimer);
+        fitTimer = null;
+      }
+    };
+    if (container && typeof container.addEventListener === 'function') {
+      container.addEventListener('pointerdown', markUserGestureStart, { passive: true });
+      container.addEventListener('touchstart', markUserGestureStart, { passive: true });
+      container.addEventListener('wheel', markUserWheel, { passive: true });
+    }
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('pointerup', markUserGestureEnd, { passive: true });
+      window.addEventListener('pointercancel', markUserGestureEnd, { passive: true });
+      window.addEventListener('touchend', markUserGestureEnd, { passive: true });
+    }
+
+    if (typeof ResizeObserver === 'function' && container) {
+      resizeObs = new ResizeObserver(() => {
+        if (destroyed || resizeTimer) return;
+        resizeTimer = scheduleFrame(() => {
+          resizeTimer = null;
+          if (!destroyed) api.resize();
+        });
+      });
+      try { resizeObs.observe(container); } catch { /* ignore */ }
+    }
 
     function populateIndicators() {
       const clean = state.candles;
@@ -586,13 +716,36 @@
     const api = {
       chart,
       setData(candles, indicators, options) {
+        if (destroyed) return;
         const optsArg = options || {};
         const preserveRange = !!optsArg.preserveRange;
+        const prevLen = state.candles.length;
         let savedRange = null;
-        if (preserveRange && state.candles.length) {
+        if (preserveRange && prevLen > 0 && !pendingFit) {
           try { savedRange = chart.timeScale().getVisibleLogicalRange(); } catch { /* ignore */ }
         }
         const clean = sanitize(candles);
+        if (!clean.length || !preserveRange) {
+          savedRange = null;
+          hasUserZoomedOrPanned = false;
+          lastUserGestureAt = 0;
+        }
+        if (!clean.length) {
+          state.candles = [];
+          state.indicators = null;
+          state.lastCrosshair = null;
+          pendingFit = false;
+          isProgrammaticRange = false;
+          cancelFrame(fitTimer);
+          cancelFrame(programmaticTimer);
+          fitTimer = null;
+          programmaticTimer = null;
+          series.candles.setData([]);
+          series.volume.setData([]);
+          clearIndicatorSeries();
+          paintLegend();
+          return;
+        }
         /* Indicators computed by the caller may be aligned to the raw series; if so they
          * would be off by the candles that sanitize dropped, so recompute here. */
         let ind = indicators || null;
@@ -602,7 +755,7 @@
         state.candles = clean;
         state.indicators = ind;
         if (!preserveRange) state.lastCrosshair = null;
-        const lastClose = clean.length ? clean[clean.length - 1].close : 0;
+        const lastClose = clean[clean.length - 1].close;
         const priceFormat = resolvePriceFormat(lastClose);
         state.priceFormat = priceFormat;
         state.macdPriceFormat = resolveMacdPriceFormat(ind, lastClose);
@@ -618,20 +771,63 @@
           value: c.vol || 0,
           color: c.close >= c.open ? theme.bullish + '55' : theme.bearish + '55',
         })));
-        populateIndicators();
-        if (savedRange && clean.length) {
-          try { chart.timeScale().setVisibleLogicalRange(savedRange); } catch { /* ignore */ }
+        if (ind) {
+          populateIndicators();
+        } else if (!preserveRange || Math.abs(clean.length - prevLen) > 5) {
+          clearIndicatorSeries();
+        }
+        const validSavedRange = !!(
+          preserveRange
+          && !pendingFit
+          && prevLen > 0
+          && Math.abs(clean.length - prevLen) <= 5
+          && savedRange
+          && Number.isFinite(savedRange.from)
+          && Number.isFinite(savedRange.to)
+          && savedRange.to > savedRange.from
+          && savedRange.from >= -0.5
+          && savedRange.to <= clean.length + 10
+        );
+        if (validSavedRange) {
+          applyLogicalRange(savedRange);
         } else {
-          chart.timeScale().fitContent();
+          fit();
         }
         paintLegend();
       },
+      setIndicators(indicators) {
+        if (destroyed) return;
+        const clean = state.candles;
+        if (!clean.length) {
+          state.indicators = null;
+          clearIndicatorSeries();
+          paintLegend();
+          return;
+        }
+        let ind = indicators || null;
+        if (ind && typeof computeAll === 'function' && (!ind.sma50 || ind.sma50.length !== clean.length)) {
+          ind = computeAll(clean);
+        }
+        state.indicators = ind;
+        const lastClose = clean[clean.length - 1].close;
+        state.macdPriceFormat = resolveMacdPriceFormat(ind, lastClose);
+        if (ind) {
+          populateIndicators();
+        } else {
+          clearIndicatorSeries();
+        }
+        resizePanes();
+        paintLegend();
+      },
       toggle(key, on) {
+        if (destroyed) return;
         /* `rsi14` is the indicator key, `rsi` the legacy alias; accept both. */
         const k = key === 'rsi14' ? 'rsi' : key;
         const enabled = !!on;
         let visibleRange = null;
-        try { visibleRange = chart.timeScale().getVisibleLogicalRange(); } catch { /* ignore */ }
+        if (!pendingFit && state.candles.length) {
+          try { visibleRange = chart.timeScale().getVisibleLogicalRange(); } catch { /* ignore */ }
+        }
         state.active[key] = enabled;
         state.active[k] = enabled;
         if (k === 'rsi') {
@@ -664,15 +860,22 @@
         }
         if (state.indicators) populateIndicators();
         resizePanes();
-        if (visibleRange) {
-          try { chart.timeScale().setVisibleLogicalRange(visibleRange); } catch { /* ignore */ }
+        if (pendingFit) {
+          fit();
+        } else if (
+          visibleRange
+          && Number.isFinite(visibleRange.from)
+          && Number.isFinite(visibleRange.to)
+          && visibleRange.to > visibleRange.from
+        ) {
+          applyLogicalRange(visibleRange);
         }
         paintLegend();
       },
       active() { return Object.assign({}, state.active); },
       /* Trade levels drawn on the price pane: entry, stop, targets. */
       setLevels(levels) {
-        series.candles.priceLines?.forEach?.(() => {});
+        if (destroyed) return;
         if (api._priceLines) api._priceLines.forEach(line => { try { series.candles.removePriceLine(line); } catch { /* noop */ } });
         api._priceLines = [];
         for (const level of levels || []) {
@@ -690,6 +893,7 @@
       },
       setLegend(el) { state.legend = el; paintLegend(); },
       setTheme(isDark, nextPalette) {
+        if (destroyed) return;
         const dark = isDark !== false;
         state.isDark = dark;
         const p = nextPalette || {};
@@ -722,8 +926,39 @@
         if (macdLine) macdLine.applyOptions({ color: dark ? '#60A5FA' : '#1D4ED8' });
         if (macdSignal) macdSignal.applyOptions({ color: dark ? '#F59E0B' : '#B45309' });
       },
-      resize() { resizePanes(); },
+      fit,
+      resize() {
+        if (destroyed) return;
+        resizePanes();
+        if (!hasUserZoomedOrPanned && state.candles.length) {
+          fit();
+        }
+      },
       destroy() {
+        if (destroyed) return;
+        destroyed = true;
+        cancelFrame(fitTimer);
+        cancelFrame(programmaticTimer);
+        cancelFrame(resizeTimer);
+        fitTimer = null;
+        programmaticTimer = null;
+        resizeTimer = null;
+        if (resizeObs) {
+          try { resizeObs.disconnect(); } catch { /* noop */ }
+          resizeObs = null;
+        }
+        if (container && typeof container.removeEventListener === 'function') {
+          container.removeEventListener('pointerdown', markUserGestureStart);
+          container.removeEventListener('touchstart', markUserGestureStart);
+          container.removeEventListener('wheel', markUserWheel);
+        }
+        if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+          window.removeEventListener('pointerup', markUserGestureEnd);
+          window.removeEventListener('pointercancel', markUserGestureEnd);
+          window.removeEventListener('touchend', markUserGestureEnd);
+        }
+        try { chart.unsubscribeCrosshairMove?.(onCrosshairMove); } catch { /* noop */ }
+        try { timeScaleApi?.unsubscribeVisibleLogicalRangeChange?.(onLogicalRangeChange); } catch { /* noop */ }
         try { chart.remove(); } catch { /* noop */ }
       },
     };

@@ -5,7 +5,7 @@
   const KLINE='/api/v3/klines',TICKER='/api/v3/ticker/24hr',HOUR=3600000,DAY=86400000,CACHE_TTL=180000;
   /* Key-free public fallbacks (see market-fallbacks.js) used when Binance is unreachable or lagging. */
   const fallbacks=()=>(typeof self!=='undefined'&&self.BPMarketFallbacks)||(typeof globalThis!=='undefined'&&globalThis.BPMarketFallbacks)||null;
-  const sourceStatus={primary:'binance',lastSource:'binance',lastFallbackAt:null,fallbacks:0};
+  const sourceStatus={primary:'binance',lastSource:'binance',lastFallbackAt:null,fallbacks:0,lastError:null,lastCheckedAt:null};
   const memoryCache=new Map(),inflight=new Map();let mirrorCursor=0;
   const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   function storage(kind){try{return globalThis[kind]}catch{return null}}
@@ -17,7 +17,7 @@
     for(const host of ordered){const controller=new AbortController();let timer;try{const request=(async()=>{const response=await fetchImpl(host+path,{headers:{accept:'application/json'},signal:controller.signal});if(!response.ok)throw new Error(`Binance request failed (${response.status}) at ${host}`);return response.json()})();const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>{controller.abort();reject(new Error(`Binance request timed out after ${timeoutMs}ms at ${host}`))},timeoutMs)});return await Promise.race([request,timeout])}catch(error){lastError=error}finally{clearTimeout(timer)}}throw lastError||new Error('All Binance market-data mirrors failed');
   }
   function mapTickers(rows,symbols){const wanted=symbols?new Set(symbols):null;return new Map((Array.isArray(rows)?rows:[]).filter(x=>/^[A-Z0-9]{5,20}$/.test(x.symbol||'')&&(!wanted||wanted.has(x.symbol))).map(x=>[x.symbol,{...x,lastPrice:+x.lastPrice,priceChange:+x.priceChange,priceChangePercent:+x.priceChangePercent,openPrice:+x.openPrice,highPrice:+x.highPrice,lowPrice:+x.lowPrice,quoteVolume:+x.quoteVolume,volume:+x.volume}]))}
-  async function fetchCandles(symbol,interval,n,fetchImpl,now){const step=interval==='1d'?DAY:interval==='4h'?4*HOUR:interval==='15m'?900000:interval==='5m'?300000:interval==='1m'?60000:HOUR,endTime=Math.floor(now/step)*step-1;const rows=await fetchBinanceJson(`${KLINE}?symbol=${encodeURIComponent(symbol)}&interval=${interval}&limit=${n}&endTime=${endTime}`,{fetchImpl});if(!Array.isArray(rows))throw new Error(`Candle history unavailable (${rows&&rows.msg?rows.msg:'unexpected response'})`);const data=rows.map(r=>({time:+r[0],open:+r[1],high:+r[2],low:+r[3],close:+r[4],vol:+r[5],quoteVol:+r[7]})).filter(c=>Number.isFinite(c.close)&&c.time+step<=now);if(!candlesFresh(data,interval,now))throw new Error(`Stale market data for ${symbol} (${interval})`);const value={savedAt:Date.now(),limit:n,data,source:'binance'};cacheWrite(`bp_klines_v1:${symbol}:${interval}`,value,{summaryKey:`bp_klines_summary_v1:${symbol}:${interval}`});sourceStatus.lastSource='binance';return data}
+  async function fetchCandles(symbol,interval,n,fetchImpl,now){const step=interval==='1d'?DAY:interval==='4h'?4*HOUR:interval==='15m'?900000:interval==='5m'?300000:interval==='1m'?60000:HOUR,endTime=Math.floor(now/step)*step-1;const rows=await fetchBinanceJson(`${KLINE}?symbol=${encodeURIComponent(symbol)}&interval=${interval}&limit=${n}&endTime=${endTime}`,{fetchImpl});if(!Array.isArray(rows))throw new Error(`Candle history unavailable (${rows&&rows.msg?rows.msg:'unexpected response'})`);const data=rows.map(r=>({time:+r[0],open:+r[1],high:+r[2],low:+r[3],close:+r[4],vol:+r[5],quoteVol:+r[7]})).filter(c=>Number.isFinite(c.close)&&c.time+step<=now);if(!candlesFresh(data,interval,now))throw new Error(`Stale market data for ${symbol} (${interval})`);const value={savedAt:Date.now(),limit:n,data,source:'binance'};cacheWrite(`bp_klines_v1:${symbol}:${interval}`,value,{summaryKey:`bp_klines_summary_v1:${symbol}:${interval}`});sourceStatus.lastSource='binance';sourceStatus.lastError=null;sourceStatus.lastCheckedAt=Date.now();return data}
   /* A candle is usable only if it is the most recent *completed* bar for its timeframe.
    Anything older means the feed (or the cache) is behind, so the signal would be historical. */
   const BAR_MS={'1m':60000,'5m':300000,'15m':900000,'1h':HOUR,'4h':4*HOUR,'1d':DAY};
@@ -50,15 +50,16 @@
         /* Binance unreachable or behind: fall back to the key-free public sources so a live
            signal can still be produced from the newest completed candle. */
         const FB=fallbacks();
+        sourceStatus.lastCheckedAt=Date.now();sourceStatus.lastError=String(primaryError?.message||primaryError);
         if(!FB||typeof FB.loadFallbackCandles!=='function')throw primaryError;
         const fb=await FB.loadFallbackCandles(symbol,interval,n,fetchImpl,now);
-        if(!fb||!fb.rows||fb.rows.length<60)throw new Error(`${primaryError.message} · fallback sources failed (${(fb&&fb.attempts||[]).join('; ')})`);
+        if(!fb||!fb.rows||fb.rows.length<60){const err=new Error(`${primaryError.message} · fallback sources failed (${(fb&&fb.attempts||[]).join('; ')})`);sourceStatus.lastError=err.message;throw err}
         const data=fb.rows.slice(-n);
         const report=candleFreshness(data,interval,now);
-        if(!report.fresh)throw new Error(`${primaryError.message} · ${fb.label} history is also behind (${report.missingBars} bar(s))`);
+        if(!report.fresh){const err=new Error(`${primaryError.message} · ${fb.label} history is also behind (${report.missingBars} bar(s))`);sourceStatus.lastError=err.message;throw err}
         const value={savedAt:Date.now(),limit:n,data,source:fb.source};
         cacheWrite(`bp_klines_v1:${symbol}:${interval}`,value,{summaryKey:`bp_klines_summary_v1:${symbol}:${interval}`});
-        sourceStatus.lastSource=fb.source;sourceStatus.lastFallbackAt=Date.now();sourceStatus.fallbacks++;
+        sourceStatus.lastSource=fb.source;sourceStatus.lastFallbackAt=Date.now();sourceStatus.fallbacks++;sourceStatus.lastError=null;sourceStatus.lastCheckedAt=Date.now();
         return data;
       }
     })();
@@ -68,7 +69,35 @@
     const data=await fetchBinanceJson(`${TICKER}?symbol=${encodeURIComponent(symbol)}`,{fetchImpl});const value=Number(data.quoteVolume);
     if(!Number.isFinite(value))throw new Error('24h quote volume unavailable');return value;
   }
-  async function refreshTickers(symbols,fetchImpl){const rows=await fetchBinanceJson(TICKER,{fetchImpl});if(!Array.isArray(rows))throw new Error('24h ticker snapshot unavailable');const mapped=mapTickers(rows,symbols),value={savedAt:Date.now(),rows:[...mapped.values()]};cacheWrite('bp_ticker_24h_cache_v1',value,{session:false});try{storage('sessionStorage')?.setItem('bp_ticker_24h_cache_v1',JSON.stringify(value))}catch{}return mapped}
+  async function refreshTickers(symbols,fetchImpl){
+    try{
+      const rows=await fetchBinanceJson(TICKER,{fetchImpl});
+      if(!Array.isArray(rows))throw new Error('24h ticker snapshot unavailable');
+      const mapped=mapTickers(rows,symbols),value={savedAt:Date.now(),rows:[...mapped.values()],source:'binance'};
+      cacheWrite('bp_ticker_24h_cache_v1',value,{session:false});
+      try{storage('sessionStorage')?.setItem('bp_ticker_24h_cache_v1',JSON.stringify(value))}catch{}
+      sourceStatus.lastSource='binance';sourceStatus.lastError=null;sourceStatus.lastCheckedAt=Date.now();
+      return mapped;
+    }catch(primaryError){
+      sourceStatus.lastError=String(primaryError?.message||primaryError);sourceStatus.lastCheckedAt=Date.now();
+      const FB=fallbacks();
+      if(!FB||typeof FB.loadFallbackQuoteVolume!=='function')throw primaryError;
+      const targetSymbols=(Array.isArray(symbols)&&symbols.length)?symbols:Object.keys(FB.CG_ID||{}).map(b=>b+'USDT');
+      try{
+        const fbMap=await FB.loadFallbackQuoteVolume(targetSymbols,fetchImpl||fetch);
+        if(!fbMap||!fbMap.size)throw primaryError;
+        const fbRows=[...fbMap.values()].map(x=>{const p=Number(x.lastPrice),pct=Number(x.priceChangePercent);const pc=Number.isFinite(Number(x.priceChange))?Number(x.priceChange):(Number.isFinite(p)&&Number.isFinite(pct)&&(1+pct/100)>0?(p-(p/(1+pct/100))):undefined);return pc!==undefined?{...x,priceChange:pc}:x;});
+        const mapped=mapTickers(fbRows,symbols),value={savedAt:Date.now(),rows:[...mapped.values()],source:'coingecko'};
+        cacheWrite('bp_ticker_24h_cache_v1',value,{session:false});
+        try{storage('sessionStorage')?.setItem('bp_ticker_24h_cache_v1',JSON.stringify(value))}catch{}
+        sourceStatus.lastSource='coingecko';sourceStatus.lastFallbackAt=Date.now();sourceStatus.fallbacks++;sourceStatus.lastError=null;sourceStatus.lastCheckedAt=Date.now();
+        return mapped;
+      }catch(fbError){
+        sourceStatus.lastError=String(fbError?.message||primaryError?.message||fbError);sourceStatus.lastCheckedAt=Date.now();
+        throw primaryError;
+      }
+    }
+  }
   async function loadAllTickers({fetchImpl=fetch,symbols=null,forceRefresh=false}={}){
     const key='bp_ticker_24h_cache_v1',cached=cacheRead(key),wanted=symbols?new Set(symbols):null,filtered=rows=>mapTickers(rows,wanted? [...wanted]:null);
     if(cached?.rows?.length&&!forceRefresh){const result=filtered(cached.rows);if(Date.now()-cached.savedAt<CACHE_TTL)return result;if(!inflight.has(key)){const bg=refreshTickers(symbols,fetchImpl).finally(()=>{if(inflight.get(key)===bg)inflight.delete(key)});inflight.set(key,bg);bg.catch(()=>{})}return result}

@@ -88,32 +88,54 @@
       proChart = null;
       chartSymbol = null;
       chartSymbolTf = null;
+      chartSeriesLen = 0;
+      wsIndSeq += 1;
+      wsPendingWorkerMeta = null;
     }
+  }
+
+  function el(tag, attrs, children) {
+    const node = document.createElement(tag);
+    if (attrs) {
+      for (const [k, v] of Object.entries(attrs)) {
+        if (v == null || v === false) continue;
+        if (k === 'className') node.className = v;
+        else if (k === 'textContent') node.textContent = v;
+        else if (k === 'checked') node.checked = !!v;
+        else if (k === 'hidden') node.hidden = !!v;
+        else node.setAttribute(k, String(v));
+      }
+    }
+    if (children) {
+      for (const c of children) {
+        if (c == null) continue;
+        node.append(typeof c === 'string' ? document.createTextNode(c) : c);
+      }
+    }
+    return node;
   }
 
   function ensureHost() {
     if (host) return host;
     const anchor = document.querySelector('#view-workspace') || document.querySelector('.app-main');
     if (!anchor) return null;
-    host = document.createElement('section');
-    host.id = 'bp-workspace';
-    host.className = 'bp-workspace';
-    host.setAttribute('aria-label', 'Widget workspace');
-    host.innerHTML = `
-      <div class="bp-workspace-bar">
-        <div><div class="eyebrow">WORKSPACE</div><h2>Your layout</h2></div>
-        <div class="bp-workspace-actions">
-          <button type="button" class="toolbtn" id="bp-ws-add" aria-haspopup="true" aria-expanded="false">Add widget</button>
-          <button type="button" class="toolbtn" id="bp-ws-reset">Reset layout</button>
-        </div>
-      </div>
-      <div class="bp-workspace-grid" id="bp-ws-grid"></div>
-      <p class="bp-muted bp-ws-hint">Drag a widget by its header to reorder it, or drag its bottom-right corner to resize. Click <b>⋮</b> on any widget (or focus it and press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd>) to move, resize, or hide it.</p>
-      <ul class="bp-ws-menu" id="bp-ws-menu" role="menu" hidden></ul>
-    `;
+    host = el('section', { id: 'bp-workspace', className: 'bp-workspace', 'aria-label': 'Widget workspace' });
+    const addBtn = el('button', { type: 'button', className: 'toolbtn', id: 'bp-ws-add', 'aria-haspopup': 'true', 'aria-expanded': 'false', textContent: 'Add widget' });
+    const resetBtn = el('button', { type: 'button', className: 'toolbtn', id: 'bp-ws-reset', textContent: 'Reset layout' });
+    const bar = el('div', { className: 'bp-workspace-bar' }, [
+      el('div', null, [
+        el('div', { className: 'eyebrow', textContent: 'WORKSPACE' }),
+        el('h2', { textContent: 'Your layout' }),
+      ]),
+      el('div', { className: 'bp-workspace-actions' }, [addBtn, resetBtn]),
+    ]);
+    const grid = el('div', { className: 'bp-workspace-grid', id: 'bp-ws-grid' });
+    const hint = el('p', { className: 'bp-muted bp-ws-hint', textContent: 'Drag a widget by its header to reorder it, or drag its bottom-right corner to resize. Click ⋮ on any widget (or focus it and press Ctrl+Shift+M) to move, resize, or hide it.' });
+    const menu = el('ul', { className: 'bp-ws-menu', id: 'bp-ws-menu', role: 'menu', hidden: true });
+    host.append(bar, grid, hint, menu);
     anchor.append(host);
-    host.querySelector('#bp-ws-reset').addEventListener('click', reset);
-    host.querySelector('#bp-ws-add').addEventListener('click', toggleAddMenu);
+    resetBtn.addEventListener('click', reset);
+    addBtn.addEventListener('click', toggleAddMenu);
     render();
     return host;
   }
@@ -122,28 +144,51 @@
     if (!host) return;
     const grid = host.querySelector('#bp-ws-grid');
     preserveLiveWidgets(grid);
+    grid.replaceChildren();
     const visible = layout.order.filter(id => !layout.hidden.includes(id));
-    grid.innerHTML = visible.map(id => {
+    for (const id of visible) {
       const meta = WIDGETS[id];
       const size = layout.sizes[id] || { w: meta.w, h: meta.h };
       const w = Math.max(3, Math.min(MAX_COLS, Number(size.w) || meta.w));
       const h = Math.max(1, Math.min(3, Number(size.h) || meta.h));
-      return `
-        <article class="bp-widget" data-widget="${id}" style="--w:${w};--h:${h}" tabindex="0" aria-label="${meta.title} widget">
-          <header class="bp-widget-head" data-drag-handle>
-            <span class="bp-widget-grip" aria-hidden="true">⠿</span>
-            <h3>${meta.title}</h3>
-            <span class="bp-widget-tools">
-              <button type="button" class="bp-widget-btn bp-widget-menu-btn" data-action="menu" aria-label="Widget layout menu" title="Move or resize widget (Ctrl+Shift+M)">⋮</button>
-              ${meta.removable ? `<button type="button" class="bp-widget-btn" data-widget-hide="${id}" aria-label="Hide ${meta.title} widget" title="Hide ${meta.title} widget">×</button>` : ''}
-            </span>
-          </header>
-          <div class="bp-widget-body" data-widget-body="${id}">
-            ${placeholder(id)}
-          </div>
-          <span class="bp-widget-resize" data-resize="${id}" role="separator" aria-label="Resize ${meta.title}" tabindex="-1"></span>
-        </article>`;
-    }).join('');
+      const tools = [
+        el('button', {
+          type: 'button',
+          className: 'bp-widget-btn bp-widget-menu-btn',
+          'data-action': 'menu',
+          'aria-label': 'Widget layout menu',
+          title: 'Move or resize widget (Ctrl+Shift+M)',
+          textContent: '⋮',
+        }),
+      ];
+      if (meta.removable) {
+        tools.push(el('button', {
+          type: 'button',
+          className: 'bp-widget-btn',
+          'data-widget-hide': id,
+          'aria-label': `Hide ${meta.title} widget`,
+          title: `Hide ${meta.title} widget`,
+          textContent: '×',
+        }));
+      }
+      const article = el('article', {
+        className: 'bp-widget',
+        'data-widget': id,
+        tabindex: '0',
+        'aria-label': `${meta.title} widget`,
+      }, [
+        el('header', { className: 'bp-widget-head', 'data-drag-handle': '' }, [
+          el('span', { className: 'bp-widget-grip', 'aria-hidden': 'true', textContent: '⠿' }),
+          el('h3', { textContent: meta.title }),
+          el('span', { className: 'bp-widget-tools' }, tools),
+        ]),
+        el('div', { className: 'bp-widget-body', 'data-widget-body': id }, [placeholderNode(id)]),
+        el('span', { className: 'bp-widget-resize', 'data-resize': id, role: 'separator', 'aria-label': `Resize ${meta.title}`, tabindex: '-1' }),
+      ]);
+      article.style.setProperty('--w', w);
+      article.style.setProperty('--h', h);
+      grid.append(article);
+    }
     mountBodies();
     wireDrag();
     wireKeyboard();
@@ -151,14 +196,14 @@
 
   /* Widget bodies re-host the real components that already exist elsewhere in the page,
    * so there is exactly one implementation of each panel. */
-  function placeholder(id) {
+  function placeholderNode(id) {
     const map = {
       chart: 'Loading chart…',
       deriv: 'Loading derivatives context…',
       journal: 'Loading signal performance…',
       health: 'Loading data health…',
     };
-    return `<p class="bp-widget-placeholder bp-muted">${map[id] || ''}</p>`;
+    return el('p', { className: 'bp-widget-placeholder bp-muted', textContent: map[id] || '' });
   }
 
   function mountBodies() {
@@ -169,7 +214,7 @@
       if (!node) continue;
       const target = host.querySelector(`[data-widget-body="${id}"]`);
       if (target) {
-        target.innerHTML = '';
+        target.replaceChildren();
         target.append(node);
         node.classList.add('bp-widget-embedded');
         detachedNodes.delete(id);
@@ -185,23 +230,48 @@
       const wsInd = loadWsIndicators();
       const dark = isDarkTheme();
       const currentTf = (window.BluePeakTerminal && typeof window.BluePeakTerminal.getInterval === 'function' && window.BluePeakTerminal.getInterval()) || '1h';
-      const tfHtml = ['1m', '5m', '15m', '1h', '4h', '1d'].map(tf => {
+      const tfsGroup = el('div', { className: 'bp-ws-chart-tfs', role: 'group', 'aria-label': 'Workspace chart timeframe' });
+      for (const tf of ['1m', '5m', '15m', '1h', '4h', '1d']) {
         const active = tf === currentTf;
-        return `<button type="button" class="bp-ws-tf tf${active ? ' active' : ''}" data-ws-tf="${tf}" data-tf="${tf}" aria-pressed="${active}">${tf === '1d' ? '1D' : tf}</button>`;
-      }).join('');
-      const toggleHtml = WS_STUDIES.map(s => {
+        tfsGroup.append(el('button', {
+          type: 'button',
+          className: `bp-ws-tf tf${active ? ' active' : ''}`,
+          'data-ws-tf': tf,
+          'data-tf': tf,
+          'aria-pressed': String(active),
+          textContent: tf === '1d' ? '1D' : tf,
+        }));
+      }
+      const togglesGroup = el('div', { className: 'bp-ws-chart-toggles', role: 'group', 'aria-label': 'Workspace chart indicators' });
+      for (const s of WS_STUDIES) {
         const checked = !!wsInd[s.key];
         const color = dark ? s.color : (s.lightColor || s.color);
-        return `<label class="bp-studio-toggle bp-ws-toggle" title="${s.title}"><input type="checkbox" data-ws-ind="${s.key}"${checked ? ' checked' : ''}><i class="bp-swatch" style="background:${color}" aria-hidden="true"></i><span>${s.label}</span></label>`;
-      }).join('');
-      chartBody.innerHTML = `
-        <div class="bp-ws-chart-bar" id="bp-ws-chart-bar">
-          <div class="bp-ws-chart-tfs" role="group" aria-label="Workspace chart timeframe">${tfHtml}</div>
-          <div class="bp-ws-chart-toggles" role="group" aria-label="Workspace chart indicators">${toggleHtml}</div>
-        </div>
-        <div id="bp-widget-chart-host" class="bp-prochart"><div class="bp-prochart-legend" id="bp-widget-chart-legend">Loading chart…</div></div>`;
+        const swatch = el('i', { className: 'bp-swatch', 'aria-hidden': 'true' });
+        swatch.style.background = color;
+        togglesGroup.append(el('label', { className: 'bp-studio-toggle bp-ws-toggle', title: s.title }, [
+          el('input', { type: 'checkbox', 'data-ws-ind': s.key, checked }),
+          swatch,
+          el('span', { textContent: s.label }),
+        ]));
+      }
+      const resetZoomBtn = el('button', {
+        type: 'button',
+        className: 'toolbtn bp-ws-reset',
+        id: 'bp-ws-reset-zoom',
+        title: 'Fit all loaded candles in view',
+        textContent: 'Reset zoom',
+      });
+      const srcSpan = el('span', { className: 'bp-ws-source', id: 'bp-ws-source', textContent: 'PUBLIC SPOT DATA' });
+      const bar = el('div', { className: 'bp-ws-chart-bar', id: 'bp-ws-chart-bar' }, [
+        tfsGroup, resetZoomBtn, srcSpan, togglesGroup,
+      ]);
+      const legendDiv = el('div', { className: 'bp-prochart-legend', id: 'bp-widget-chart-legend', textContent: 'Loading chart…' });
+      const chartHostDiv = el('div', { id: 'bp-widget-chart-host', className: 'bp-prochart' }, [legendDiv]);
+      chartBody.replaceChildren(bar, chartHostDiv);
       wireWorkspaceChartControls(chartBody);
+      updateWorkspaceSourceBadge();
     }
+    syncWorkspaceTimeframePills();
     mountProChart();
     window.dispatchEvent(new CustomEvent('bp:workspace-ready'));
   }
@@ -248,6 +318,18 @@
     const bar = chartBody.querySelector('#bp-ws-chart-bar');
     if (!bar || bar.dataset.bound) return;
     bar.dataset.bound = '1';
+    const resetBtn = bar.querySelector('#bp-ws-reset-zoom');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        if (proChart && typeof proChart.fit === 'function') {
+          try { proChart.fit(); } catch { /* ignore */ }
+        } else if (proChart && proChart.chart && typeof proChart.chart.timeScale === 'function') {
+          try { proChart.chart.timeScale().fitContent(); } catch { /* ignore */ }
+        } else {
+          refreshProChart(true);
+        }
+      });
+    }
     bar.addEventListener('click', event => {
       const tfBtn = event.target && event.target.closest && event.target.closest('[data-ws-tf]');
       if (!tfBtn) return;
@@ -260,7 +342,7 @@
       syncWorkspaceTimeframePills();
     });
     bar.addEventListener('change', event => {
-      const input = event.target && event.target.closest && event.target.closest('input[data-ws-ind]');
+      const input = event.target && event.target.closest && event.target.closest('[data-ws-ind]');
       if (!input) return;
       const map = loadWsIndicators();
       map[input.dataset.wsInd] = !!input.checked;
@@ -274,7 +356,107 @@
   let proChart = null;
   let chartSymbol = null;
   let chartSymbolTf = null;
+  let chartSeriesLen = 0;
   let chartRaf = 0;
+  let wsWorker = null;
+  let wsWorkerFailed = false;
+  let wsIndSeq = 0;
+  let wsPendingWorkerMeta = null;
+
+  function syncWorkspaceLevels() {
+    if (!proChart || typeof proChart.setLevels !== 'function') return;
+    const api = window.BluePeakTerminal;
+    const levels = api && typeof api.getActiveLevels === 'function' ? api.getActiveLevels() : [];
+    try { proChart.setLevels(Array.isArray(levels) ? levels : []); } catch { /* ignore */ }
+  }
+
+  function updateWorkspaceSourceBadge(detail) {
+    const el = host ? host.querySelector('#bp-ws-source') : document.getElementById('bp-ws-source');
+    if (!el) return;
+    const api = window.BluePeakTerminal;
+    const status = api && typeof api.getFeedStatus === 'function' ? api.getFeedStatus() : null;
+    const label = (detail && detail.label)
+      || (status && status.label)
+      || (detail && detail.source ? `PUBLIC SPOT DATA · ${String(detail.source).toUpperCase()}` : '')
+      || 'PUBLIC SPOT DATA';
+    el.textContent = label;
+  }
+
+  function applyWorkspaceIndicatorsFallback(candles) {
+    if (!proChart || !window.BPChart || typeof window.BPChart.computeAll !== 'function') return;
+    try {
+      const ind = window.BPChart.computeAll(candles);
+      if (typeof proChart.setIndicators === 'function') proChart.setIndicators(ind);
+    } catch { /* ignore */ }
+  }
+
+  function getWorkspaceWorker() {
+    if (wsWorkerFailed || typeof window.Worker !== 'function') return null;
+    if (wsWorker) return wsWorker;
+    try {
+      const worker = new window.Worker('/indicators-worker.js');
+      worker.onmessage = event => {
+        const data = event && event.data ? event.data : {};
+        const meta = wsPendingWorkerMeta;
+        if (!proChart || !meta || data.id !== wsIndSeq || data.id !== meta.id) return;
+        if (chartSymbolTf !== meta.symbolTf || chartSeriesLen !== meta.length) return;
+        const candles = window.BluePeakTerminal && typeof window.BluePeakTerminal.getKlines === 'function'
+          ? window.BluePeakTerminal.getKlines()
+          : null;
+        if (!Array.isArray(candles) || candles.length !== meta.length) return;
+        const first = candles[0];
+        const last = candles[candles.length - 1];
+        if (!first || !last || first.time !== meta.firstTime || last.time !== meta.lastTime) return;
+        if (data.error || !data.indicators) {
+          applyWorkspaceIndicatorsFallback(candles);
+          return;
+        }
+        try {
+          if (typeof proChart.setIndicators === 'function') proChart.setIndicators(data.indicators);
+        } catch {
+          applyWorkspaceIndicatorsFallback(candles);
+        }
+      };
+      worker.onerror = () => {
+        wsWorkerFailed = true;
+        try { worker.terminate(); } catch { /* ignore */ }
+        wsWorker = null;
+        const candles = window.BluePeakTerminal && typeof window.BluePeakTerminal.getKlines === 'function'
+          ? window.BluePeakTerminal.getKlines()
+          : null;
+        if (proChart && Array.isArray(candles) && candles.length >= 5) applyWorkspaceIndicatorsFallback(candles);
+      };
+      wsWorker = worker;
+      return wsWorker;
+    } catch {
+      wsWorkerFailed = true;
+      wsWorker = null;
+      return null;
+    }
+  }
+
+  function requestWorkspaceIndicators(candles, symbolTf) {
+    const reqId = ++wsIndSeq;
+    const last = candles[candles.length - 1];
+    wsPendingWorkerMeta = {
+      id: reqId,
+      symbolTf,
+      length: candles.length,
+      firstTime: candles[0].time,
+      lastTime: last.time,
+    };
+    const worker = getWorkspaceWorker();
+    if (!worker) {
+      applyWorkspaceIndicatorsFallback(candles);
+      return;
+    }
+    try {
+      worker.postMessage({ id: reqId, candles, options: {} });
+    } catch {
+      wsWorkerFailed = true;
+      applyWorkspaceIndicatorsFallback(candles);
+    }
+  }
 
   function mountProChart() {
     const hostEl = host && host.querySelector('#bp-widget-chart-host');
@@ -293,30 +475,48 @@
       }
       chartSymbol = null;
       chartSymbolTf = null;
+      chartSeriesLen = 0;
     }
-    refreshProChart();
+    syncWorkspaceTimeframePills();
+    updateWorkspaceSourceBadge();
+    syncWorkspaceLevels();
+    refreshProChart(true);
     requestAnimationFrame(() => { try { proChart && proChart.resize(); } catch { /* ignore */ } });
   }
 
-  function refreshProChart(force) {
+  function refreshProChart(force, detail) {
+    updateWorkspaceSourceBadge(detail);
     if (!proChart || !window.BluePeakTerminal) return;
     const candles = typeof window.BluePeakTerminal.getKlines === 'function' ? window.BluePeakTerminal.getKlines() : null;
     const symbol = typeof window.BluePeakTerminal.getSelected === 'function' ? window.BluePeakTerminal.getSelected() : null;
     const tf = typeof window.BluePeakTerminal.getInterval === 'function' ? window.BluePeakTerminal.getInterval() : '';
+    const symbolTf = `${symbol}:${tf}`;
     if (!Array.isArray(candles) || candles.length < 5) {
+      wsIndSeq += 1;
+      wsPendingWorkerMeta = null;
+      if (chartSeriesLen > 0 || chartSymbolTf !== symbolTf || force) {
+        try { proChart.setData([], null); } catch { /* ignore */ }
+      }
+      chartSymbol = null;
+      chartSymbolTf = symbolTf;
+      chartSeriesLen = 0;
+      syncWorkspaceLevels();
       const legend = host && host.querySelector('#bp-widget-chart-legend');
       if (legend) legend.textContent = 'Waiting for candle history…';
       return;
     }
     const last = candles[candles.length - 1];
-    const symbolTf = `${symbol}:${tf}`;
     const key = `${symbolTf}:${candles.length}:${candles[0].time}:${last.time}:${last.open}:${last.high}:${last.low}:${last.close}:${last.vol}`;
     if (!force && key === chartSymbol) return;
     const sameSymbolAndTf = chartSymbolTf === symbolTf;
+    const canPreserve = sameSymbolAndTf && chartSeriesLen > 0 && Math.abs(candles.length - chartSeriesLen) <= 5;
     chartSymbol = key;
     chartSymbolTf = symbolTf;
+    chartSeriesLen = candles.length;
     try {
-      proChart.setData(candles, window.BPChart.computeAll(candles), { preserveRange: sameSymbolAndTf });
+      proChart.setData(candles, null, { preserveRange: canPreserve });
+      if (!detail || !detail.liveTick) syncWorkspaceLevels();
+      requestWorkspaceIndicators(candles, symbolTf);
     } catch { /* a partially built series simply redraws on the next tick */ }
   }
 
@@ -331,37 +531,41 @@
   window.addEventListener('bp:symbol-change', () => {
     chartSymbol = null;
     chartSymbolTf = null;
-    setTimeout(refreshProChart, 400);
+    chartSeriesLen = 0;
+    wsIndSeq += 1;
+    wsPendingWorkerMeta = null;
+    refreshProChart(true);
   });
   window.addEventListener('bp:timeframe-change', () => {
     chartSymbol = null;
     chartSymbolTf = null;
+    chartSeriesLen = 0;
+    wsIndSeq += 1;
+    wsPendingWorkerMeta = null;
     syncWorkspaceTimeframePills();
-    setTimeout(refreshProChart, 300);
+    refreshProChart(true);
   });
   window.addEventListener('bp:candles-updated', event => {
-    if (event && event.detail && event.detail.liveTick) scheduleProChartRefresh();
-    else refreshProChart();
+    const detail = event && event.detail ? event.detail : null;
+    if (detail && detail.liveTick) {
+      updateWorkspaceSourceBadge(detail);
+      scheduleProChartRefresh();
+    } else {
+      refreshProChart(false, detail);
+    }
   });
+  window.addEventListener('bp:trade-levels', () => syncWorkspaceLevels());
   window.addEventListener('bp:precision-change', () => refreshProChart(true));
   window.addEventListener('bp-theme-change', event => {
     const next = event && event.detail && event.detail.theme ? event.detail.theme !== 'light' : isDarkTheme();
     if (host) {
       for (const s of WS_STUDIES) {
-        const dot = host.querySelector(`input[data-ws-ind="${s.key}"]`)?.parentElement?.querySelector('.bp-swatch');
+        const dot = host.querySelector(`[data-ws-ind="${s.key}"]`)?.parentElement?.querySelector('.bp-swatch');
         if (dot) dot.style.background = next ? s.color : (s.lightColor || s.color);
       }
     }
     if (proChart && typeof proChart.setTheme === 'function') {
       try { proChart.setTheme(next); } catch { /* ignore */ }
-    }
-  });
-  document.addEventListener('click', event => {
-    if (event.target && event.target.closest && event.target.closest('.tf[data-tf]')) {
-      chartSymbol = null;
-      chartSymbolTf = null;
-      setTimeout(refreshProChart, 300);
-      setTimeout(refreshProChart, 1200);
     }
   });
 
@@ -379,9 +583,14 @@
           proChart = null;
           chartSymbol = null;
           chartSymbolTf = null;
+          chartSeriesLen = 0;
+          wsIndSeq += 1;
+          wsPendingWorkerMeta = null;
         }
         return;
       }
+      syncWorkspaceTimeframePills();
+      updateWorkspaceSourceBadge();
       mountProChart();
       if (proChart) setTimeout(() => { try { proChart.resize(); } catch { /* ignore */ } }, 60);
     });
@@ -714,8 +923,18 @@
   function mount() {
     /* the host node is created once; re-mounting after a view switch re-attaches the chart
      * because the canvas lives inside that same node */
-    if (proChart && host && !host.isConnected) { proChart = null; chartSymbol = null; chartSymbolTf = null; }
+    if (proChart && host && !host.isConnected) {
+      try { proChart.destroy(); } catch { /* already gone */ }
+      proChart = null;
+      chartSymbol = null;
+      chartSymbolTf = null;
+      chartSeriesLen = 0;
+      wsIndSeq += 1;
+      wsPendingWorkerMeta = null;
+    }
     if (!ensureHost()) return;
+    syncWorkspaceTimeframePills();
+    updateWorkspaceSourceBadge();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, { once: true });

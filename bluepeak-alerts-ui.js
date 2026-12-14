@@ -16,6 +16,8 @@
 
   let status = null;
   let accessProfile = null;
+  let serverMetrics = null;
+  let serverRowsCount = 0;
   let busy = false;
 
   async function call(action, body = {}) {
@@ -140,6 +142,7 @@
     output.setAttribute('role', 'status');
     output.setAttribute('aria-live', 'polite');
     card.appendChild(output);
+    renderLedgerSummary(card);
     host.appendChild(card);
 
     if (admin) {
@@ -148,6 +151,57 @@
       card.appendChild(el('p', 'bp-muted bp-alert-disclaimer',
         'Nothing is ever bought or sold. Server-side alert delivery is managed by your workspace admin; you can preview the latest setup digest anytime.'));
     }
+  }
+
+  function applyServerMetrics(payload) {
+    if (!payload || !payload.metrics || typeof payload.metrics !== 'object') return false;
+    const rows = Array.isArray(payload.rows) ? payload.rows : [];
+    const raw = payload.metrics;
+    const decided = Number(raw.decided) || 0;
+    const open = raw.open != null && Number.isFinite(Number(raw.open))
+      ? Number(raw.open)
+      : rows.filter(r => r && r.status === 'OPEN').length;
+    const expired = raw.expired != null && Number.isFinite(Number(raw.expired))
+      ? Number(raw.expired)
+      : rows.filter(r => r && r.status === 'EXPIRED').length;
+    const total = raw.total != null && Number.isFinite(Number(raw.total))
+      ? Number(raw.total)
+      : Math.max(rows.length, decided + open + expired);
+    serverMetrics = { ...raw, decided, open, expired, total };
+    serverRowsCount = rows.length;
+    return true;
+  }
+
+  function renderLedgerSummary(card) {
+    if (!serverMetrics || typeof serverMetrics !== 'object') return;
+    const total = Number(serverMetrics.total) || 0;
+    const decided = Number(serverMetrics.decided) || 0;
+    const open = Number(serverMetrics.open) || 0;
+    if (!decided && !open && !total && !serverRowsCount) return;
+
+    const box = el('div', 'bp-alert-ledger');
+    const head = el('div', 'bp-alert-ledger-head');
+    head.appendChild(el('b', null, 'Server ledger'));
+    head.appendChild(el('small', 'bp-muted', `${decided} decided · ${open} open · ${total || serverRowsCount} recorded`));
+    box.appendChild(head);
+
+    const fmtR = v => (v == null || !Number.isFinite(Number(v)) ? '—' : `${Number(v) > 0 ? '+' : ''}${Number(v).toFixed(2)}R`);
+    const winRate = serverMetrics.winRate != null && Number.isFinite(Number(serverMetrics.winRate)) ? `${Number(serverMetrics.winRate).toFixed(1)}%` : '—';
+    const pf = serverMetrics.profitFactor == null ? '—' : (serverMetrics.profitFactor === Infinity ? '∞' : Number(serverMetrics.profitFactor).toFixed(2));
+    const stats = el('div', 'bp-alert-ledger-stats');
+    for (const [label, value] of [
+      ['Win rate', winRate],
+      ['Avg R', fmtR(serverMetrics.averageR)],
+      ['Total R', fmtR(serverMetrics.totalR)],
+      ['Profit factor', pf],
+    ]) {
+      const cell = el('div', 'bp-alert-ledger-stat');
+      cell.appendChild(el('small', 'bp-muted', label));
+      cell.appendChild(el('b', null, value));
+      stats.appendChild(cell);
+    }
+    box.appendChild(stats);
+    card.appendChild(box);
   }
 
   function renderSetup(card) {
@@ -201,8 +255,12 @@
       } else {
         out.appendChild(el('p', 'bp-alert-ok', 'Done.'));
       }
-      const fresh = await call('status');
+      const [fresh, metricsRes] = await Promise.all([
+        call('status'),
+        (action === 'scan' || action === 'scan-only') ? call('metrics').catch(() => null) : Promise.resolve(null),
+      ]);
       status = fresh;
+      applyServerMetrics(metricsRes);
     } catch (error) {
       out.appendChild(el('p', 'bp-alert-err', String(error && error.message || error)));
     } finally {
@@ -236,13 +294,16 @@
     render(host);
     Promise.all([
       call('status').then(s => { status = s; }).catch(() => null),
+      call('metrics').then(m => {
+        applyServerMetrics(m);
+      }).catch(() => null),
       loadAccessProfile(),
     ]).then(() => {
       if (!busy && host.isConnected) renderPreservingOutput(host);
     });
   }
 
-  root.BPServerAlerts = { mount, call, get status() { return status; } };
+  root.BPServerAlerts = { mount, call, get status() { return status; }, get metrics() { return serverMetrics; } };
 
   /* Only mount when the workspace view is on screen; the board is the natural home for
    * the "keeps running when you close the tab" controls. */

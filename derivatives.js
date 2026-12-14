@@ -148,14 +148,17 @@
 
   /* --------------------------------------------------------------- public API */
 
+  const UNSUPPORTED_SYMBOL_ERROR = 'No USDT perpetual contract on Binance Futures (-1121)';
+
   function create(options) {
     const opts = options || {};
     const data = getData();
     /* Bind fetch to the global object: an unbound `window.fetch` throws
      * "Illegal invocation" in browsers. */
-    const fetchImpl = opts.fetchImpl || (typeof fetch === 'function' ? ((...args) => fetch(...args)) : null);
+    const rawFetch = opts.fetchImpl || (typeof fetch === 'function' ? ((...args) => fetch(...args)) : null);
     const cache = data.createCache({ prefix: 'bp_deriv2:', session: true });
     const lastErrors = new Map();
+    const unsupportedSymbols = new Map();
 
     function symbolOf(symbol) { return String(symbol || 'BTCUSDT').toUpperCase(); }
     function resolveSymbol(symbol) {
@@ -163,6 +166,32 @@
       const src = opts.symbolFor || opts.symbol;
       return symbolOf(typeof src === 'function' ? src() : (src || 'BTCUSDT'));
     }
+    function symbolFromUrl(url) {
+      const m = /[?&]symbol=([^&]+)/i.exec(String(url || ''));
+      if (!m) return '';
+      try { return decodeURIComponent(m[1]).toUpperCase(); } catch { return String(m[1]).toUpperCase(); }
+    }
+
+    const fetchImpl = rawFetch ? async (url, init) => {
+      const sym = symbolFromUrl(url);
+      if (sym && unsupportedSymbols.has(sym)) {
+        throw new Error(unsupportedSymbols.get(sym));
+      }
+      const response = await rawFetch(url, init);
+      if (response && !response.ok && response.status === 400) {
+        let errBody = null;
+        try {
+          const cloned = typeof response.clone === 'function' ? response.clone() : null;
+          if (cloned && typeof cloned.json === 'function') errBody = await cloned.json();
+          else if (typeof response.json === 'function') errBody = await response.json();
+        } catch { /* ignore unreadable error payload */ }
+        if (errBody && (Number(errBody.code) === -1121 || /invalid symbol/i.test(String(errBody.msg || '')))) {
+          if (sym) unsupportedSymbols.set(sym, UNSUPPORTED_SYMBOL_ERROR);
+          throw new Error(UNSUPPORTED_SYMBOL_ERROR);
+        }
+      }
+      return response;
+    } : null;
 
     const chains = {
       funding: data.createChain('funding', hostChain(ctx => `/fapi/v1/premiumIndex?symbol=${encodeURIComponent(ctx.symbol)}`, 'Funding')),
@@ -176,6 +205,10 @@
      * than breaking the panel. */
     async function metric(name, symbolInput, parser, timing) {
       const symbol = resolveSymbol(symbolInput);
+      if (unsupportedSymbols.has(symbol) && !(timing && timing.forceRefresh)) {
+        lastErrors.set(name, unsupportedSymbols.get(symbol));
+        return null;
+      }
       const key = `${name}:${symbol}`;
       try {
         const result = await cache.swr(key, async () => {
@@ -186,6 +219,7 @@
           if (!parsed) throw new Error(`${name}: no usable data`);
           return { value: parsed, source: outcome.provider };
         }, timing);
+        lastErrors.delete(name);
         return result;
       } catch (error) {
         /* keep the reason on the engine so the panel and the data-health view can show it */
@@ -214,26 +248,55 @@
       return metric('liquidations', symbol, parseLiquidations, Object.assign({ softMs: 60000, hardMs: 300000 }, timing));
     }
 
+    function chainStatsSnapshot() {
+      return Object.fromEntries(Object.entries(chains).map(([k, c]) => [k, c.stats()]));
+    }
+
     /* Everything at once, for the panel. Never rejects. */
     async function snapshot(symbol, snapOpts) {
       const s = resolveSymbol(symbol);
-      const timing = snapOpts && snapOpts.forceRefresh ? { forceRefresh: true } : undefined;
-      const [f, oi, ls, tk, liq] = await Promise.all([
-        funding(s, timing), openInterest(s, timing), longShort(s, timing), takerFlow(s, timing), liquidations(s, timing),
+      const force = Boolean(snapOpts && snapOpts.forceRefresh);
+      if (force) unsupportedSymbols.delete(s);
+      const timing = force ? { forceRefresh: true } : undefined;
+      const f = await funding(s, timing);
+      if (unsupportedSymbols.has(s)) {
+        const reason = unsupportedSymbols.get(s);
+        for (const k of ['funding', 'openInterest', 'ratio', 'taker', 'liquidations']) lastErrors.set(k, reason);
+        return {
+          symbol: s,
+          at: Date.now(),
+          funding: null,
+          openInterest: null,
+          longShort: null,
+          taker: null,
+          liquidations: null,
+          coverage: '0/5 feeds',
+          provenance: 'stale',
+          unsupported: true,
+          unsupportedReason: reason,
+          chainStats: chainStatsSnapshot(),
+          errors: Object.fromEntries(lastErrors),
+        };
+      }
+      const [oi, ls, tk, liq] = await Promise.all([
+        openInterest(s, timing), longShort(s, timing), takerFlow(s, timing), liquidations(s, timing),
       ]);
-      const available = [f, oi, ls, tk, liq].filter(Boolean).length;
+      const isUnsupported = unsupportedSymbols.has(s);
+      const available = isUnsupported ? 0 : [f, oi, ls, tk, liq].filter(Boolean).length;
       return {
         symbol: s,
         at: Date.now(),
-        funding: f || null,
-        openInterest: oi || null,
-        longShort: ls || null,
-        taker: tk || null,
-        liquidations: liq || null,
+        funding: isUnsupported ? null : (f || null),
+        openInterest: isUnsupported ? null : (oi || null),
+        longShort: isUnsupported ? null : (ls || null),
+        taker: isUnsupported ? null : (tk || null),
+        liquidations: isUnsupported ? null : (liq || null),
         coverage: `${available}/5 feeds`,
         /* the weakest provenance across all feeds, so the UI can label the whole panel */
-        provenance: weakest([f, oi, ls, tk, liq]),
-        chainStats: Object.fromEntries(Object.entries(chains).map(([k, c]) => [k, c.stats()])),
+        provenance: isUnsupported ? 'stale' : weakest([f, oi, ls, tk, liq]),
+        unsupported: isUnsupported,
+        unsupportedReason: isUnsupported ? unsupportedSymbols.get(s) : null,
+        chainStats: chainStatsSnapshot(),
         errors: Object.fromEntries(lastErrors),
       };
     }
@@ -249,7 +312,12 @@
       funding, openInterest, longShort, takerFlow, liquidations, snapshot,
       parseFunding, parseOpenInterest, parseRatio, parseTaker, parseLiquidations,
       FUTURES_HOSTS,
-      clearCache: () => cache.clearAll(),
+      isUnsupported: symbol => unsupportedSymbols.has(resolveSymbol(symbol)),
+      clearCache: () => {
+        cache.clearAll();
+        unsupportedSymbols.clear();
+        lastErrors.clear();
+      },
     };
   }
 

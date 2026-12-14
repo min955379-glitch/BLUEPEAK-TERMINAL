@@ -16,13 +16,17 @@ let computeAll = null;
  * implementation of every indicator. */
 function ensureModule() {
   if (computeAll) return computeAll;
-  try {
-    importScripts('/bluepeak-chart.js');
-    if (typeof BPPatterns === 'object' || typeof self.BPChart === 'object') {
-      computeAll = self.BPChart && self.BPChart.computeAll;
+  const candidates = ['/bluepeak-chart.js', 'bluepeak-chart.js'];
+  for (const url of candidates) {
+    try {
+      importScripts(url);
+      if (self.BPChart && typeof self.BPChart.computeAll === 'function') {
+        computeAll = self.BPChart.computeAll;
+        return computeAll;
+      }
+    } catch (error) {
+      /* try next candidate or fall through so the page computes inline */
     }
-  } catch (error) {
-    /* fall through: the worker will report failure and the page computes inline */
   }
   return computeAll;
 }
